@@ -79,7 +79,9 @@ func TestBlockCheckDurableCatalogRevision(t *testing.T) {
 	manifest, registered := durableowner.Lookup(feature.ID)
 	if !registered || !slices.Equal(manifest.Database.Tables, []string{feature.CatalogGroupTable, feature.HistoryGroupTable, feature.HistoryRunTable}) ||
 		!slices.Equal(manifest.Database.Settings, []string{feature.CatalogRevisionSettingKey, feature.CatalogSettingKey, feature.HistorySettingKey}) ||
-		manifest.Database.SchemaVersion != "2" || manifest.DefaultEnabled {
+		manifest.Database.SchemaVersion != "3" || manifest.Database.MigrationVersion != "3" ||
+		manifest.Database.CompatibilityRange.MinimumSchema != "1" || manifest.Database.CompatibilityRange.MaximumSchema != "3" ||
+		manifest.DefaultEnabled {
 		t.Fatalf("incorrect ComponentHost registration: %+v", manifest)
 	}
 	db := openCatalogTestDB(t)

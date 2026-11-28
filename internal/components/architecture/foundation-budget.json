@@ -208,13 +208,13 @@
     {
       "rule": "component-model-mutation",
       "path": "components/blockcheck/catalog_storage.go",
-      "symbol": "migrateCatalog",
+      "symbol": "migrateCatalogRows",
       "digest": "17666c5f9c165ac02945ff8d112f6d75f7d3a8ccd6721ad75d7c59a37498a482"
     },
     {
       "rule": "component-model-mutation",
       "path": "components/blockcheck/catalog_storage.go",
-      "symbol": "migrateCatalog",
+      "symbol": "migrateCatalogRows",
       "digest": "315cb01f4f2b3e414fb64ce796ac41df6af2024d553048e0fa5686c28226b25f"
     },
     {
@@ -228,6 +228,54 @@
       "path": "components/blockcheck/catalog_storage.go",
       "symbol": "writeStoredBlockCheck",
       "digest": "bd9ba6f868552d11b51bf33ad846d6c328100e8b46740ce6eb09aa004894f8c5"
+    },
+    {
+      "rule": "component-model-mutation",
+      "path": "components/blockcheck/history_storage.go",
+      "symbol": "beginHistory",
+      "digest": "bcc1608daa992a22dbf513c1dfe7ec64b17086b338bebeec6c888774b480edcf"
+    },
+    {
+      "rule": "component-model-mutation",
+      "path": "components/blockcheck/history_storage.go",
+      "symbol": "migrateHistory",
+      "digest": "54319f65db4598e934e21e4c56d05608b3be97a4cfc803b0e2fcc07cc3b13bec"
+    },
+    {
+      "rule": "component-model-mutation",
+      "path": "components/blockcheck/history_storage.go",
+      "symbol": "migrateHistory",
+      "digest": "db0481962f8ebe821f46fef1534349117ec400efd59fd1b5b9667585b7bda717"
+    },
+    {
+      "rule": "component-model-mutation",
+      "path": "components/blockcheck/history_storage.go",
+      "symbol": "pruneHistory",
+      "digest": "15d3cd7377257f6c843a920ea9d5d3453a7ae56d4f1edda0614c87dcd7a58104"
+    },
+    {
+      "rule": "component-model-mutation",
+      "path": "components/blockcheck/history_storage.go",
+      "symbol": "pruneHistory",
+      "digest": "6c6a5160d1dea6f303c082adf18f2c001a8e15435c453f83f41aecc77a67bac7"
+    },
+    {
+      "rule": "component-model-mutation",
+      "path": "components/blockcheck/history_storage.go",
+      "symbol": "writeHistoryGroup",
+      "digest": "e395146d2d0b3758b45b0336c61f8870640e3742c2fe6d6f41489dd48dbaaf8e"
+    },
+    {
+      "rule": "component-model-mutation",
+      "path": "components/blockcheck/history_storage.go",
+      "symbol": "writeHistoryRun",
+      "digest": "d67d8fdff37a76babe2411afb8f21c7515f477321d1e253aa87a9071e83a74dc"
+    },
+    {
+      "rule": "component-model-mutation",
+      "path": "components/blockcheck/history_storage.go",
+      "symbol": "writeHistoryRun",
+      "digest": "e395146d2d0b3758b45b0336c61f8870640e3742c2fe6d6f41489dd48dbaaf8e"
     },
     {
       "rule": "component-model-mutation",
