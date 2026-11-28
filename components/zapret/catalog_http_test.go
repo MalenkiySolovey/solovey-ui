@@ -3,13 +3,20 @@
 package zapret
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/MalenkiySolovey/solovey-component-zapret/strategy"
 	"github.com/MalenkiySolovey/solovey-ui/componenthost"
+	"github.com/MalenkiySolovey/solovey-ui/componenthost/supervisor"
+	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation/catalogstore"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func TestDraftAndPresetRoutesRequireAdminBeforeReadingInput(t *testing.T) {
@@ -74,5 +81,96 @@ func TestDraftAndPresetRoutesRequireAdminBeforeReadingInput(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestZapretInactiveLuaStorageProjectionAndExportAuthority(t *testing.T) {
+	openZapretArchiveDB(t)
+	if err := supervisor.New(componenthost.Deps{}).Migrate(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	initial, err := catalogstore.Read(dbsqlite.DB())
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := readCatalog(initial)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const id = "ui-zapret-inactive-lua"
+	const luaID = "observe"
+	source := strategy.LuaDraft{Origin: "administrator", Source: "function observe() return VERDICT_PASS end\n"}
+	catalog, err = catalog.WithLuaDraft(luaID, &source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const raw = "--filter-tcp=18080 --lua-desync=pass\n--new --skip --filter-tcp=18081 --lua-desync=observe"
+	catalog.Records[id], err = catalog.SealDraft(strategy.Draft{ID: id, Name: "Paused Lua", Raw: new(raw),
+		ManagedLua: []strategy.LuaReference{{ID: luaID, Revision: source.Revision()}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(catalog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dbsqlite.DB().Transaction(func(tx *gorm.DB) error { return catalogstore.Save(tx, initial, data) }); err != nil {
+		t.Fatal(err)
+	}
+	restoredJSON, err := catalogstore.Read(dbsqlite.DB())
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := readCatalog(restoredJSON)
+	if err != nil || restored.Revision() != catalog.Revision() {
+		t.Fatalf("inactive Lua catalog changed on store round trip: %v", err)
+	}
+	projected := zapretactivation.Validation{Bindings: []zapretactivation.Request{{OutboundRef: "one", StrategyRef: id}}}
+	if err := catalogstore.LoadSelected(dbsqlite.DB(), &projected); err != nil {
+		t.Fatal(err)
+	}
+	if len(projected.Definitions[id]) == 0 || len(projected.LuaSources) != 0 {
+		t.Fatal("inactive source entered the runtime projection or the active definition was lost")
+	}
+	admin := false
+	ports := componenthost.Ports{
+		Auth: componenthost.AuthDeps{RequireScope: func(c *gin.Context, scope string, roles ...string) bool {
+			if scope != "zapret.strategies.read" || len(roles) != 1 || roles[0] != "admin" {
+				t.Fatalf("unexpected authority: %q %v", scope, roles)
+			}
+			if !admin {
+				c.AbortWithStatus(http.StatusForbidden)
+			}
+			return admin
+		}},
+		HTTP: componenthost.HTTPDeps{JSONObj: func(c *gin.Context, data any, err error) {
+			if err != nil {
+				c.String(http.StatusBadRequest, "%s", err)
+				return
+			}
+			c.JSON(http.StatusOK, data)
+		}},
+	}
+	server := gin.New()
+	server.GET("/strategies/:id/export", func(c *gin.Context) { exportPreset(c, ports, restored) })
+	get := func(format string) *httptest.ResponseRecorder {
+		response := httptest.NewRecorder()
+		server.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/strategies/"+id+"/export?format="+format, nil))
+		return response
+	}
+	for _, format := range []string{"json", "zip"} {
+		if res := get(format); res.Code != http.StatusForbidden {
+			t.Fatalf("read-only %s export returned HTTP %d", format, res.Code)
+		}
+	}
+	admin = true
+	response := get("json")
+	var transfer strategy.Transfer
+	if response.Code != http.StatusOK || response.Header().Get("Cache-Control") != "no-store" ||
+		json.Unmarshal(response.Body.Bytes(), &transfer) != nil || transfer.LuaSources[luaID+"/"+source.Revision()] != source {
+		t.Fatal("administrator did not receive the inactive source in a private transfer")
+	}
+	if res := get("native"); res.Code != http.StatusBadRequest || !strings.Contains(res.Body.String(), "managed dependencies") {
+		t.Fatalf("native export would drop the inactive dependency: %d %s", res.Code, res.Body)
 	}
 }

@@ -94,12 +94,6 @@ func registerRoutes(routes *gin.RouterGroup, ports componenthost.Ports) {
 			ports.HTTP.JSONObj(c, nil, err)
 			return
 		}
-		if len(catalog.Records[c.Param("id")].Definition.ManagedLua) != 0 {
-			if !ports.Auth.RequireScope(c, "zapret.strategies.read", "admin") {
-				return
-			}
-			c.Header("Cache-Control", "no-store")
-		}
 		exportPreset(c, ports, catalog)
 	})
 	group.POST("/diagnose", func(c *gin.Context) {
@@ -265,6 +259,13 @@ func handlePreset(c *gin.Context, ports componenthost.Ports, preview bool) {
 
 func exportPreset(c *gin.Context, ports componenthost.Ports, catalog strategy.Catalog) {
 	id := c.Param("id")
+	record, exists := catalog.Records[id]
+	if len(record.LuaSelections()) != 0 {
+		if !ports.Auth.RequireScope(c, "zapret.strategies.read", "admin") {
+			return
+		}
+		c.Header("Cache-Control", "no-store")
+	}
 	switch c.Query("format") {
 	case "", "json":
 		transfer, err := catalog.Export(id)
@@ -283,12 +284,11 @@ func exportPreset(c *gin.Context, ports componenthost.Ports, catalog strategy.Ca
 		c.Header("Content-Disposition", `attachment; filename="strategy.zip"`)
 		c.Data(http.StatusOK, "application/zip", data)
 	case "native":
-		record, ok := catalog.Records[id]
-		if !ok {
+		if !exists {
 			ports.HTTP.JSONObj(c, nil, errors.New("native strategy does not exist"))
 			return
 		}
-		if len(record.ListRefs) != 0 || len(record.Definition.BlobData) != 0 || len(record.Definition.ManagedLua) != 0 {
+		if len(record.ListRefs) != 0 || len(record.Definition.BlobData) != 0 || len(record.LuaSelections()) != 0 {
 			ports.HTTP.JSONObj(c, nil, errors.New("export ZIP or JSON to keep this Strategy's managed dependencies"))
 			return
 		}
