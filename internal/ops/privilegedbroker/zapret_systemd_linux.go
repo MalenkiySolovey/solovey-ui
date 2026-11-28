@@ -276,6 +276,10 @@ func (z *installedZapret) selectStrategies(ctx context.Context, input zapretacti
 			return profile, InstalledZapretStrategies{}, fmt.Errorf("strategy for outbound %q requires IPv6 in the installed Zapret profile", request.OutboundRef)
 		}
 		if request.Outer.Kind != "" && !selected.handlesOuter(i, profile.IPv6, request.Outer) {
+			if len(request.Outer.PortRanges) != 0 {
+				return profile, InstalledZapretStrategies{}, fmt.Errorf("%w: the Hysteria2 strategy must cover all configured UDP hops for outbound %q (family %d)",
+					errZapretOuterScope, request.OutboundRef, request.Outer.Family)
+			}
 			return profile, InstalledZapretStrategies{}, fmt.Errorf("%w: %s %s outer port %d, family %d", errZapretOuterScope,
 				request.Outer.Kind, request.Outer.Transports(), request.Outer.Port, request.Outer.Family)
 		}
@@ -350,6 +354,9 @@ func (s InstalledZapretStrategies) handlesOuter(binding int, ipv6 bool, need zap
 		ports := s.Families[binding].IPv4
 		if v6 {
 			ports = s.Families[binding].IPv6
+		}
+		if len(need.PortRanges) != 0 {
+			return ports.Covers(intent.PacketProtocolUDP, need.PortRanges)
 		}
 		switch need.Transports() {
 		case zapretactivation.OuterTCP:
