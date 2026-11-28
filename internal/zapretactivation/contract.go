@@ -207,10 +207,13 @@ type DNSPathRequirement struct {
 	PlainUDP bool      `json:"plainUDP,omitempty"` // UDP with same-detour TCP retry on truncation.
 }
 
+func (r Request) Equal(other Request) bool {
+	return r.OutboundRef == other.OutboundRef && r.OutboundRevision == other.OutboundRevision &&
+		r.StrategyRef == other.StrategyRef && r.Dial == other.Dial && r.Outer.Equal(other.Outer)
+}
+
 func (g Grant) ProtectPath(want Request) (string, bool) {
-	if g.OutboundRef != want.OutboundRef || g.OutboundRevision != want.OutboundRevision || g.StrategyRef != want.StrategyRef ||
-		g.Dial != want.Dial || !g.Outer.Equal(want.Outer) ||
-		!ValidDigest(want.OutboundRevision) || !ValidDigest(g.StrategyRevision) || !ValidDigest(g.Generation) {
+	if !g.Request.Equal(want) || !ValidDigest(want.OutboundRevision) || !ValidDigest(g.StrategyRevision) || !ValidDigest(g.Generation) {
 		return "", false
 	}
 	return SocketRoot + "/z-" + g.Generation, true

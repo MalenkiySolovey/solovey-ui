@@ -108,7 +108,7 @@ func makeCatalogView(snapshot service.ZapretCatalogSnapshot) (catalogView, error
 				}
 				status.AppliedRevision = observation.StrategyRevision
 				status.Queue = observation.Queue
-				if observation.StrategyRef == ref.StrategyRef && slices.Contains(snapshot.Desired, observation.Request) && (status.DesiredRevision == observation.StrategyRevision ||
+				if observation.StrategyRef == ref.StrategyRef && slices.ContainsFunc(snapshot.Desired, observation.Request.Equal) && (status.DesiredRevision == observation.StrategyRevision ||
 					status.DesiredRevision == "" && !zapretactivation.ManagedStrategyRef(ref.StrategyRef)) {
 					status.State = "applied"
 					status.NativeMatches = observation.NativeMatches
