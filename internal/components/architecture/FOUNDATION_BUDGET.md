@@ -478,3 +478,21 @@ after launch the existing retirement owner still stops and joins the reaper.
 The list directory and its entries belong to this generation under the
 broker's private temporary directory. No new worker, listener, or timer is
 introduced. Replace only the reviewed reaper digest.
+
+## R8E BlockCheck history storage
+
+`migrateCatalogRows` retains the two reviewed catalog operations under the
+same SQLite writer reservation. `migrateHistory` creates the two declared
+ComponentHost tables and deletes the exact legacy history setting only after
+decoding and inserting its runs within that transaction. Failure rolls back
+the migration.
+
+`beginHistory` inserts the pending row for the admitted foreground run.
+`writeHistoryGroup` inserts redacted detail under that run and group identity.
+`writeHistoryRun` publishes the pending row by ID and pending timestamp, or
+inserts a complete run during migration. `pruneHistory` removes matching group
+rows and their expired or interrupted run rows in a single transaction.
+Startup migration and the next admitted run trigger pruning. The existing
+BlockCheck execution owner bounds foreground writes to one active run.
+The budget records these eight exact history mutations and relocates the
+two catalog entries to match the extracted function.
