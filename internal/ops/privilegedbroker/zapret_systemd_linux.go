@@ -171,7 +171,7 @@ func (z *installedZapret) acquire(ctx context.Context, call Request, peer PeerId
 		// Only fixed, owner-classified startup errors are returned to Panel.
 		fmt.Fprintln(os.Stderr, "installed Zapret activation:", err)
 		if errors.Is(err, errZapretReplyAsset) || errors.Is(err, errZapretReplyHook) || errors.Is(err, errZapretDNSCoverage) ||
-			errors.Is(err, errZapretManagedLuaDenied) || errors.Is(err, errZapretManagedLuaStart) || zapretCapacityFailure(err) {
+			errors.Is(err, errZapretManagedLuaDenied) || errors.Is(err, errZapretManagedLuaStart) || errors.Is(err, errZapretHysteria2HopScope) || zapretCapacityFailure(err) {
 			return nil, Failure(CodeExecution, err.Error())
 		}
 		return nil, Failure(CodeExecution, "Zapret packet path not ready; see privileged broker journal")
@@ -277,8 +277,7 @@ func (z *installedZapret) selectStrategies(ctx context.Context, input zapretacti
 		}
 		if request.Outer.Kind != "" && !selected.handlesOuter(i, profile.IPv6, request.Outer) {
 			if len(request.Outer.PortRanges) != 0 {
-				return profile, InstalledZapretStrategies{}, fmt.Errorf("%w: the Hysteria2 strategy must cover all configured UDP hops for outbound %q (family %d)",
-					errZapretOuterScope, request.OutboundRef, request.Outer.Family)
+				return profile, InstalledZapretStrategies{}, errZapretHysteria2HopScope
 			}
 			return profile, InstalledZapretStrategies{}, fmt.Errorf("%w: %s %s outer port %d, family %d", errZapretOuterScope,
 				request.Outer.Kind, request.Outer.Transports(), request.Outer.Port, request.Outer.Family)
@@ -344,7 +343,10 @@ func (s InstalledZapretStrategies) handlesDNS(binding int, ipv6 bool, need zapre
 	return coversZapretFamily(need.Family, ipv6, covered)
 }
 
-var errZapretOuterScope = errors.New("selected Zapret strategy does not cover the proxy's outer transport")
+var (
+	errZapretOuterScope        = errors.New("selected Zapret strategy does not cover the proxy's outer transport")
+	errZapretHysteria2HopScope = fmt.Errorf("%w: Hysteria2 strategy must cover all configured UDP hops in each selected IP family", errZapretOuterScope)
+)
 
 func (s InstalledZapretStrategies) handlesOuter(binding int, ipv6 bool, need zapretactivation.OuterSocket) bool {
 	if !need.Valid() || need.Kind == "" {

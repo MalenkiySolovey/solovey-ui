@@ -288,6 +288,17 @@ func TestInstalledZapretHysteria2HopCoverage(t *testing.T) {
 	}
 }
 
+func TestInstalledZapretHysteria2HopCoveragePublicRejection(t *testing.T) {
+	if !errors.Is(errZapretHysteria2HopScope, errZapretOuterScope) {
+		t.Fatal("Hysteria2 hop coverage must be classified as an outer transport validation failure")
+	}
+	code, detail := publicFailure(Failure(CodeValidation, errZapretHysteria2HopScope.Error()))
+	response := failureResponse(Request{}, code, detail)
+	if response.Code != CodeValidation || !strings.Contains(response.Message, "must cover all configured UDP hops") {
+		t.Fatalf("broker returned no usable hop coverage reason: %+v", response)
+	}
+}
+
 func TestInstalledZapretSecondSocketRollback(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("requires a disposable root-owned Unix socket directory")
