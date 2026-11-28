@@ -70,10 +70,11 @@ an existing list ID with different contents rather than overwriting it.
 The QUIC action defaults to the original engine's pinned blob. An operator
 may add `"allowCustomBlobs": true` to the root-owned installed profile to
 admit bounded catalog QUIC decoys, in addition to the existing delegation
-required for editor-managed strategies. The editor stores hex bytes under a
-stable ID, not a path or Lua variable. Asset edits re-seal the referencing
-strategies; the broker reads the permission on admission of each generation
-and denies those strategies without it. Only the built-in blob qualifies as QUIC DNS
+required for editor-managed strategies. Each managed QUIC asset stores up to
+16 KiB under a stable ID, matching the pinned engine's inline hex limit. The
+selected path MTU can limit delivery. Active assets count toward the existing
+broker frame and engine argument budgets. Asset edits re-seal referencing
+strategies. The broker checks Host permission for each new generation. Only the built-in blob qualifies as QUIC DNS
 coverage. Do not put secrets in an asset: these bytes are transmitted as
 configured. Host file paths are never admitted. Bounded native
 Circular requires the installed selected TCP return-path capability.
@@ -94,12 +95,17 @@ An invalid source or missing dependency is refused without retiring the
 active generation. No changes to Panel or Core privileges are required.
 
 Managed callbacks receive selected packet data and private per-flow Lua state.
-They may pass or drop; they cannot write back the packet, send arbitrary
-packets, or obtain filesystem, shell or package-loader access through the
-managed API. The native engine still has its normal network capabilities;
-this contract is not a host-wide sandbox for untrusted code. Authorize only
-reviewed code, which shares CPU and memory with the engine serving the other
-bindings. Existing pinned native actions are unchanged.
+They can pass, drop or return a validated edit with `VERDICT_MODIFY`. The edit
+must preserve the admitted address family, endpoints, transport and fragment
+offset. `require` resolves only selected managed dependencies. Authorize
+reviewed code for this engine context. Managed Lua shares the engine's CPU
+and memory, while Host file and shell access stay outside the API.
+
+A paused native profile retains its exact Lua selections in the catalog.
+When all callbacks using them are paused, their source stays out of the
+active definition. Removing `--skip` requests normal Host admission for the
+selected revisions. Exporting a strategy with managed Lua requires an
+administrator, including while the profile is paused.
 
 Set `"observeNativeProfiles": true` in the root-owned installed profile to
 record native profile matches for the next engine generation. Refresh the
