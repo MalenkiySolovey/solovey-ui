@@ -51,9 +51,22 @@ func (s ZapretTUNScope) valid() bool {
 			return false
 		}
 	}
-	return s.Client.Is4() && s.Client.IsGlobalUnicast() && s.Destination.Addr().Is4() &&
-		s.Destination.Addr().IsGlobalUnicast() && s.Destination.Bits() >= 16 && s.Destination == s.Destination.Masked() &&
-		!s.Destination.Contains(s.Client) && s.Table >= 256 && s.Table <= 1<<31-1 && s.Priority > 0 && s.Priority < 32765
+	address := s.Destination.Addr()
+	if !s.Client.IsGlobalUnicast() || s.Client.Is4In6() || s.Client.Zone() != "" ||
+		!address.IsGlobalUnicast() || address.Is4In6() || address.BitLen() != s.Client.BitLen() {
+		return false
+	}
+	if s.Destination.Bits() <= 0 || (address.Is4() && s.Destination.Bits() < 16) || s.Destination != s.Destination.Masked() {
+		return false
+	}
+	return !s.Destination.Contains(s.Client) && s.Table >= 256 && s.Table <= 1<<31-1 && s.Priority > 0 && s.Priority < 32765
+}
+
+func (s ZapretTUNScope) ruleFamily() byte {
+	if s.Client.Is6() {
+		return unix.AF_INET6
+	}
+	return unix.AF_INET
 }
 
 // CheckZapretTUNScope confirms that nothing before the terminal rule can
@@ -79,12 +92,12 @@ func CheckZapretTUNScope(ctx context.Context, s ZapretTUNScope, egress int) (int
 		return 0, err
 	}
 	header := make([]byte, 12) // struct fib_rule_hdr
-	header[0] = unix.AF_INET
+	header[0] = s.ruleFamily()
 	var found uint8
 	err = zapretRTNLDump(ctx, conn, 1, unix.RTM_GETRULE, unix.RTM_NEWRULE, header, func(row []byte) error {
 		mask, err := classifyTUNPolicy(row, s)
 		if err != nil || found&mask != 0 {
-			return errors.New("conflicting IPv4 rules precede the Zapret TUN prohibit")
+			return errors.New("conflicting routing rules intersect the Zapret TUN policy")
 		}
 		found |= mask
 		return nil
@@ -99,8 +112,8 @@ func CheckZapretTUNScope(ctx context.Context, s ZapretTUNScope, egress int) (int
 }
 
 func classifyTUNPolicy(row []byte, s ZapretTUNScope) (uint8, error) {
-	invalid := errors.New("unexpected IPv4 TUN routing rule")
-	if len(row) < 12 || row[0] != unix.AF_INET {
+	invalid := errors.New("unexpected Zapret TUN routing rule")
+	if len(row) < 12 || row[0] != s.ruleFamily() {
 		return 0, invalid
 	}
 	a, err := netlink.NewAttributeDecoder(row[12:])
@@ -152,7 +165,7 @@ func classifyTUNPolicy(row []byte, s ZapretTUNScope) (uint8, error) {
 		row[1] == 0 && row[2] == 0 && name == "" && !seen[unix.FRA_SRC] && !seen[unix.FRA_DST] {
 		return 1, nil
 	}
-	if row[2] != 32 || row[1] != byte(s.Destination.Bits()) || name != s.Ingress || source != s.Client || destination != s.Destination.Addr() {
+	if row[2] != byte(s.Client.BitLen()) || row[1] != byte(s.Destination.Bits()) || name != s.Ingress || source != s.Client || destination != s.Destination.Addr() {
 		return 0, invalid
 	}
 	if priority == s.Priority && table == s.Table && row[7] == unix.FR_ACT_TO_TBL {

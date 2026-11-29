@@ -131,12 +131,14 @@ TUN requires separate, administrator-owned provisioning. The normal installed
 broker unit does not expose `/dev/net/tun`; the operator must make the device
 available to that unit only. Panel and Core still have no network capabilities
 or device-node access. A Linux build with gVisor and exactly one TUN inbound
-named `svzap-tun0` is required. The inbound uses an explicit IPv4 address and
-MTU, `stack: gvisor`, `dns_mode: disabled`, and no automatic routes or redirects.
-Its tag, address and MTU must match the root-owned `tun.inbound` profile.
+named `svzap-tun0` is required. The inbound uses a single explicit IPv4 or IPv6
+address prefix and MTU, `stack: gvisor`, `dns_mode: disabled`, and no automatic
+routes or redirects. Its tag, address and MTU must match the root-owned
+`tun.inbound` profile.
 
-The profile's `tun.scope` names one stable ingress interface, one IPv4 client,
+The profile's `tun.scope` names one stable ingress interface, one client IP,
 one destination prefix, a reserved route table, and a rule priority. The
+inbound address, client and destination must use the same address family. The
 operator provisions the exact ingress/source/destination lookup followed by a
 terminal `prohibit`, after the standard `local` rule and before any competing
 policy rule. The table must be empty outside an active generation. The Planner
@@ -150,7 +152,7 @@ automatically enables IP forwarding.
 Routing still chooses the outbound. A marked Zapret Direct shares the same
 engine and queue as other protected flows; ordinary outbounds are not converted
 to protected Directs by the TUN. Ingress and established return forwarding use
-an exact device/index and IPv4 endpoint match for TCP/UDP only. The retained
+an exact device/index and endpoint match for TCP/UDP in the admitted family. The retained
 deny blocks kernel forwarding or local delivery for the reserved ingress if
 admission is lost, even if Core still holds its descriptor. The separate
 one-shot descriptor endpoint is bound to the same Panel process and grant; the
@@ -269,6 +271,6 @@ does not make the corresponding Core feature unavailable.
 | Timeouts, keepalive, reuse, address ordering, UDP fragmentation, bind-without-port, TFO and MPTCP | No blanket Zapret denial. Both providers retain these native Dial fields and platform checks. Timeout/keepalive/reuse/bind-without-port affect the same socket setup; alternate family/device and kernel-created MPTCP subflows are not new installed guarantees. |
 | TCP/UDP DNS, DoT, DoH, DoQ, DoH3 | **Qualified** for explicit admitted Direct given endpoint family, port, same-port TCP retry for UDP, build capability and nonrecursive bootstrap. Over a proxy, only the fixed outer path is protected. Implicit selection isn't marked automatically. Explicit `tls.insecure` is preserved with a DNS editor warning: TLS authentication is not a packet admission requirement. Default verification and ordinary Core TLS validation are unchanged. |
 | Hosts, fakeip, local, resolved, DHCP, mDNS and native VPN DNS; Extended SDNS/fallback | No independent Zapret switch. Hosts/fakeip have no remote socket; local/resolved use resolver-specific ownership; DHCP/mDNS use interface discovery; VPN DNS uses its endpoint. Extended SDNS constructs a stamp-derived DNSCrypt client; fallback delegates to configured DNS transports. These are not equivalent to the six admitted direct detour types. |
-| TUN stacks, auto-route, auto-redirect, DNS mode | **Qualified** only for the prepared scoped IPv4/gVisor path above. System/mixed need local listener/INPUT ownership; IPv6 needs its own ingress/return scope. Automatic routes/redirect/system DNS would add privileged writes outside this contract. Ordinary supported TUN is not another Zapret egress. |
+| TUN stacks, auto-route, auto-redirect, DNS mode | The prepared gVisor path above uses one operator-approved family and ingress scope. System/mixed need local listener and INPUT ownership. Automatic routes, redirects and system DNS would add privileged writes outside this contract. Ordinary supported TUN is not another Zapret egress. |
 | Native options and Lua | The Component owns typed profiles, source review and managed dependencies. Combined TCP/UDP profiles retain one name, order and list scope; passive L7 selection and `pass` retain native selectors without transforming traffic. Native `--import` can inherit filters and one complete ordered action sequence from earlier named `--template` profiles. Nested imports preserve the effective filter scope. An unused template contributes no engine profile or list bytes. Combining different managed lists in one filter slot or appending a second action sequence requires an explicit edit. Selected administrator source and compatible libraries execute through the [managed callback contract](#managed-lua-execution) after Host delegation. Unrestricted native helpers are not exposed to managed scripts: the pinned engine retains network authority after dropping its UID. |
 | OpenWrt and FriendlyWrt | Stock OpenWrt `25.12.5` removes retained denial on firewall teardown; pinned procd has no equivalent systemd FD store. FriendlyWrt parity and authorized physical signoff remain pending. |

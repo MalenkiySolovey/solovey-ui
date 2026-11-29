@@ -175,8 +175,17 @@ type TUNRequest struct {
 }
 
 func (r TUNRequest) Valid() bool {
-	return r.Tag != "" && len(r.Tag) <= 64 && r.Address.Addr().Is4() &&
-		r.Address.Addr().IsGlobalUnicast() && r.Address.Bits() >= 24 && r.MTU >= 1280 && r.MTU <= 1500
+	if r.Tag == "" || len(r.Tag) > 64 || r.MTU < 1280 || r.MTU > 1500 {
+		return false
+	}
+	addr := r.Address.Addr()
+	if !addr.IsGlobalUnicast() || addr.Is4In6() {
+		return false
+	}
+	if addr.Is4() {
+		return r.Address.Bits() >= 24
+	}
+	return r.Address.Bits() > 0
 }
 
 func TUNSocketPath(batch string) (string, bool) {

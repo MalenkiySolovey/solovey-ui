@@ -133,6 +133,9 @@ func (p installedZapretProfile) verifyTUN(ctx context.Context, req *zapretactiva
 	if p.TUN == nil || !req.Valid() || !safeIdentifier(req.Tag) || *req != p.TUN.Inbound {
 		return errors.New("installed Zapret TUN inbound does not match the operator profile")
 	}
+	if req.Address.Addr().BitLen() != p.TUN.Scope.Client.BitLen() {
+		return errors.New("installed Zapret TUN inbound address and operator ingress scope must use the same IP family")
+	}
 	if err := checkZapretTUNDevice(); err != nil {
 		return fmt.Errorf("broker TUN capability: %w", err)
 	}
