@@ -238,7 +238,7 @@ func zapretMieruPortRanges(port uint16, configured []string) ([]intent.PortInter
 		first, firstErr := strconv.ParseUint(firstText, 10, 16)
 		last, lastErr := strconv.ParseUint(lastText, 10, 16)
 		if !ok || firstErr != nil || lastErr != nil || first == 0 || last < first {
-			return nil, fmt.Errorf("Mieru server_ports entry %d must be an ordered first-last range within 1–65535", i+1)
+			return nil, fmt.Errorf("invalid Mieru server_ports entry %d: expected an ordered first-last range within 1–65535", i+1)
 		}
 		ranges = append(ranges, intent.PortInterval{First: uint16(first), Last: uint16(last)})
 	}
