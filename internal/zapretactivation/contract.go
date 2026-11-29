@@ -38,7 +38,7 @@ type OuterSocket struct {
 	Port       uint16                `json:"port"`
 	Family     IPFamily              `json:"family,omitempty"`
 	Network    OuterNetwork          `json:"network,omitempty"`
-	PortRanges []intent.PortInterval `json:"portRanges,omitempty"` // Hysteria2 replaces the fixed port when hopping.
+	PortRanges []intent.PortInterval `json:"portRanges,omitempty"` // Hysteria clients replace the fixed port when hopping.
 }
 
 type OuterNetwork string
@@ -58,7 +58,7 @@ func (s OuterSocket) Transports() OuterNetwork {
 		if s.Network == "" {
 			return OuterTCP
 		}
-	case "hysteria2", "tuic":
+	case "hysteria", "hysteria2", "tuic":
 		if s.Network == "" {
 			return OuterUDP
 		}
@@ -93,7 +93,7 @@ func (s OuterSocket) Valid() bool {
 	if len(s.PortRanges) == 0 {
 		return s.Port != 0
 	}
-	if s.Kind != "hysteria2" || s.Port != 0 {
+	if s.Port != 0 || (s.Kind != "hysteria" && s.Kind != "hysteria2") {
 		return false
 	}
 	for i, span := range s.PortRanges {
