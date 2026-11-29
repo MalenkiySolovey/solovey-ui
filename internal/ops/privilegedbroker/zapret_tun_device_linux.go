@@ -168,7 +168,7 @@ func (t *preparedZapretTUN) activateLocalTCP(h *route.Handle) error {
 	}
 	paths, err := h.RouteGetWithOptions(peer.Dst.IP, &route.RouteGetOptions{SrcAddr: local.IP})
 	if err != nil || len(paths) != 1 || paths[0].LinkIndex != t.forward.DeviceIfIndex || len(paths[0].Gw) != 0 {
-		return errors.Join(errors.New("Zapret TUN TCP peer does not route through the prepared link"), err)
+		return errors.Join(errors.New("prepared Zapret TUN link does not route to its TCP peer"), err)
 	}
 	return nil
 }
