@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net/netip"
 	"os"
 	"slices"
 	"strings"
@@ -27,7 +28,7 @@ func TestInstalledZapretReplyHookOrdering(t *testing.T) {
 			Name: name, Hooknum: nftables.ChainHookInput, Priority: nftables.ChainPriorityRef(nftables.ChainPriority(priority))}
 	}
 	check := func(replies, hasDeny bool, verify func(context.Context) error, chains ...*nftables.Chain) error {
-		return checkZapretHookInventory(t.Context(), chains, false, replies, hasDeny, verify)
+		return checkZapretHookInventory(t.Context(), chains, nil, replies, hasDeny, verify)
 	}
 	early := input("ordinary", "filter", 0)
 	late := input("foreign", "overlap", packetfilter.ZapretReplyPrecheckPriority)
@@ -54,6 +55,34 @@ func TestInstalledZapretReplyHookOrdering(t *testing.T) {
 	verifyErr := errors.New("live owner changed")
 	if err := check(true, true, func(context.Context) error { return verifyErr }, early, retained, live); !errors.Is(err, verifyErr) {
 		t.Fatalf("live table verification was skipped: %v", err)
+	}
+}
+
+func TestInstalledZapretKernelTUNReservesOnlyApprovalHooks(t *testing.T) {
+	scope := &planner.ZapretTUNScope{LocalTCP: netip.MustParseAddr("192.0.2.1")}
+	input := func(table, name string, priority int32) *nftables.Chain {
+		return &nftables.Chain{Table: &nftables.Table{Name: table, Family: nftables.TableFamilyINet},
+			Name: name, Hooknum: nftables.ChainHookInput, Priority: nftables.ChainPriorityRef(nftables.ChainPriority(priority))}
+	}
+	check := func(hasDeny bool, verify func(context.Context) error, chains ...*nftables.Chain) error {
+		return checkZapretHookInventory(t.Context(), chains, scope, false, hasDeny, verify)
+	}
+	if err := check(false, nil, input("foreign", "early", -152), input("foreign", "late", -148)); err != nil {
+		t.Fatalf("unrelated INPUT hooks rejected: %v", err)
+	}
+	for _, priority := range []int32{-151, -150, -149} {
+		if err := check(false, nil, input("foreign", "collision", priority)); !errors.Is(err, errZapretTUNProfile) {
+			t.Fatalf("conflicting INPUT priority %d accepted: %v", priority, err)
+		}
+	}
+	retained := input(planner.ZapretDenyTable, "deny_tun_input", -149)
+	if err := check(false, nil, retained); !errors.Is(err, errZapretTUNProfile) {
+		t.Fatalf("unowned deny hook accepted: %v", err)
+	}
+	live := input(planner.ZapretInstalledTable, "scoped_tun_tcp", -150)
+	verify := errors.New("live owner changed")
+	if err := check(true, func(context.Context) error { return verify }, retained, live); !errors.Is(err, verify) {
+		t.Fatalf("live owner verification skipped: %v", err)
 	}
 }
 

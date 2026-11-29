@@ -130,11 +130,22 @@ OpenWrt/FriendlyWrt are not covered by the systemd profile.
 TUN requires separate, administrator-owned provisioning. The normal installed
 broker unit does not expose `/dev/net/tun`; the operator must make the device
 available to that unit only. Panel and Core still have no network capabilities
-or device-node access. A Linux build with gVisor and exactly one TUN inbound
-named `svzap-tun0` is required. The inbound uses a single explicit IPv4 or IPv6
-address prefix and MTU, `stack: gvisor`, `dns_mode: disabled`, and no automatic
-routes or redirects. Its tag, address and MTU must match the root-owned
-`tun.inbound` profile.
+or device-node access. Use one Linux TUN inbound named `svzap-tun0` with a
+single IPv4 or IPv6 address prefix, an MTU from 1280 to 1500, disabled DNS and
+no automatic routes or redirects. Select `gvisor`, `system`, or `mixed`.
+The tag, address, MTU and stack must match the root-owned `tun.inbound` profile.
+Omitting the stack in an existing operator profile selects `gvisor`. Both
+`gvisor` and `mixed` require a Core build with gVisor support.
+
+For `system` and `mixed`, reserve the inbound address and its next usable
+address for the kernel TCP stack. The pair must be inside the configured
+prefix and outside the client's address, destination scope, Host interface
+subnets and existing specific routes. The broker adds a host address for the
+listener and a host route for the synthetic peer. It removes both with the
+TUN device. The retained INPUT guard admits the synthetic pair during the
+live generation. Reserve INPUT priorities -151 to -149 for those checks.
+The Host firewall can apply its policy to this traffic before or after that
+block.
 
 The profile's `tun.scope` names one stable ingress interface, one client IP,
 one destination prefix, a reserved route table, and a rule priority. The
@@ -271,6 +282,6 @@ does not make the corresponding Core feature unavailable.
 | Timeouts, keepalive, reuse, address ordering, UDP fragmentation, bind-without-port, TFO and MPTCP | No blanket Zapret denial. Both providers retain these native Dial fields and platform checks. Timeout/keepalive/reuse/bind-without-port affect the same socket setup; alternate family/device and kernel-created MPTCP subflows are not new installed guarantees. |
 | TCP/UDP DNS, DoT, DoH, DoQ, DoH3 | **Qualified** for explicit admitted Direct given endpoint family, port, same-port TCP retry for UDP, build capability and nonrecursive bootstrap. Over a proxy, only the fixed outer path is protected. Implicit selection isn't marked automatically. Explicit `tls.insecure` is preserved with a DNS editor warning: TLS authentication is not a packet admission requirement. Default verification and ordinary Core TLS validation are unchanged. |
 | Hosts, fakeip, local, resolved, DHCP, mDNS and native VPN DNS; Extended SDNS/fallback | No independent Zapret switch. Hosts/fakeip have no remote socket; local/resolved use resolver-specific ownership; DHCP/mDNS use interface discovery; VPN DNS uses its endpoint. Extended SDNS constructs a stamp-derived DNSCrypt client; fallback delegates to configured DNS transports. These are not equivalent to the six admitted direct detour types. |
-| TUN stacks, auto-route, auto-redirect, DNS mode | The prepared gVisor path above uses one operator-approved family and ingress scope. System/mixed need local listener and INPUT ownership. Automatic routes, redirects and system DNS would add privileged writes outside this contract. Ordinary supported TUN is not another Zapret egress. |
+| TUN stacks, auto-route, auto-redirect, DNS mode | The prepared gVisor, system and mixed stacks use one operator-approved family and ingress scope. System and mixed use the reserved local TCP addresses. Automatic routes, redirects and system DNS require separate Host authority. |
 | Native options and Lua | The Component owns typed profiles, source review and managed dependencies. Combined TCP/UDP profiles retain one name, order and list scope; passive L7 selection and `pass` retain native selectors without transforming traffic. Native `--import` can inherit filters, compatible HTTP transforms and managed Lua callbacks from earlier named `--template` profiles. Nested imports preserve the effective filter scope, action order, payload and outgoing range for each action. An unused template contributes no engine profile or list bytes. Conflicting transforms or different managed lists in one slot require an explicit edit. Circular requires its complete return-path action sequence. Selected administrator source and compatible libraries execute through the [managed callback contract](#managed-lua-execution) after Host delegation. Unrestricted native helpers are not exposed to managed scripts: the pinned engine retains network authority after dropping its UID. |
 | OpenWrt and FriendlyWrt | Stock OpenWrt `25.12.5` removes retained denial on firewall teardown; pinned procd has no equivalent systemd FD store. FriendlyWrt parity and authorized physical signoff remain pending. |

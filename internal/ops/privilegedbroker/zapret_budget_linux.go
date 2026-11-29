@@ -86,7 +86,8 @@ func (z *installedZapret) checkBatchBudget(ctx context.Context, input zapretacti
 		activePID = path.enginePID
 	}
 	replies := selected.needsReturn()
-	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, input.TUN != nil, replies, z.deny.port != 0, verifyActive)
+	tunScope := profile.tunScope(input.TUN)
+	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, tunScope, replies, z.deny.port != 0, verifyActive)
 	if err != nil {
 		return err
 	}
@@ -117,13 +118,13 @@ func (z *installedZapret) checkBatchBudget(ctx context.Context, input zapretacti
 		return err
 	}
 	var tun *planner.ZapretTUNForward
-	if input.TUN != nil {
+	if tunScope != nil {
 		if egress.RoutingMarkBits&planner.ZapretTUNForwardBit != 0 {
 			return errors.New("a foreign routing rule claims the Zapret TUN forward bit")
 		}
 		// verifyTUN already checked the scope. Both interface indices have a
 		// fixed on-wire width; preview does not create a TUN device.
-		tun = &planner.ZapretTUNForward{Scope: profile.TUN.Scope, IngressIfIndex: 1, DeviceIfIndex: 2}
+		tun = &planner.ZapretTUNForward{Scope: *tunScope, IngressIfIndex: 1, DeviceIfIndex: 2}
 	}
 	if err := nftables.CheckZapretOwnedBatchBudget(ctx, plans, tun); err != nil {
 		return err

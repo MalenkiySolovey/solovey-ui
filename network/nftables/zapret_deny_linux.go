@@ -45,6 +45,11 @@ func CreateZapretDenyTableForIngress(ctx context.Context, namespace uint64, boot
 		return nil, err
 	}
 	if tun != nil {
+		if tun.LocalTCP.IsValid() {
+			if err := batch.addZapretTUNLocalEgress(chain, tun.LocalTCP); err != nil {
+				return nil, err
+			}
+		}
 		if err := batch.addZapretTUNDeny(*tun); err != nil {
 			return nil, err
 		}
@@ -61,6 +66,9 @@ func zapretDenyShape(bootID string, tun *planner.ZapretTUNScope, replies bool) (
 	value, chains := "deny:"+bootID, uint32(1)
 	if tun != nil {
 		value, chains = "deny-tun:"+tun.Revision(bootID), 3
+		if tun.LocalTCP.IsValid() {
+			chains++
+		}
 	}
 	if replies {
 		value, chains = value+":input-v1", chains+2

@@ -33,13 +33,23 @@ type ZapretTUNScope struct {
 	Destination netip.Prefix `json:"destination"`
 	Table       uint32       `json:"table"`
 	Priority    uint32       `json:"priority"`
+
+	// The broker derives this reservation from the approved inbound.
+	LocalTCP netip.Addr `json:"-"`
 }
 
 func (s ZapretTUNScope) Revision(bootID string) string {
-	return revision(struct {
+	base := revision(struct {
 		Scope ZapretTUNScope
 		Boot  string
 	}{s, bootID})
+	if !s.LocalTCP.IsValid() {
+		return base
+	}
+	return revision(struct {
+		Base string
+		TCP  netip.Addr
+	}{base, s.LocalTCP})
 }
 
 func (s ZapretTUNScope) valid() bool {
@@ -58,6 +68,14 @@ func (s ZapretTUNScope) valid() bool {
 	}
 	if s.Destination.Bits() <= 0 || (address.Is4() && s.Destination.Bits() < 16) || s.Destination != s.Destination.Masked() {
 		return false
+	}
+	if s.LocalTCP.IsValid() {
+		peer := s.LocalTCP.Next()
+		if !s.LocalTCP.IsGlobalUnicast() || s.LocalTCP.Is4In6() || s.LocalTCP.Zone() != "" || s.LocalTCP.BitLen() != s.Client.BitLen() ||
+			!peer.IsGlobalUnicast() || peer.BitLen() != s.Client.BitLen() || s.LocalTCP == s.Client || peer == s.Client ||
+			s.Destination.Contains(s.LocalTCP) || s.Destination.Contains(peer) {
+			return false
+		}
 	}
 	return !s.Destination.Contains(s.Client) && s.Table >= 256 && s.Table <= 1<<31-1 && s.Priority > 0 && s.Priority < 32765
 }

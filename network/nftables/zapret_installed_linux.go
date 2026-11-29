@@ -139,6 +139,9 @@ func buildZapretBatch(plans []planner.ZapretPlan, tun *planner.ZapretTUNForward)
 	}
 	if tun != nil {
 		chains++
+		if tun.Scope.LocalTCP.IsValid() {
+			chains++
+		}
 	}
 	return zapretTableDraft{scope.Egress().NamespaceCookie, chains, comment, batch}, nil
 }
@@ -395,6 +398,11 @@ func zapretOwnedBatch(plans []planner.ZapretPlan, comment []byte, tun ...*planne
 	if len(tun) == 1 && tun[0] != nil {
 		if err := batch.addZapretTUNForward(tun[0]); err != nil {
 			return nil, err
+		}
+		if tun[0].Scope.LocalTCP.IsValid() {
+			if err := batch.addZapretTUNLocalApproval(tun[0]); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return batch.finish(), nil

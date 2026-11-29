@@ -56,8 +56,8 @@ func installedZapretTUNRequest(inbounds []json.RawMessage, bound bool) (*zapreta
 			}
 			continue
 		}
-		denied := fmt.Errorf("%w: the installed Zapret profile needs one externally configured gVisor TUN inbound with one IP address prefix, disabled DNS, and no automatic routes or redirects", entityoutbounds.ErrZapretPacketPathUnqualified)
-		if result != nil || runtime.GOOS != "linux" || !tun.WithGVisor {
+		denied := fmt.Errorf("%w: use one Linux TUN inbound with an explicit stack and IP prefix, disabled DNS, and no automatic routes or redirects", entityoutbounds.ErrZapretPacketPathUnqualified)
+		if result != nil || runtime.GOOS != "linux" {
 			return nil, denied
 		}
 		var input struct {
@@ -71,8 +71,11 @@ func installedZapretTUNRequest(inbounds []json.RawMessage, bound bool) (*zapreta
 			AutoRedirect bool           `json:"auto_redirect"`
 		}
 		if json.Unmarshal(raw, &input) != nil || input.Interface != zapretactivation.TUNInterface || len(input.Address) != 1 ||
-			input.Stack != "gvisor" || input.DNS != tun.DNSModeDisabled || input.AutoRoute || input.AutoRedirect {
+			input.Stack == "" || input.DNS != tun.DNSModeDisabled || input.AutoRoute || input.AutoRedirect {
 			return nil, denied
+		}
+		if (input.Stack == "gvisor" || input.Stack == "mixed") && !tun.WithGVisor {
+			return nil, fmt.Errorf("%w: the selected Core build lacks gVisor TUN support", entityoutbounds.ErrZapretPacketPathUnqualified)
 		}
 		var keys map[string]json.RawMessage
 		if err := json.Unmarshal(raw, &keys); err != nil {
@@ -85,8 +88,11 @@ func installedZapretTUNRequest(inbounds []json.RawMessage, bound bool) (*zapreta
 				return nil, denied
 			}
 		}
-		request := zapretactivation.TUNRequest{Tag: input.Tag, Address: input.Address[0], MTU: input.MTU}
+		request := zapretactivation.TUNRequest{Tag: input.Tag, Address: input.Address[0], MTU: input.MTU, Stack: input.Stack}
 		if !request.Valid() {
+			if request.LocalTCPAddress().IsValid() {
+				return nil, fmt.Errorf("%w: kernel TCP needs a usable next address in the TUN prefix and an MTU from 1280 to 1500", entityoutbounds.ErrZapretPacketPathUnqualified)
+			}
 			return nil, denied
 		}
 		result = &request

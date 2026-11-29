@@ -126,12 +126,35 @@ func (p installedZapretProfile) verifyDialBindings(bindings []zapretactivation.R
 	return nil
 }
 
-func (p installedZapretProfile) verifyTUN(ctx context.Context, req *zapretactivation.TUNRequest) error {
+func (p installedZapretProfile) tunScope(req *zapretactivation.TUNRequest) *planner.ZapretTUNScope {
+	if req == nil || p.TUN == nil {
+		return nil
+	}
+	scope := p.TUN.Scope
+	scope.LocalTCP = req.LocalTCPAddress()
+	return &scope
+}
+
+var errZapretTUNProfile = errors.New("installed Zapret TUN")
+
+func (p installedZapretProfile) verifyTUN(ctx context.Context, req *zapretactivation.TUNRequest, activeID string,
+	verifyRetained func(context.Context, *planner.ZapretTUNScope) error,
+) error {
 	if req == nil {
 		return nil
 	}
-	if p.TUN == nil || !req.Valid() || !safeIdentifier(req.Tag) || *req != p.TUN.Inbound {
-		return errors.New("installed Zapret TUN inbound does not match the operator profile")
+	if p.TUN == nil || !req.Valid() || !safeIdentifier(req.Tag) {
+		return fmt.Errorf("%w inbound is missing or invalid", errZapretTUNProfile)
+	}
+	want, got := p.TUN.Inbound, *req
+	if want.Stack == "" {
+		want.Stack = "gvisor"
+	}
+	if got.Stack == "" {
+		got.Stack = "gvisor"
+	}
+	if want != got {
+		return fmt.Errorf("%w stack, tag, address or MTU differs from the operator profile", errZapretTUNProfile)
 	}
 	if req.Address.Addr().BitLen() != p.TUN.Scope.Client.BitLen() {
 		return errors.New("installed Zapret TUN inbound address and operator ingress scope must use the same IP family")
@@ -143,9 +166,15 @@ func (p installedZapretProfile) verifyTUN(ctx context.Context, req *zapretactiva
 	if err != nil {
 		return err
 	}
-	ingress, err := planner.CheckZapretTUNScope(ctx, p.TUN.Scope, iface.Index)
+	scope := p.tunScope(req)
+	ingress, err := planner.CheckZapretTUNScope(ctx, *scope, iface.Index)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %v", errZapretTUNProfile, err)
+	}
+	if scope.LocalTCP.IsValid() {
+		if err := checkZapretTUNAddresses(ctx, scope, activeID, verifyRetained); err != nil {
+			return fmt.Errorf("%w: %v", errZapretTUNProfile, err)
+		}
 	}
 	return planner.CheckZapretEgressAdmission(ctx, ingress)
 }
@@ -292,7 +321,7 @@ func rootOwnedZapretAsset(info os.FileInfo) bool {
 	return ok && stat.Uid == 0 && info.Mode()&(os.ModeSetuid|os.ModeSetgid|0o022) == 0
 }
 
-func observeInstalledZapretNetwork(ctx context.Context, interfaceName string, ipv6, tun, replies, hasDeny bool, verifyActive func(context.Context) error) (planner.ZapretEgress, []uint16, error) {
+func observeInstalledZapretNetwork(ctx context.Context, interfaceName string, ipv6 bool, tun *planner.ZapretTUNScope, replies, hasDeny bool, verifyActive func(context.Context) error) (planner.ZapretEgress, []uint16, error) {
 	if err := checkZapretForeignHooks(ctx, tun, replies, hasDeny, verifyActive); err != nil {
 		return planner.ZapretEgress{}, nil, err
 	}
@@ -338,7 +367,7 @@ func installedZapretFacts(request zapretactivation.Request, egress *planner.Zapr
 
 var errZapretReplyHook = errors.New("a foreign INPUT hook occupies the Circular reply guard; move that chain before the Zapret approval hooks")
 
-func checkZapretForeignHooks(ctx context.Context, tun, replies, hasDeny bool, verifyActive func(context.Context) error) error {
+func checkZapretForeignHooks(ctx context.Context, tun *planner.ZapretTUNScope, replies, hasDeny bool, verifyActive func(context.Context) error) error {
 	for _, path := range []string{"/proc/net/ip_tables_names", "/proc/net/ip6_tables_names"} {
 		data, err := os.ReadFile(path)
 		if err != nil && !errors.Is(err, os.ErrNotExist) || len(strings.TrimSpace(string(data))) != 0 {
@@ -352,7 +381,7 @@ func checkZapretForeignHooks(ctx context.Context, tun, replies, hasDeny bool, ve
 	return checkZapretHookInventory(ctx, chains, tun, replies, hasDeny, verifyActive)
 }
 
-func checkZapretHookInventory(ctx context.Context, chains []*nftables.Chain, tun, replies, hasDeny bool, verifyActive func(context.Context) error) error {
+func checkZapretHookInventory(ctx context.Context, chains []*nftables.Chain, tun *planner.ZapretTUNScope, replies, hasDeny bool, verifyActive func(context.Context) error) error {
 	var sawActive bool
 	for _, chain := range chains {
 		if chain.Hooknum == nil {
@@ -362,6 +391,18 @@ func checkZapretHookInventory(ctx context.Context, chains []*nftables.Chain, tun
 		switch chain.Table.Family {
 		case nftables.TableFamilyINet, nftables.TableFamilyIPv4, nftables.TableFamilyIPv6:
 			if *chain.Hooknum == *nftables.ChainHookInput {
+				if tun != nil && tun.LocalTCP.IsValid() && (chain.Priority == nil || packetfilter.ZapretTUNInputPriority(int32(*chain.Priority))) {
+					if chain.Table.Family == nftables.TableFamilyINet && chain.Priority != nil {
+						if hasDeny && chain.Table.Name == planner.ZapretDenyTable && packetfilter.ZapretTUNInputDenyHook(chain.Name, int32(*chain.Priority)) {
+							continue
+						}
+						if chain.Table.Name == planner.ZapretInstalledTable && verifyActive != nil {
+							sawActive = true
+							continue
+						}
+					}
+					return fmt.Errorf("%w: a foreign INPUT chain occupies priorities -151 to -149 needed for kernel TCP", errZapretTUNProfile)
+				}
 				if !replies || chain.Priority != nil && int32(*chain.Priority) < packetfilter.ZapretReplyPrecheckPriority {
 					continue
 				}
@@ -376,7 +417,7 @@ func checkZapretHookInventory(ctx context.Context, chains []*nftables.Chain, tun
 				}
 				return errZapretReplyHook
 			}
-			if !tun && *chain.Hooknum == *nftables.ChainHookForward {
+			if tun == nil && *chain.Hooknum == *nftables.ChainHookForward {
 				continue
 			}
 		}
