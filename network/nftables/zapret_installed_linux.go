@@ -425,6 +425,10 @@ func (batch *zapretBatch) addZapretPath(plan planner.ZapretPlan) error {
 	egress := scope.Egress()
 	packet := plan.PacketScope()
 	generated := []uint32{plan.LoopMark(), plan.LoopMark() | plan.QueueMark()}
+	if plan.RoutingMark() != 0 {
+		// Raw output for this path must inherit the packet's routing mark.
+		generated = generated[1:]
+	}
 	for _, route := range []struct {
 		family  byte
 		gateway netip.Addr

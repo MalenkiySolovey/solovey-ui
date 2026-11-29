@@ -59,7 +59,7 @@ func TestZapretProjectionRequiresMatchingGenerationGrant(t *testing.T) {
 		}
 		return zapretactivation.Grant{Request: request, StrategyRevision: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}
 	}
-	_, err := projectZapretRuntime(row, false, func(request zapretactivation.Request) (zapretactivation.Grant, error) {
+	_, err := projectZapretRuntime(row, false, 0, func(request zapretactivation.Request) (zapretactivation.Grant, error) {
 		stale := grant(request)
 		stale.OutboundRevision = strings.Repeat("c", 64)
 		return stale, nil
@@ -67,7 +67,7 @@ func TestZapretProjectionRequiresMatchingGenerationGrant(t *testing.T) {
 	if !errors.Is(err, ErrZapretPacketPathUnqualified) {
 		t.Fatalf("an unmatched grant entered the runtime config: %v", err)
 	}
-	projected, err := projectZapretRuntime(row, false, func(request zapretactivation.Request) (zapretactivation.Grant, error) {
+	projected, err := projectZapretRuntime(row, false, 0, func(request zapretactivation.Request) (zapretactivation.Grant, error) {
 		return grant(request), nil
 	})
 	want := `{"protect_path":"` + zapretactivation.SocketRoot + "/z-" + strings.Repeat("b", 64) + `"}`
@@ -76,7 +76,7 @@ func TestZapretProjectionRequiresMatchingGenerationGrant(t *testing.T) {
 	}
 }
 
-func TestZapretDialAdmitsOnlyInactiveNativeMarkAndNamespace(t *testing.T) {
+func TestZapretDialValidatesNativeMarkAndNamespace(t *testing.T) {
 	grant := func(r zapretactivation.Request) (zapretactivation.Grant, error) {
 		return zapretactivation.Grant{Request: r, StrategyRevision: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}, nil
 	}
@@ -87,8 +87,8 @@ func TestZapretDialAdmitsOnlyInactiveNativeMarkAndNamespace(t *testing.T) {
 		{`"routing_mark":0,"netns":""`, ""},
 		{`"routing_mark":"0x000","netns":""`, ""},
 		{`"routing_mark":"0O_00"`, ""},
-		{`"routing_mark":1`, "before the broker handoff"},
-		{`"routing_mark":"0x0001"`, "before the broker handoff"},
+		{`"routing_mark":1`, "overlaps Zapret"},
+		{`"routing_mark":"0x0001"`, "overlaps Zapret"},
 		{`"routing_mark":""`, "invalid Dial field routing_mark"},
 		{`"routing_mark":null`, "invalid Dial field routing_mark"},
 		{`"routing_mark":-1`, "invalid Dial field routing_mark"},
@@ -101,7 +101,7 @@ func TestZapretDialAdmitsOnlyInactiveNativeMarkAndNamespace(t *testing.T) {
 		t.Run(tc.fields, func(t *testing.T) {
 			before := `{` + tc.fields + `,"zapret":{"outboundRef":"a","enabled":true,"strategyRef":"proof"}}`
 			row := model.Outbound{Tag: "a", Type: "direct", Options: json.RawMessage(before)}
-			projected, err := projectZapretRuntime(row, false, grant)
+			projected, err := projectZapretRuntime(row, false, 0, grant)
 			if tc.want != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.want) {
 					t.Fatalf("got %v, want %q", err, tc.want)
@@ -118,6 +118,37 @@ func TestZapretDialAdmitsOnlyInactiveNativeMarkAndNamespace(t *testing.T) {
 	}
 }
 
+func TestZapretRoutingMarkRequiresExactGrant(t *testing.T) {
+	for _, mark := range []string{`1073741824`, `"0x4000_0000"`} {
+		t.Run(mark, func(t *testing.T) {
+			before := `{"routing_mark":` + mark + `,"zapret":{"outboundRef":"a","enabled":true,"strategyRef":"proof"}}`
+			row := model.Outbound{Tag: "a", Type: "direct", Options: json.RawMessage(before)}
+			project := func(candidate model.Outbound, held bool, mutate bool) (model.Outbound, error) {
+				return projectZapretRuntime(candidate, held, 0, func(request zapretactivation.Request) (zapretactivation.Grant, error) {
+					if request.Dial.RoutingMark != 0x40000000 {
+						t.Fatalf("broker request lost the routing mark: %+v", request.Dial)
+					}
+					if mutate {
+						request.Dial.RoutingMark = 0x80000000
+					}
+					return zapretactivation.Grant{Request: request, StrategyRevision: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}, nil
+				})
+			}
+			if _, err := project(row, false, true); !errors.Is(err, ErrZapretPacketPathUnqualified) {
+				t.Fatalf("mismatched mark accepted: %v", err)
+			}
+			projected, err := project(row, false, false)
+			if err != nil || bytes.Contains(projected.Options, []byte("routing_mark")) || !bytes.Contains(projected.Options, []byte("protect_path")) {
+				t.Fatalf("runtime must use the broker path for the requested mark: %s (%v)", projected.Options, err)
+			}
+			held, err := project(row, true, false)
+			if err != nil || string(held.Options) != `{"routing_mark":`+mark+`}` || string(row.Options) != before {
+				t.Fatalf("desired mark changed: %s (%v)", held.Options, err)
+			}
+		})
+	}
+}
+
 func TestZapretSourceAndInterfaceKeepNativeDialOptions(t *testing.T) {
 	row := model.Outbound{Tag: "a", Type: "direct", Options: json.RawMessage(
 		`{"bind_interface":"egress0","inet4_bind_address":"192.0.2.2","inet6_bind_address":"2001:db8::2","zapret":{"outboundRef":"a","enabled":true,"strategyRef":"proof"}}`)}
@@ -129,14 +160,14 @@ func TestZapretSourceAndInterfaceKeepNativeDialOptions(t *testing.T) {
 		}
 		return zapretactivation.Grant{Request: r, StrategyRevision: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}
 	}
-	if _, err := projectZapretRuntime(row, false, func(r zapretactivation.Request) (zapretactivation.Grant, error) {
+	if _, err := projectZapretRuntime(row, false, 0, func(r zapretactivation.Request) (zapretactivation.Grant, error) {
 		g := grant(r)
 		g.Dial.IPv6 = netip.MustParseAddr("2001:db8::3")
 		return g, nil
 	}); !errors.Is(err, ErrZapretPacketPathUnqualified) {
 		t.Fatalf("accepted grant for a different source: %v", err)
 	}
-	projected, err := projectZapretRuntime(row, false, func(r zapretactivation.Request) (zapretactivation.Grant, error) {
+	projected, err := projectZapretRuntime(row, false, 0, func(r zapretactivation.Request) (zapretactivation.Grant, error) {
 		return grant(r), nil
 	})
 	if err != nil {

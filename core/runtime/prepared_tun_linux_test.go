@@ -35,7 +35,7 @@ func TestPreparedTUNRejectsConflictingInboundAndNonTUNFile(t *testing.T) {
 			t.Fatal("conflicting inbound tried to receive a descriptor")
 			return nil, nil
 		})
-		if err := core.StartPrepared([]byte(raw), nil, input); err == nil || core.IsRunning() {
+		if err := core.StartPrepared([]byte(raw), nil, input, nil); err == nil || core.IsRunning() {
 			t.Fatal("conflicting inbound started")
 		}
 	}
@@ -49,7 +49,7 @@ func TestPreparedTUNRejectsConflictingInboundAndNonTUNFile(t *testing.T) {
 		return file, err
 	})
 	for range 2 {
-		if err := core.StartPrepared([]byte(preparedTUNConfig), nil, input); err == nil || core.IsRunning() {
+		if err := core.StartPrepared([]byte(preparedTUNConfig), nil, input, nil); err == nil || core.IsRunning() {
 			t.Fatal("non-TUN or consumed descriptor started Core")
 		}
 	}
@@ -86,7 +86,7 @@ func TestPreparedTUNKernel(t *testing.T) {
 	input := corebox.NewPreparedTUN("scoped-tun", "svtun-test", func(context.Context) (*os.File, error) {
 		return os.NewFile(uintptr(fd), "prepared-tun"), nil
 	})
-	if err := core.StartPrepared([]byte(preparedTUNConfig), nil, input); err != nil {
+	if err := core.StartPrepared([]byte(preparedTUNConfig), nil, input, nil); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = core.Stop() })

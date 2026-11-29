@@ -496,3 +496,13 @@ Startup migration and the next admitted run trigger pruning. The existing
 BlockCheck execution owner bounds foreground writes to one active run.
 The budget records these eight exact history mutations and relocates the
 two catalog entries to match the extracted function.
+
+## R8E prepared routing marks
+
+`NewBox` uses the admitted outbound's runtime-only handoff path to supply the
+provider's network defaults while it constructs that outbound. The constructor
+omits the inherited routing mark for this socket because the broker applies the
+effective mark together with the admitted generation mark. The adapter restores
+the original network manager after construction. The existing `direct` fallback
+uses the ordinary context and the same options. Its selection stays with the
+outbound manager. Record the new digest for this existing `NewBox` declaration.

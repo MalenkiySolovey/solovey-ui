@@ -168,14 +168,15 @@ func (s *ConfigService) startCoreLockedContext(ctx context.Context, force bool) 
 		}
 	}()
 	var device *corebox.PreparedTUN
-	rawConfig, bindings, err := s.buildCoreCandidate(ctx, runtime.installedZapretAdmitter(ctx, &admitted, &device))
+	var marks corebox.PreparedRoutingMarks
+	rawConfig, bindings, err := s.buildCoreCandidate(ctx, runtime.installedZapretAdmitter(ctx, &admitted, &device, &marks))
 	if err != nil {
 		if ctx.Err() == nil {
 			runtime.markCoreStartFailed()
 		}
 		return err
 	}
-	err = coreInstance.StartPrepared(rawConfig, bindings, device)
+	err = coreInstance.StartPrepared(rawConfig, bindings, device, marks)
 	if err != nil {
 		runtime.markCoreStartFailed()
 		logger.Error("start sing-box err:", err.Error())

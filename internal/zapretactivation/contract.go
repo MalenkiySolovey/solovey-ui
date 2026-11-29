@@ -108,9 +108,10 @@ func (s OuterSocket) Valid() bool {
 // DialBinding records the requested native settings, not a network grant.
 // The broker resolves the interface against its own installed profile.
 type DialBinding struct {
-	Interface string     `json:"interface,omitempty"`
-	IPv4      netip.Addr `json:"ipv4,omitzero"`
-	IPv6      netip.Addr `json:"ipv6,omitzero"`
+	Interface   string     `json:"interface,omitempty"`
+	IPv4        netip.Addr `json:"ipv4,omitzero"`
+	IPv6        netip.Addr `json:"ipv6,omitzero"`
+	RoutingMark uint32     `json:"routingMark,omitempty"`
 }
 
 func (d DialBinding) Valid() bool {

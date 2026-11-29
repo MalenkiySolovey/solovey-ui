@@ -84,6 +84,7 @@ func TestZapretSystemdBatchSharesOnlyQueueAndEgress(t *testing.T) {
 		t.Fatal("members do not have disjoint selectors on one queue")
 	}
 	facts[1].Zapret.SystemdSerial = 15
+	facts[1].Zapret.ConfiguredSocketMark = 0x40000000
 	if batch, err := CompileZapretSystemdBatch(requests, facts); err == nil || batch != nil {
 		t.Fatal("planner accepted repeated generation mark in a shared queue")
 	}
@@ -92,6 +93,31 @@ func TestZapretSystemdBatchSharesOnlyQueueAndEgress(t *testing.T) {
 	if batch, err := CompileZapretSystemdBatch(requests, facts); err == nil || batch != nil {
 		t.Fatal("planner accepted inconsistent egress in a shared queue")
 	}
+}
+
+func TestZapretSystemdRoutingMarkPreservesPolicyBits(t *testing.T) {
+	request, facts := zapretFixture()
+	facts.Capability.Backend = ZapretSystemdBackend
+	const configured = uint32(0x40000000)
+	facts.Zapret.InstalledEgress = &ZapretEgress{NamespaceCookie: 11, IfIndex: 2, IPv4Gateway: netip.MustParseAddr("192.0.2.1"), RouteRevision: hash("egress"), RoutingMarkBits: configured}
+	facts.Zapret.SystemdSerial = 15
+	facts.Zapret.ConfiguredSocketMark = configured
+	plan, err := CompileZapret(request, facts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.SocketMark() != configured|ZapretSocketMarkBit|15 || plan.QueueMark()&ZapretRoutingMarkMask != configured ||
+		plan.RawOutputMark()&ZapretRoutingMarkMask != configured || plan.LoopMark()&ZapretRoutingMarkMask != 0 {
+		t.Fatalf("routing mark changed across the packet path: socket=%x queue=%x raw=%x loop=%x",
+			plan.SocketMark(), plan.QueueMark(), plan.RawOutputMark(), plan.LoopMark())
+	}
+	facts.Zapret.ConfiguredSocketMark = configured | 1
+	_, err = CompileZapret(request, facts)
+	requireReason(t, err, ResourceConflict)
+	facts.Zapret.ConfiguredSocketMark = configured
+	facts.Zapret.InstalledEgress.RoutingMarkBits = configured | ZapretSocketMarkBit
+	_, err = CompileZapret(request, facts)
+	requireReason(t, err, ResourceConflict)
 }
 
 func TestZapretSystemdBatchAllocatesMoreThanThreeDistinctBindings(t *testing.T) {
