@@ -534,14 +534,17 @@ func testGuardPacket(t *testing.T, fd int, marker []byte) bool {
 	var packet [2048]byte
 	for time.Now().Before(end) {
 		if _, err := unix.Poll([]unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}, int(time.Until(end).Milliseconds())+1); err != nil {
-			t.Fatal(err)
+			if errors.Is(err, unix.EINTR) {
+				continue // Retry within the original observation deadline.
+			}
+			t.Fatalf("poll packet receiver: %v", err)
 		}
 		n, _, err := unix.Recvfrom(fd, packet[:], unix.MSG_DONTWAIT)
 		if err == nil && bytes.HasSuffix(packet[:n], marker) {
 			return true
 		}
-		if err != nil && !errors.Is(err, unix.EAGAIN) {
-			t.Fatal(err)
+		if err != nil && !errors.Is(err, unix.EAGAIN) && !errors.Is(err, unix.EINTR) {
+			t.Fatalf("read packet receiver: %v", err)
 		}
 	}
 	return false
