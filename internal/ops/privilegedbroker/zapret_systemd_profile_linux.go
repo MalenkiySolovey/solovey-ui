@@ -81,6 +81,7 @@ type installedZapretProfile struct {
 	AllowCustomBlobs       bool                `json:"allowCustomBlobs,omitempty"`
 	AllowManagedLua        bool                `json:"allowManagedLua,omitempty"`
 	ObserveNativeProfiles  bool                `json:"observeNativeProfiles,omitempty"`
+	RoutingMarks           []uint32            `json:"routingMarks,omitempty"`
 	TUN                    *installedZapretTUN `json:"tun,omitempty"`
 }
 
@@ -95,6 +96,14 @@ func (p installedZapretProfile) verifyDialBindings(bindings []zapretactivation.R
 	var sources map[netip.Addr]bool
 	for _, request := range bindings {
 		dial := request.Dial
+		if mark := dial.RoutingMark; mark != 0 {
+			if bits := mark &^ planner.ZapretRoutingMarkMask; bits != 0 {
+				return fmt.Errorf("%w: routing_mark overlaps Zapret bits 0x%x", errZapretDialBinding, bits)
+			}
+			if !slices.Contains(p.RoutingMarks, mark) {
+				return fmt.Errorf("%w: Host profile does not delegate routing_mark 0x%x", errZapretDialBinding, mark)
+			}
+		}
 		if dial.Interface != "" && dial.Interface != p.Interface {
 			return fmt.Errorf("%w: bind_interface must match the operator-approved interface", errZapretDialBinding)
 		}
@@ -362,7 +371,8 @@ func installedZapretFacts(request zapretactivation.Request, egress *planner.Zapr
 		Zapret: &planner.ZapretFacts{OutboundRef: request.OutboundRef, OutboundRevision: request.OutboundRevision,
 			Provider: "sing-box", InstalledEgress: egress, SystemdSerial: serial, OccupiedQueues: queues,
 			SystemdBindInterface: request.Dial.Interface != "", SystemdSource4: request.Dial.IPv4, SystemdSource6: request.Dial.IPv6,
-			DirectSocket: true, SocketMark: true, NFQueue: true, ConntrackAccounting: true, EgressGuard: true}}
+			ConfiguredSocketMark: request.Dial.RoutingMark,
+			DirectSocket:         true, SocketMark: true, NFQueue: true, ConntrackAccounting: true, EgressGuard: true}}
 }
 
 var errZapretReplyHook = errors.New("a foreign INPUT hook occupies the Circular reply guard; move that chain before the Zapret approval hooks")

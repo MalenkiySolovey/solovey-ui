@@ -45,6 +45,23 @@ func TestZapretInterfaceDefaultsRequireEverySelectedOutbound(t *testing.T) {
 	}
 }
 
+func TestZapretCoreProfileChecksMarkDomain(t *testing.T) {
+	for _, tc := range []struct {
+		config string
+		want   bool
+	}{
+		{`{"outbounds":[{"tag":"selected","routing_mark":"0x40000000"}]}`, true},
+		{`{"outbounds":[{"tag":"selected","routing_mark":"0x40000040"}]}`, false},
+		{`{"outbounds":[{"tag":"ordinary","routing_mark":"0x40000000"}]}`, true},
+		{`{"endpoints":[{"tag":"endpoint","routing_mark":"0x40000000"}]}`, true},
+		{`{"route":{"default_mark":"0x40000000"},"outbounds":[{"tag":"selected","routing_mark":"0x40000000"}]}`, false},
+	} {
+		if err := validateZapretCoreProfile([]byte(tc.config), true, map[string]bool{"selected": true}); tc.want && err != nil || !tc.want && !errors.Is(err, entityoutbounds.ErrZapretPacketPathUnqualified) {
+			t.Errorf("%s: got %v, accept = %t", tc.config, err, tc.want)
+		}
+	}
+}
+
 func TestZapretCoreProfileOnlyIgnoresDecodedZeroMarks(t *testing.T) {
 	for _, tc := range []struct {
 		mark string

@@ -22,6 +22,23 @@ import (
 
 type testNativeTrace struct{ io.Writer }
 
+func TestInstalledZapretRoutingMarkRequiresHostDelegation(t *testing.T) {
+	const mark = uint32(0x40000000)
+	profile := installedZapretProfile{RoutingMarks: []uint32{mark, mark | 1}}
+	for _, tc := range []struct {
+		mark uint32
+		want string
+	}{
+		{0, ""}, {mark, ""}, {0x80000000, "does not delegate"}, {mark | 1, "overlaps Zapret"},
+	} {
+		binding := zapretactivation.Request{Dial: zapretactivation.DialBinding{RoutingMark: tc.mark}}
+		err := profile.verifyDialBindings([]zapretactivation.Request{binding}, 0)
+		if tc.want == "" && err != nil || tc.want != "" && (!errors.Is(err, errZapretDialBinding) || !strings.Contains(err.Error(), tc.want)) {
+			t.Errorf("routing mark %#x returned %v, want %q", tc.mark, err, tc.want)
+		}
+	}
+}
+
 func TestInstalledZapretReplyHookOrdering(t *testing.T) {
 	input := func(table, name string, priority int32) *nftables.Chain {
 		return &nftables.Chain{Table: &nftables.Table{Name: table, Family: nftables.TableFamilyINet},

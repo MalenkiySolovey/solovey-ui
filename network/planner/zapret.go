@@ -33,9 +33,14 @@ const (
 	// Bit 28 belongs to the prepared TUN path. Reserve this bit only for
 	// plans whose selected TCP sockets require a retained input guard.
 	ZapretReturnSocketBit uint32 = 1 << 29
-	ZapretMaxSerial       uint32 = (1 << 24) - 1
-	ZapretDenyMask               = ZapretSocketMarkBit | zapretSystemdLoopMark
-	ZapretReservedMask           = ZapretDenyMask | zapretSystemdPassMark | ZapretSystemdFinal | ZapretMaxSerial
+	// This bit belongs to the prepared TUN path, independent of outbound marks.
+	ZapretTUNForwardBit uint32 = 1 << 28
+	ZapretMaxSerial     uint32 = (1 << 24) - 1
+	ZapretDenyMask             = ZapretSocketMarkBit | zapretSystemdLoopMark
+	ZapretReservedMask         = ZapretDenyMask | zapretSystemdPassMark | ZapretSystemdFinal | ZapretMaxSerial
+	// Routing bits must survive socket admission and stay independent of
+	// generation identity, TUN forwarding and the TCP reply guard.
+	ZapretRoutingMarkMask = ^(ZapretReservedMask | ZapretReturnSocketBit | ZapretTUNForwardBit)
 )
 
 // ZapretFacts are supplied under the same operation fence as Facts. An owner
@@ -205,20 +210,22 @@ func zapretGateway(addr netip.Addr) bool {
 }
 
 type ZapretPlan struct {
-	plan     Plan
-	intent   intent.ZapretPacketPathIntent
-	queue    uint16
-	mark     uint32
-	loopMark uint32
-	passMark uint32
-	finalBit uint32
+	plan        Plan
+	intent      intent.ZapretPacketPathIntent
+	queue       uint16
+	mark        uint32
+	loopMark    uint32
+	passMark    uint32
+	finalBit    uint32
+	routingMark uint32
 }
 
-func (p ZapretPlan) Plan() Plan         { return p.plan }
-func (p ZapretPlan) Queue() uint16      { return p.queue }
-func (p ZapretPlan) SocketMark() uint32 { return p.mark }
-func (p ZapretPlan) LoopMark() uint32   { return p.loopMark }
-func (p ZapretPlan) NeedsReturn() bool  { return p.intent.NeedsReturn }
+func (p ZapretPlan) Plan() Plan          { return p.plan }
+func (p ZapretPlan) Queue() uint16       { return p.queue }
+func (p ZapretPlan) SocketMark() uint32  { return p.mark }
+func (p ZapretPlan) LoopMark() uint32    { return p.loopMark }
+func (p ZapretPlan) RoutingMark() uint32 { return p.routingMark }
+func (p ZapretPlan) NeedsReturn() bool   { return p.intent.NeedsReturn }
 
 // QueueMark includes the admission bit issued by the nft queue rule, never by
 // the dialer. The egress guard drops the unapproved socket mark.
@@ -226,7 +233,7 @@ func (p ZapretPlan) QueueMark() uint32 { return p.mark | p.passMark }
 
 // RawOutputMark distinguishes generator packets which passed LOCAL_OUT from
 // the two input marks nfqws2 uses for its raw sends.
-func (p ZapretPlan) RawOutputMark() uint32 { return p.loopMark | p.passMark }
+func (p ZapretPlan) RawOutputMark() uint32 { return p.loopMark | p.passMark | p.routingMark }
 
 // FinalRouteBit is the installed firewall's final route proof bit. Only
 // POSTROUTING applies it, for both queued originals and generator output.
@@ -388,10 +395,11 @@ func CompileZapretSystemdBatch(requests []intent.ZapretPacketPathIntent, facts [
 			!slices.Equal(plan.plan.facts.Zapret.OccupiedQueues, plans[0].plan.facts.Zapret.OccupiedQueues) {
 			return nil, conflict(StalePlan, request.ResourceRef)
 		}
-		if marks[plan.mark] || refs[request.OutboundRef] {
+		serial := plan.mark & ZapretMaxSerial
+		if marks[serial] || refs[request.OutboundRef] {
 			return nil, conflict(ResourceConflict, request.ResourceRef)
 		}
-		marks[plan.mark], refs[request.OutboundRef] = true, true
+		marks[serial], refs[request.OutboundRef] = true, true
 		plans = append(plans, plan)
 	}
 	return plans, nil
@@ -434,9 +442,11 @@ func compileZapret(request intent.ZapretPacketPathIntent, facts Facts, sharedQue
 		guard = fmt.Sprintf("nf-postrouting:netns:%d", z.InstalledEgress.NamespaceCookie)
 	case ZapretSystemdBackend:
 		if z.InstalledEgress == nil || !z.InstalledEgress.valid() || !z.InstalledEgress.IPv4Gateway.IsValid() ||
-			z.SystemdSerial == 0 || z.SystemdSerial > ZapretMaxSerial ||
-			(z.InstalledEgress.RoutingMarkBits|z.ReservedMarkBits)&ZapretReservedMask != 0 {
+			z.SystemdSerial == 0 || z.SystemdSerial > ZapretMaxSerial {
 			return ZapretPlan{}, conflict(CapabilityUnavailable, ref)
+		}
+		if bits := (z.InstalledEgress.RoutingMarkBits | z.ReservedMarkBits) & ZapretReservedMask; bits != 0 {
+			return ZapretPlan{}, conflict(ResourceConflict, fmt.Sprintf("routing policy mask overlaps Zapret bits 0x%x", bits))
 		}
 		if request.NeedsReturn && (z.InstalledEgress.RoutingMarkBits|z.ReservedMarkBits)&ZapretReturnSocketBit != 0 {
 			return ZapretPlan{}, conflict(ResourceConflict, "the Zapret reply socket mark overlaps installed policy")
@@ -463,8 +473,10 @@ func compileZapret(request intent.ZapretPacketPathIntent, facts Facts, sharedQue
 	default:
 		return ZapretPlan{}, conflict(CapabilityUnavailable, ref)
 	}
-	if z.ConfiguredSocketMark != 0 {
-		return ZapretPlan{}, conflict(ResourceConflict, ref)
+	if mark := z.ConfiguredSocketMark; mark != 0 {
+		if facts.Capability.Backend != ZapretSystemdBackend || mark&^ZapretRoutingMarkMask != 0 || mark&z.ReservedMarkBits != 0 {
+			return ZapretPlan{}, conflict(ResourceConflict, fmt.Sprintf("routing_mark 0x%x overlaps Zapret or another socket mark owner", mark))
+		}
 	}
 	request = intent.CanonicalZapretPacketPathIntent(request)
 	value := Intent{HostRef: request.HostRef, Owner: request.Owner, ResourceRef: ref,
@@ -536,7 +548,7 @@ func compileZapret(request intent.ZapretPacketPathIntent, facts Facts, sharedQue
 		}
 	}
 	if facts.Capability.Backend == ZapretSystemdBackend {
-		mark, loopMark, passMark, finalBit = ZapretSocketMarkBit|z.SystemdSerial, zapretSystemdLoopMark, zapretSystemdPassMark, ZapretSystemdFinal
+		mark, loopMark, passMark, finalBit = ZapretSocketMarkBit|z.SystemdSerial|z.ConfiguredSocketMark, zapretSystemdLoopMark, zapretSystemdPassMark, ZapretSystemdFinal
 		if request.NeedsReturn {
 			mark |= ZapretReturnSocketBit
 		}
@@ -560,7 +572,7 @@ func compileZapret(request intent.ZapretPacketPathIntent, facts Facts, sharedQue
 		plan.resources = append(plan.resources, Ownership{HostRef: request.HostRef, Owner: request.Owner,
 			ResourceRef: ref, PlanRevision: plan.revision, Kind: claim.kind, Purpose: request.Purpose, Allocation: claim.allocation})
 	}
-	result := ZapretPlan{plan: plan, intent: request, queue: queue, mark: mark, loopMark: loopMark, passMark: passMark, finalBit: finalBit}
+	result := ZapretPlan{plan: plan, intent: request, queue: queue, mark: mark, loopMark: loopMark, passMark: passMark, finalBit: finalBit, routingMark: z.ConfiguredSocketMark}
 	result.plan.zapret = &request
 	return result, nil
 }

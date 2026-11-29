@@ -20,10 +20,6 @@ import (
 // retained kernel deny must fence this device even after its broker exits.
 const ZapretTUNName = zapretactivation.TUNInterface
 
-// ZapretTUNForwardBit is reserved only by the installed TUN profile, and is
-// not a socket mark or an input to any routing policy rule.
-const ZapretTUNForwardBit uint32 = 1 << 28
-
 // ZapretTUNScope is provisioned by the system administrator, not Panel JSON.
 // The preceding lookup and terminal prohibit rules must already exist before
 // Product can admit this ingress. They persist independently of the broker.

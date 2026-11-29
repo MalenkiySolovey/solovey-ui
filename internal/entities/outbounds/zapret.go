@@ -13,6 +13,7 @@ import (
 	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
 	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	"github.com/MalenkiySolovey/solovey-ui/network/planner"
 	"github.com/sagernet/sing-box/option"
 	"gorm.io/gorm"
 )
@@ -161,9 +162,10 @@ func zapretDialBinding(fields map[string]json.RawMessage) (zapretactivation.Dial
 			if key != field || json.Unmarshal(raw, &mark) != nil {
 				return dial, fmt.Errorf("%w: invalid Dial field %s", ErrZapretPacketPathUnqualified, field)
 			}
-			if mark != 0 {
-				return dial, fmt.Errorf("%w: nonzero routing_mark would set SO_MARK before the broker handoff", ErrZapretPacketPathUnqualified)
+			if bits := uint32(mark) &^ planner.ZapretRoutingMarkMask; bits != 0 {
+				return dial, fmt.Errorf("%w: routing_mark overlaps Zapret socket or packet mark bits 0x%x", ErrZapretPacketPathUnqualified, bits)
 			}
+			dial.RoutingMark = uint32(mark)
 		case "netns":
 			var namespace *string
 			if key != field || json.Unmarshal(raw, &namespace) != nil || namespace == nil {
@@ -340,6 +342,11 @@ func projectZapretRuntime(row model.Outbound, heldRestoreValidation bool, admit 
 			return fail(ErrZapretPacketPathUnqualified)
 		}
 		fields["protect_path"], _ = json.Marshal(path)
+		if request.Dial.RoutingMark != 0 {
+			// The exact grant carries this value. Let the broker set it with
+			// the generation mark on the same unconnected descriptor.
+			delete(fields, "routing_mark")
+		}
 	}
 	delete(fields, zapretOption)
 	row.Options, err = json.Marshal(fields)

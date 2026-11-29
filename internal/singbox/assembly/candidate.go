@@ -21,6 +21,7 @@ import (
 	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	"github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/MalenkiySolovey/solovey-ui/network/planner"
 	"github.com/sagernet/sing-box/option"
 	"gorm.io/gorm"
 )
@@ -170,12 +171,17 @@ func validateZapretCoreProfile(config []byte, bound bool, selected map[string]bo
 	}
 	for _, options := range append(candidate.Outbounds, candidate.Endpoints...) {
 		for key, raw := range options {
-			if strings.EqualFold(key, "routing_mark") {
-				var mark option.FwMark
-				if key == "routing_mark" && json.Unmarshal(raw, &mark) == nil && mark == 0 {
-					continue // Both pinned dialers skip SO_MARK for zero.
-				}
-				return fmt.Errorf("%w: another Core socket mark owner is configured", entityoutbounds.ErrZapretPacketPathUnqualified)
+			if !strings.EqualFold(key, "routing_mark") {
+				continue
+			}
+			var mark option.FwMark
+			if key != "routing_mark" || json.Unmarshal(raw, &mark) != nil {
+				return fmt.Errorf("%w: invalid Dial field %s", entityoutbounds.ErrZapretPacketPathUnqualified, key)
+			}
+			if bits := uint32(mark) &^ planner.ZapretRoutingMarkMask; bits != 0 {
+				var tag string
+				_ = json.Unmarshal(options["tag"], &tag)
+				return fmt.Errorf("%w: %q routing_mark overlaps Zapret bits 0x%x", entityoutbounds.ErrZapretPacketPathUnqualified, tag, bits)
 			}
 		}
 	}
