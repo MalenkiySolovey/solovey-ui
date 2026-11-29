@@ -277,6 +277,34 @@ func TestInstalledZapretCompactRangesKeepDNSAndProxyScope(t *testing.T) {
 	}
 }
 
+func TestInstalledZapretMieruPortCoverageMatchesSelectedTransport(t *testing.T) {
+	strategies := InstalledZapretStrategies{Families: []planner.ZapretFamilies{{
+		IPv4: planner.ZapretPorts{TCPRanges: []intent.PortInterval{{First: 100, Last: 105}}, UDP: []uint16{100, 101, 103}},
+		IPv6: planner.ZapretPorts{UDPRanges: []intent.PortInterval{{First: 100, Last: 103}}},
+	}}}
+	need := zapretactivation.OuterSocket{Kind: "mieru", Family: zapretactivation.FamilyIPv4,
+		Network: zapretactivation.OuterTCP, PortRanges: []intent.PortInterval{{First: 100, Last: 103}}}
+	if !strategies.handlesOuter(0, true, need) {
+		t.Fatal("complete IPv4 TCP coverage was refused")
+	}
+	need.Network = zapretactivation.OuterUDP
+	if strategies.handlesOuter(0, true, need) {
+		t.Fatal("accepted IPv4 UDP with port 102 uncovered")
+	}
+	need.Family = zapretactivation.FamilyIPv6
+	if !strategies.handlesOuter(0, true, need) || strategies.handlesOuter(0, false, need) {
+		t.Fatal("IPv6 UDP coverage ignored the installed IPv6 capability")
+	}
+	need.Family = zapretactivation.FamilyFromProfile
+	if strategies.handlesOuter(0, true, need) {
+		t.Fatal("IPv6 UDP coverage masked the IPv4 gap for a domain endpoint")
+	}
+	need.PortRanges = []intent.PortInterval{{First: 100, Last: 101}, {First: 103, Last: 103}}
+	if !strategies.handlesOuter(0, true, need) {
+		t.Fatal("unused gap between configured Mieru ports affected coverage")
+	}
+}
+
 func TestInstalledZapretOuterCoverageUsesTransportPortAndFamily(t *testing.T) {
 	strategies := InstalledZapretStrategies{Families: []planner.ZapretFamilies{{
 		IPv4: planner.ZapretPorts{TCP: []uint16{3128, 8388}, UDP: []uint16{443, 8388}},

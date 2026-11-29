@@ -179,7 +179,8 @@ func (z *installedZapret) acquire(ctx context.Context, call Request, peer PeerId
 		// Only fixed, owner-classified startup errors are returned to Panel.
 		fmt.Fprintln(os.Stderr, "installed Zapret activation:", err)
 		if errors.Is(err, errZapretReplyAsset) || errors.Is(err, errZapretReplyHook) || errors.Is(err, errZapretDNSCoverage) ||
-			errors.Is(err, errZapretManagedLuaDenied) || errors.Is(err, errZapretManagedLuaStart) || errors.Is(err, errZapretUDPHopScope) || zapretCapacityFailure(err) {
+			errors.Is(err, errZapretManagedLuaDenied) || errors.Is(err, errZapretManagedLuaStart) || errors.Is(err, errZapretUDPHopScope) ||
+			errors.Is(err, errZapretMieruPortScope) || zapretCapacityFailure(err) {
 			return nil, Failure(CodeExecution, err.Error())
 		}
 		return nil, Failure(CodeExecution, "Zapret packet path not ready; see privileged broker journal")
@@ -285,6 +286,9 @@ func (z *installedZapret) selectStrategies(ctx context.Context, input zapretacti
 		}
 		if request.Outer.Kind != "" && !selected.handlesOuter(i, profile.IPv6, request.Outer) {
 			if len(request.Outer.PortRanges) != 0 {
+				if request.Outer.Kind == "mieru" {
+					return profile, InstalledZapretStrategies{}, errZapretMieruPortScope
+				}
 				return profile, InstalledZapretStrategies{}, errZapretUDPHopScope
 			}
 			return profile, InstalledZapretStrategies{}, fmt.Errorf("%w: %s %s outer port %d, family %d", errZapretOuterScope,
@@ -352,8 +356,9 @@ func (s InstalledZapretStrategies) handlesDNS(binding int, ipv6 bool, need zapre
 }
 
 var (
-	errZapretOuterScope  = errors.New("selected Zapret strategy does not cover the proxy's outer transport")
-	errZapretUDPHopScope = fmt.Errorf("%w: strategy must cover all configured UDP hops in each selected IP family", errZapretOuterScope)
+	errZapretOuterScope     = errors.New("selected Zapret strategy does not cover the proxy's outer transport")
+	errZapretUDPHopScope    = fmt.Errorf("%w: strategy must cover all configured UDP hops in each selected IP family", errZapretOuterScope)
+	errZapretMieruPortScope = fmt.Errorf("%w: strategy must cover every configured Mieru port for its selected transport and IP families", errZapretOuterScope)
 )
 
 func (s InstalledZapretStrategies) handlesOuter(binding int, ipv6 bool, need zapretactivation.OuterSocket) bool {
@@ -365,16 +370,19 @@ func (s InstalledZapretStrategies) handlesOuter(binding int, ipv6 bool, need zap
 		if v6 {
 			ports = s.Families[binding].IPv6
 		}
-		if len(need.PortRanges) != 0 {
-			return ports.Covers(intent.PacketProtocolUDP, need.PortRanges)
+		covered := func(protocol intent.PacketProtocol) bool {
+			if len(need.PortRanges) != 0 {
+				return ports.Covers(protocol, need.PortRanges)
+			}
+			return ports.Contains(protocol, need.Port)
 		}
 		switch need.Transports() {
 		case zapretactivation.OuterTCP:
-			return ports.Contains(intent.PacketProtocolTCP, need.Port)
+			return covered(intent.PacketProtocolTCP)
 		case zapretactivation.OuterUDP:
-			return ports.Contains(intent.PacketProtocolUDP, need.Port)
+			return covered(intent.PacketProtocolUDP)
 		case zapretactivation.OuterTCPUDP:
-			return ports.Contains(intent.PacketProtocolTCP, need.Port) && ports.Contains(intent.PacketProtocolUDP, need.Port)
+			return covered(intent.PacketProtocolTCP) && covered(intent.PacketProtocolUDP)
 		default:
 			return false
 		}
