@@ -5,7 +5,10 @@ package zapretactivation
 import (
 	"encoding/json"
 	"net/netip"
+	"slices"
 	"strings"
+
+	"github.com/MalenkiySolovey/solovey-host/network/intent"
 )
 
 const (
@@ -31,10 +34,11 @@ type Request struct {
 // OuterSocket identifies the proxy transport, not its inner destinations.
 // The zero value represents the existing destination-dependent Direct path.
 type OuterSocket struct {
-	Kind    string       `json:"kind"`
-	Port    uint16       `json:"port"`
-	Family  IPFamily     `json:"family,omitempty"`
-	Network OuterNetwork `json:"network,omitempty"`
+	Kind       string                `json:"kind"`
+	Port       uint16                `json:"port"`
+	Family     IPFamily              `json:"family,omitempty"`
+	Network    OuterNetwork          `json:"network,omitempty"`
+	PortRanges []intent.PortInterval `json:"portRanges,omitempty"` // Hysteria2 replaces the fixed port when hopping.
 }
 
 type OuterNetwork string
@@ -70,11 +74,34 @@ func (s OuterSocket) Transports() OuterNetwork {
 	return ""
 }
 
+func (s OuterSocket) IsZero() bool {
+	return s.Kind == "" && s.Port == 0 && s.Family == FamilyFromProfile && s.Network == "" && len(s.PortRanges) == 0
+}
+
+func (s OuterSocket) Equal(other OuterSocket) bool {
+	return s.Kind == other.Kind && s.Port == other.Port && s.Family == other.Family && s.Network == other.Network &&
+		slices.Equal(s.PortRanges, other.PortRanges)
+}
+
 func (s OuterSocket) Valid() bool {
 	if s.Kind == "" {
-		return s == (OuterSocket{})
+		return s.IsZero()
 	}
-	return s.Transports() != "" && s.Port != 0 && (s.Family == FamilyFromProfile || s.Family == FamilyIPv4 || s.Family == FamilyIPv6)
+	if s.Transports() == "" || (s.Family != FamilyFromProfile && s.Family != FamilyIPv4 && s.Family != FamilyIPv6) {
+		return false
+	}
+	if len(s.PortRanges) == 0 {
+		return s.Port != 0
+	}
+	if s.Kind != "hysteria2" || s.Port != 0 {
+		return false
+	}
+	for i, span := range s.PortRanges {
+		if span.First == 0 || span.Last < span.First || i > 0 && uint32(span.First) <= uint32(s.PortRanges[i-1].Last)+1 {
+			return false
+		}
+	}
+	return true
 }
 
 // DialBinding records the requested native settings, not a network grant.
@@ -180,8 +207,13 @@ type DNSPathRequirement struct {
 	PlainUDP bool      `json:"plainUDP,omitempty"` // UDP with same-detour TCP retry on truncation.
 }
 
+func (r Request) Equal(other Request) bool {
+	return r.OutboundRef == other.OutboundRef && r.OutboundRevision == other.OutboundRevision &&
+		r.StrategyRef == other.StrategyRef && r.Dial == other.Dial && r.Outer.Equal(other.Outer)
+}
+
 func (g Grant) ProtectPath(want Request) (string, bool) {
-	if g.Request != want || !ValidDigest(want.OutboundRevision) || !ValidDigest(g.StrategyRevision) || !ValidDigest(g.Generation) {
+	if !g.Request.Equal(want) || !ValidDigest(want.OutboundRevision) || !ValidDigest(g.StrategyRevision) || !ValidDigest(g.Generation) {
 		return "", false
 	}
 	return SocketRoot + "/z-" + g.Generation, true

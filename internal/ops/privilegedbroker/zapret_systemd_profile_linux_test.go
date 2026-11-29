@@ -264,6 +264,41 @@ func TestInstalledZapretOuterCoverageUsesTransportPortAndFamily(t *testing.T) {
 	}
 }
 
+func TestInstalledZapretHysteria2HopCoverage(t *testing.T) {
+	strategies := InstalledZapretStrategies{Families: []planner.ZapretFamilies{{
+		IPv4: planner.ZapretPorts{UDPRanges: []intent.PortInterval{{First: 1000, Last: 60000}, {First: 61000, Last: 65535}}},
+		IPv6: planner.ZapretPorts{UDP: []uint16{8443, 8444}},
+	}}}
+	need := zapretactivation.OuterSocket{Kind: "hysteria2", Family: zapretactivation.FamilyIPv4,
+		PortRanges: []intent.PortInterval{{First: 2000, Last: 55000}, {First: 65534, Last: 65535}}}
+	if !strategies.handlesOuter(0, true, need) {
+		t.Fatal("complete compact hop coverage was refused")
+	}
+	need.PortRanges[0].Last = 61001
+	if strategies.handlesOuter(0, true, need) {
+		t.Fatal("an uncovered port between covered endpoints was admitted")
+	}
+	need.Family, need.PortRanges = zapretactivation.FamilyFromProfile, []intent.PortInterval{{First: 8443, Last: 8444}}
+	if !strategies.handlesOuter(0, true, need) {
+		t.Fatal("complete coverage in both families was refused")
+	}
+	need.PortRanges[0].Last = 8445
+	if strategies.handlesOuter(0, true, need) || !strategies.handlesOuter(0, false, need) {
+		t.Fatal("family-less server must cover the hop ranges on both enabled families")
+	}
+}
+
+func TestInstalledZapretHysteria2HopCoveragePublicRejection(t *testing.T) {
+	if !errors.Is(errZapretHysteria2HopScope, errZapretOuterScope) {
+		t.Fatal("Hysteria2 hop coverage must be classified as an outer transport validation failure")
+	}
+	code, detail := publicFailure(Failure(CodeValidation, errZapretHysteria2HopScope.Error()))
+	response := failureResponse(Request{}, code, detail)
+	if response.Code != CodeValidation || !strings.Contains(response.Message, "must cover all configured UDP hops") {
+		t.Fatalf("broker returned no usable hop coverage reason: %+v", response)
+	}
+}
+
 func TestInstalledZapretSecondSocketRollback(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("requires a disposable root-owned Unix socket directory")

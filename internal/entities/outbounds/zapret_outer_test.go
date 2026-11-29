@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/MalenkiySolovey/solovey-host/network/intent"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	C "github.com/sagernet/sing-box/constant"
 )
@@ -81,7 +82,13 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 		{"group", "selector", `"outbounds":["member"]`, zapretactivation.OuterSocket{}, "no shared dial path"},
 		{"hysteria-ipv6", "hysteria2", `"server":"2001:db8::2","server_port":443`, zapretactivation.OuterSocket{Kind: "hysteria2", Port: 443, Family: zapretactivation.FamilyIPv6}, ""},
 		{"hysteria-realm", "hysteria2", `"realm":{}`, zapretactivation.OuterSocket{}, "dynamic peer sockets"},
-		{"hysteria-hop", "hysteria2", `"server":"198.18.0.2","server_port":443,"server_ports":["443:444"]`, zapretactivation.OuterSocket{}, "every hop"},
+		{"hysteria-hop", "hysteria2", `"server":"198.18.0.2","server_ports":["444:445","443:444","65535:"]`, zapretactivation.OuterSocket{Kind: "hysteria2", Family: zapretactivation.FamilyIPv4,
+			PortRanges: []intent.PortInterval{{First: 443, Last: 445}, {First: 65535, Last: 65535}}}, ""},
+		{"hysteria-hop-overrides-fixed", "hysteria2", `"server":"proxy.example","server_port":80,"server_ports":"443:444"`, zapretactivation.OuterSocket{Kind: "hysteria2",
+			PortRanges: []intent.PortInterval{{First: 443, Last: 444}}}, ""},
+		{"hysteria-hop-empty", "hysteria2", `"server":"198.18.0.2","server_port":443,"server_ports":["444:443"]`, zapretactivation.OuterSocket{Kind: "hysteria2", Port: 443, Family: zapretactivation.FamilyIPv4}, ""},
+		{"hysteria-hop-zero", "hysteria2", `"server":"198.18.0.2","server_ports":[":443"]`, zapretactivation.OuterSocket{}, "includes UDP port 0"},
+		{"hysteria-hop-invalid", "hysteria2", `"server":"198.18.0.2","server_ports":["443:65536"]`, zapretactivation.OuterSocket{}, "invalid end port"},
 		{"vless-logical-udp", "vless", `"server":"proxy.example","server_port":443,"network":"udp","multiplex":{"enabled":true}`, domainTCP("vless"), ""},
 		{"vmess-ws", "vmess", `"server":"proxy.example","server_port":443,"transport":{"type":"ws","path":"/socket"}`, domainTCP("vmess"), ""},
 		{"trojan-quic", "trojan", `"server":"proxy.example","server_port":443,"transport":{"type":"quic"}`, zapretactivation.OuterSocket{Kind: "trojan", Port: 443, Network: zapretactivation.OuterUDP}, ""},
@@ -108,7 +115,7 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 				}
 				return
 			}
-			if err != nil || !enabled || input.Outer != tc.want {
+			if err != nil || !enabled || !input.Outer.Equal(tc.want) || !input.Outer.Valid() {
 				t.Fatalf("unexpected outer socket: %+v, enabled=%t, %v", input, enabled, err)
 			}
 			projected, err := projectZapretRuntime(row, false, func(request zapretactivation.Request) (zapretactivation.Grant, error) {

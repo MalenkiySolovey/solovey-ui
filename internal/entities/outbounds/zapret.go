@@ -287,7 +287,7 @@ func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmit
 	if len(grants) != len(requests) {
 		return nil, ErrZapretPacketPathUnqualified
 	}
-	byRequest := make(map[zapretactivation.Request]zapretactivation.Grant, len(requests))
+	byRef := make(map[string]zapretactivation.Grant, len(requests))
 	generations := make(map[string]bool, len(grants))
 	for i, grant := range grants {
 		if _, ok := grant.ProtectPath(requests[i]); !ok || generations[grant.Generation] {
@@ -300,11 +300,14 @@ func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmit
 			}
 		}
 		generations[grant.Generation] = true
-		byRequest[requests[i]] = grant
+		if _, exists := byRef[grant.OutboundRef]; exists {
+			return nil, ErrZapretPacketPathUnqualified
+		}
+		byRef[grant.OutboundRef] = grant
 	}
 	return func(request zapretactivation.Request) (zapretactivation.Grant, error) {
-		grant, ok := byRequest[request]
-		if !ok {
+		grant := byRef[request.OutboundRef]
+		if _, ok := grant.ProtectPath(request); !ok {
 			return zapretactivation.Grant{}, ErrZapretPacketPathUnqualified
 		}
 		return grant, nil

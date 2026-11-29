@@ -88,6 +88,12 @@ func (p ZapretPorts) Contains(protocol intent.PacketProtocol, port uint16) bool 
 	return slices.Contains(ports, port) || slices.ContainsFunc(ranges, func(r intent.PortInterval) bool { return r.First <= port && port <= r.Last })
 }
 
+// Covers checks canonical required ranges against the selected packet scope.
+func (p ZapretPorts) Covers(protocol intent.PacketProtocol, required []intent.PortInterval) bool {
+	available, ok := compactZapretPorts(p.forProtocol(protocol))
+	return ok && zapretPortSubset(required, available)
+}
+
 func (p ZapretPorts) empty() bool {
 	return len(p.TCP) == 0 && len(p.UDP) == 0 && len(p.TCPRanges) == 0 && len(p.UDPRanges) == 0
 }

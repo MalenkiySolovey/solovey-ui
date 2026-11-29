@@ -3,14 +3,19 @@ package outbounds
 import (
 	"encoding/json"
 	"fmt"
+	"math"
+	"strconv"
+	"strings"
 
 	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/MalenkiySolovey/solovey-host/network/intent"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
+	sbjson "github.com/sagernet/sing/common/json"
 )
 
-// Identify the pinned provider's fixed network endpoint. The logical network
+// Identify the pinned provider's outer network scope. The logical network
 // requested through a proxy may differ from the socket opened by this dialer.
 func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error) {
 	var socket zapretactivation.OuterSocket
@@ -19,6 +24,7 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 	}
 	var server option.ServerOptions
 	var network zapretactivation.OuterNetwork
+	var portRanges []intent.PortInterval
 	switch row.Type {
 	case C.TypeDirect:
 		return socket, nil
@@ -84,21 +90,23 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 			return fail("this Core build does not support Hysteria2")
 		}
 		var native option.Hysteria2OutboundOptions
-		if err := json.Unmarshal(row.Options, &native); err != nil {
+		if err := sbjson.Unmarshal(row.Options, &native); err != nil {
 			return fail("invalid Hysteria2 proxy endpoint")
 		}
 		if native.Realm != nil {
 			return fail("Hysteria2 Realm uses rendezvous and dynamic peer sockets outside fixed-endpoint admission")
 		}
-		if len(native.ServerPorts) != 0 {
-			return fail("Hysteria2 port hopping needs admission for every hop; select a fixed server port")
+		var err error
+		portRanges, err = zapretHysteriaHopRanges(native.ServerPorts)
+		if err != nil {
+			return fail(err.Error())
 		}
 		server = native.ServerOptions
 	default:
 		return fail("the outbound has no qualified shared dialer")
 	}
 	address := server.Build()
-	if !address.IsValid() || server.ServerPort == 0 {
+	if !address.IsValid() || (len(portRanges) == 0 && server.ServerPort == 0) {
 		return fail("set a valid proxy server and an explicit outer port")
 	}
 	family := zapretactivation.FamilyFromProfile
@@ -112,5 +120,46 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 			family = zapretactivation.FamilyIPv6
 		}
 	}
-	return zapretactivation.OuterSocket{Kind: row.Type, Port: server.ServerPort, Family: family, Network: network}, nil
+	socket = zapretactivation.OuterSocket{Kind: row.Type, Family: family, Network: network, PortRanges: portRanges}
+	if len(portRanges) == 0 {
+		socket.Port = server.ServerPort
+	}
+	return socket, nil
+}
+
+// Use the pinned sing-quic range semantics without expanding each range to
+// individual ports. Keep the original list intact in the runtime options.
+func zapretHysteriaHopRanges(configured []string) ([]intent.PortInterval, error) {
+	if len(configured) == 0 {
+		return nil, nil
+	}
+	ranges := make([]intent.PortInterval, 0, len(configured))
+	for i, item := range configured {
+		startText, endText, ok := strings.Cut(item, ":")
+		if !ok {
+			return nil, fmt.Errorf("Hysteria2 server_ports entry %d must be a start:end range", i+1)
+		}
+		start, end := uint64(0), uint64(math.MaxUint16)
+		var err error
+		if startText != "" {
+			start, err = strconv.ParseUint(startText, 10, 16)
+			if err != nil {
+				return nil, fmt.Errorf("Hysteria2 server_ports entry %d has an invalid start port", i+1)
+			}
+		}
+		if endText != "" {
+			end, err = strconv.ParseUint(endText, 10, 16)
+			if err != nil {
+				return nil, fmt.Errorf("Hysteria2 server_ports entry %d has an invalid end port", i+1)
+			}
+		}
+		if start > end {
+			continue // sing-quic emits zero hops for a reversed range.
+		}
+		if start == 0 {
+			return nil, fmt.Errorf("Hysteria2 server_ports entry %d includes UDP port 0, outside the admitted port domain", i+1)
+		}
+		ranges = append(ranges, intent.PortInterval{First: uint16(start), Last: uint16(end)})
+	}
+	return intent.CanonicalPortIntervals(nil, ranges...)
 }
