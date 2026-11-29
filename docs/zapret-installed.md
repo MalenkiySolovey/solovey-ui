@@ -92,15 +92,20 @@ The root-owned installed Host profile must separately set
 `"allowManagedLua": true` along with its managed-strategy delegation. The
 broker seals the selected sources in an inherited descriptor and checks their
 initializers using the pinned nfqws2 engine before replacing an active plan.
+The input check clears timers from its own process after initialization and
+validates the action names. The admitted generation runs its timers normally.
 An invalid source or missing dependency is refused without retiring the
 active generation. No changes to Panel or Core privileges are required.
 
 Managed callbacks receive selected packet data and private per-flow Lua state.
 They can pass, drop or return a validated edit with `VERDICT_MODIFY`. The edit
 must preserve the admitted address family, endpoints, transport and fragment
-offset. `require` resolves only selected managed dependencies. Authorize
-reviewed code for this engine context. Managed Lua shares the engine's CPU
-and memory, while Host file and shell access stay outside the API.
+offset. Raw sends require a current TCP or UDP action and preserve its
+flow, mark and output device. Each binding has its own native timer names
+and callback resolution. File metadata and the shared native conntrack
+helpers stay in the trusted engine environment. `require` resolves only
+selected dependencies. Authorize reviewed code for this engine context.
+Managed Lua shares the engine's CPU and memory.
 
 A paused native profile retains its exact Lua selections in the catalog.
 When all callbacks using them are paused, their source stays out of the
