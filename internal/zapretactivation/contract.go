@@ -63,7 +63,7 @@ func (s OuterSocket) Transports() OuterNetwork {
 		if s.Network == "" {
 			return OuterUDP
 		}
-	case "vless", "vmess", "trojan":
+	case "vless", "vmess", "trojan", "trusttunnel":
 		if s.Network == OuterTCP || s.Network == OuterUDP {
 			return s.Network
 		}
