@@ -12,6 +12,7 @@ import (
 	hostoutbounds "github.com/MalenkiySolovey/solovey-host/outbounds"
 	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
 	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	"github.com/MalenkiySolovey/solovey-ui/network/planner"
 	"github.com/sagernet/sing-box/option"
@@ -214,7 +215,7 @@ func projectZapretOutbound(row model.Outbound) (model.Outbound, error) {
 }
 
 func projectZapretOptions(row model.Outbound, heldRestoreValidation bool) (model.Outbound, error) {
-	return projectZapretRuntime(row, heldRestoreValidation, nil)
+	return projectZapretRuntime(row, heldRestoreValidation, 0, nil)
 }
 
 // The installed broker admits the complete set in one operation. Projection
@@ -252,31 +253,65 @@ func ZapretRequests(db *gorm.DB) ([]zapretactivation.Request, error) {
 	if err := db.Order("id").Find(&rows).Error; err != nil {
 		return nil, err
 	}
-	return zapretRequests(rows)
+	requests, _, err := zapretRequests(db, rows)
+	return requests, err
 }
 
-func zapretRequests(rows []*model.Outbound) ([]zapretactivation.Request, error) {
+func zapretRequests(db *gorm.DB, rows []*model.Outbound) ([]zapretactivation.Request, uint32, error) {
 	var requests []zapretactivation.Request
 	for _, row := range rows {
 		request, enabled, err := zapretRequest(*row)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		if enabled {
 			requests = append(requests, request)
 		}
 	}
-	return requests, nil
+	if len(requests) == 0 {
+		return nil, 0, nil
+	}
+	var base model.Setting
+	if err := db.Where("key = ?", "config").Limit(1).Find(&base).Error; err != nil {
+		return nil, 0, err
+	}
+	if base.Key == "" {
+		base.Value = singboxconfig.DefaultBaseConfig
+	}
+	var config struct {
+		Route map[string]json.RawMessage
+	}
+	if err := json.Unmarshal([]byte(base.Value), &config); err != nil {
+		return nil, 0, err
+	}
+	mark, err := singboxconfig.RouteDefaultMark(config.Route)
+	if err != nil {
+		return nil, 0, fmt.Errorf("%w: %w", ErrZapretPacketPathUnqualified, err)
+	}
+	if bits := mark &^ planner.ZapretRoutingMarkMask; bits != 0 {
+		return nil, 0, fmt.Errorf("%w: route.default_mark overlaps Zapret bits 0x%x", ErrZapretPacketPathUnqualified, bits)
+	}
+	for i, request := range requests {
+		requests[i] = zapretEffectiveMark(request, mark)
+	}
+	return requests, mark, nil
 }
 
-func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmitter) (ZapretAdmitter, error) {
-	requests, err := zapretRequests(rows)
+func zapretEffectiveMark(request zapretactivation.Request, defaultMark uint32) zapretactivation.Request {
+	if request.Dial.RoutingMark == 0 {
+		request.Dial.RoutingMark = defaultMark
+	}
+	return request
+}
+
+func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmitter) (ZapretAdmitter, uint32, error) {
+	requests, defaultMark, err := zapretRequests(db, rows)
 	if err != nil || len(requests) == 0 {
-		return nil, err
+		return nil, 0, err
 	}
 	input, err := ZapretValidation(db, requests)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	grants, err := admit(input)
 	if err != nil {
@@ -284,26 +319,26 @@ func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmit
 		for i, request := range requests {
 			refs[i] = fmt.Sprintf("outbound %q", request.OutboundRef)
 		}
-		return nil, fmt.Errorf("%s: %w", strings.Join(refs, ", "), err)
+		return nil, 0, fmt.Errorf("%s: %w", strings.Join(refs, ", "), err)
 	}
 	if len(grants) != len(requests) {
-		return nil, ErrZapretPacketPathUnqualified
+		return nil, 0, ErrZapretPacketPathUnqualified
 	}
 	byRef := make(map[string]zapretactivation.Grant, len(requests))
 	generations := make(map[string]bool, len(grants))
 	for i, grant := range grants {
 		if _, ok := grant.ProtectPath(requests[i]); !ok || generations[grant.Generation] {
-			return nil, ErrZapretPacketPathUnqualified
+			return nil, 0, ErrZapretPacketPathUnqualified
 		}
 		if raw := input.Definitions[requests[i].StrategyRef]; raw != nil {
 			var definition struct{ Revision string }
 			if json.Unmarshal(raw, &definition) != nil || definition.Revision != grant.StrategyRevision {
-				return nil, ErrZapretPacketPathUnqualified
+				return nil, 0, ErrZapretPacketPathUnqualified
 			}
 		}
 		generations[grant.Generation] = true
 		if _, exists := byRef[grant.OutboundRef]; exists {
-			return nil, ErrZapretPacketPathUnqualified
+			return nil, 0, ErrZapretPacketPathUnqualified
 		}
 		byRef[grant.OutboundRef] = grant
 	}
@@ -313,10 +348,10 @@ func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmit
 			return zapretactivation.Grant{}, ErrZapretPacketPathUnqualified
 		}
 		return grant, nil
-	}, nil
+	}, defaultMark, nil
 }
 
-func projectZapretRuntime(row model.Outbound, heldRestoreValidation bool, admit ZapretAdmitter) (model.Outbound, error) {
+func projectZapretRuntime(row model.Outbound, heldRestoreValidation bool, defaultMark uint32, admit ZapretAdmitter) (model.Outbound, error) {
 	fields, binding, err := zapretOptions(row)
 	if err != nil || binding == nil {
 		return row, err
@@ -333,6 +368,7 @@ func projectZapretRuntime(row model.Outbound, heldRestoreValidation bool, admit 
 		if err != nil || !enabled {
 			return model.Outbound{}, errors.Join(ErrZapretPacketPathUnqualified, err)
 		}
+		request = zapretEffectiveMark(request, defaultMark)
 		grant, err := admit(request)
 		if err != nil {
 			return fail(err)

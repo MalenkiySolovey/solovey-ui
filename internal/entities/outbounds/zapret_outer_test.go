@@ -122,7 +122,7 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 			if err != nil || !enabled || !input.Outer.Equal(tc.want) || !input.Outer.Valid() {
 				t.Fatalf("unexpected outer socket: %+v, enabled=%t, %v", input, enabled, err)
 			}
-			projected, err := projectZapretRuntime(row, false, func(request zapretactivation.Request) (zapretactivation.Grant, error) {
+			projected, err := projectZapretRuntime(row, false, 0, func(request zapretactivation.Request) (zapretactivation.Grant, error) {
 				return zapretactivation.Grant{Request: request, StrategyRevision: strings.Repeat("a", 64), Generation: strings.Repeat("b", 64)}, nil
 			})
 			if err != nil || strings.Contains(string(projected.Options), `"zapret"`) || !strings.Contains(string(projected.Options), `"protect_path"`) {

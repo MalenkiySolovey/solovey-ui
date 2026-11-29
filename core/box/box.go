@@ -300,14 +300,11 @@ func NewBox(options Options) (_ *Box, err error) {
 				Outbound: tag,
 			})
 		}
-		err = outboundManager.Create(
-			outboundCtx,
-			router,
-			logFactory.NewLogger(F.ToString("outbound/", outboundOptions.Type, "[", tag, "]")),
-			tag,
-			outboundOptions.Type,
-			outboundOptions.Options,
-		)
+		err = options.RoutingMarks.createOutbound(outboundCtx, networkManager, tag, outboundOptions.Options, func(dialCtx context.Context) error {
+			return outboundManager.Create(dialCtx, router,
+				logFactory.NewLogger(F.ToString("outbound/", outboundOptions.Type, "[", tag, "]")),
+				tag, outboundOptions.Type, outboundOptions.Options)
+		})
 		if err != nil {
 			return nil, common.NewError("initialize outbound["+F.ToString(i)+"] "+tag, err)
 		}

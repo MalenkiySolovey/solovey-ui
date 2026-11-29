@@ -133,17 +133,16 @@ func validateZapretCoreProfile(config []byte, bound bool, selected map[string]bo
 	if !bound {
 		return nil
 	}
+	mark, err := singboxconfig.RouteDefaultMark(candidate.Route)
+	if err != nil {
+		return fmt.Errorf("%w: %w", entityoutbounds.ErrZapretPacketPathUnqualified, err)
+	}
+	if bits := mark &^ planner.ZapretRoutingMarkMask; bits != 0 {
+		return fmt.Errorf("%w: route.default_mark overlaps Zapret bits 0x%x", entityoutbounds.ErrZapretPacketPathUnqualified, bits)
+	}
 	var interfaceDefault string
 	for key, raw := range candidate.Route {
 		switch strings.ToLower(key) {
-		case "default_mark":
-			var mark option.FwMark
-			if key != "default_mark" || json.Unmarshal(raw, &mark) != nil {
-				return fmt.Errorf("%w: invalid route.%s", entityoutbounds.ErrZapretPacketPathUnqualified, key)
-			}
-			if mark != 0 {
-				return fmt.Errorf("%w: conflicting Core route control %s would set SO_MARK before the broker handoff", entityoutbounds.ErrZapretPacketPathUnqualified, key)
-			}
 		case "default_network_namespace", "network_namespaces":
 			return fmt.Errorf("%w: conflicting Core route control %s", entityoutbounds.ErrZapretPacketPathUnqualified, key)
 		case "default_interface":

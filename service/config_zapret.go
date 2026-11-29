@@ -23,7 +23,7 @@ import (
 
 const zapretCatalogObject = "zapret-strategies"
 
-func (r *Runtime) installedZapretAdmitter(ctx context.Context, admitted *string, device **corebox.PreparedTUN) outbounds.ZapretBatchAdmitter {
+func (r *Runtime) installedZapretAdmitter(ctx context.Context, admitted *string, device **corebox.PreparedTUN, marks *corebox.PreparedRoutingMarks) outbounds.ZapretBatchAdmitter {
 	return func(input zapretactivation.Validation) ([]zapretactivation.Grant, error) {
 		if *admitted != "" || !r.zapretComponentStarted() {
 			return nil, outbounds.ErrZapretPacketPathUnqualified
@@ -55,6 +55,22 @@ func (r *Runtime) installedZapretAdmitter(ctx context.Context, admitted *string,
 			*device = corebox.NewPreparedTUN(grant.TUN.Tag, zapretactivation.TUNInterface, func(start context.Context) (*os.File, error) {
 				return broker.ReceiveZapretTUN(start, batch)
 			})
+		}
+		if len(grant.Bindings) != len(input.Bindings) {
+			return nil, outbounds.ErrZapretPacketPathUnqualified
+		}
+		for i, binding := range grant.Bindings {
+			if input.Bindings[i].Dial.RoutingMark == 0 {
+				continue
+			}
+			path, ok := binding.ProtectPath(input.Bindings[i])
+			if !ok {
+				return nil, outbounds.ErrZapretPacketPathUnqualified
+			}
+			if *marks == nil {
+				*marks = make(corebox.PreparedRoutingMarks)
+			}
+			(*marks)[binding.OutboundRef] = path
 		}
 		return grant.Bindings, nil
 	}

@@ -19,7 +19,7 @@ func TestZapretInterfaceRouteDefaults(t *testing.T) {
 		{"inherited fixed default still unqualified", `"default_interface":"lan0"`, "", "inherits route.default_interface"},
 		{"inherited auto-detect still unqualified", `"auto_detect_interface":true`, `,"inet4_bind_address":null`, "inherits route.auto_detect_interface"},
 		{"invalid default", `"default_interface":5`, `,"bind_interface":"wan0"`, "invalid route.default_interface"},
-		{"mark still rejected", `"default_mark":17`, `,"bind_interface":"wan0"`, "conflicting Core route control default_mark"},
+		{"reserved mark still rejected", `"default_mark":17`, `,"bind_interface":"wan0"`, "route.default_mark overlaps Zapret bits"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			config := []byte(`{"route":{` + tc.route + `},"outbounds":[{"type":"direct","tag":"selected"` + tc.dial + `},{"type":"direct","tag":"control"}]}`)
@@ -54,7 +54,8 @@ func TestZapretCoreProfileChecksMarkDomain(t *testing.T) {
 		{`{"outbounds":[{"tag":"selected","routing_mark":"0x40000040"}]}`, false},
 		{`{"outbounds":[{"tag":"ordinary","routing_mark":"0x40000000"}]}`, true},
 		{`{"endpoints":[{"tag":"endpoint","routing_mark":"0x40000000"}]}`, true},
-		{`{"route":{"default_mark":"0x40000000"},"outbounds":[{"tag":"selected","routing_mark":"0x40000000"}]}`, false},
+		{`{"route":{"default_mark":"0x40000000"},"outbounds":[{"tag":"selected","routing_mark":"0x80000000"}]}`, true},
+		{`{"route":{"default_mark":1073741824},"outbounds":[{"tag":"selected"}]}`, true},
 	} {
 		if err := validateZapretCoreProfile([]byte(tc.config), true, map[string]bool{"selected": true}); tc.want && err != nil || !tc.want && !errors.Is(err, entityoutbounds.ErrZapretPacketPathUnqualified) {
 			t.Errorf("%s: got %v, accept = %t", tc.config, err, tc.want)
