@@ -3,9 +3,12 @@
 package zapret
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -172,5 +175,89 @@ func TestZapretInactiveLuaStorageProjectionAndExportAuthority(t *testing.T) {
 	}
 	if res := get("native"); res.Code != http.StatusBadRequest || !strings.Contains(res.Body.String(), "managed dependencies") {
 		t.Fatalf("native export would drop the inactive dependency: %d %s", res.Code, res.Body)
+	}
+}
+
+func TestComposedNativePresetUsesEditingWorkspace(t *testing.T) {
+	openZapretArchiveDB(t)
+	if err := supervisor.New(componenthost.Deps{}).Migrate(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	initial, err := catalogstore.Read(dbsqlite.DB())
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := readCatalog(initial)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const native = `--template=scope --filter-tcp=18080 --filter-l3=ipv4
+--new --template=header --payload=http_req --out-range=-d1 --lua-desync=http_hostcase:spell=hOsT
+--new --template=domain --payload=http_req --out-range=d2- --lua-desync=http_domcase
+--new --template=web --import=scope --filter-l7=http --import=header --import=domain
+--new=active --import=web
+`
+	body, err := json.Marshal(map[string]any{
+		"expectedRevision": catalog.Revision(),
+		"preset":           strategy.PresetInput{Format: "native", Name: "Composed template", Content: []byte(native)},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := gin.New()
+	registerRoutes(server.Group("/api"), componenthost.Ports{
+		Auth:    componenthost.AuthDeps{RequireScope: func(*gin.Context, string, ...string) bool { return true }},
+		Request: componenthost.RequestDeps{Actor: func(*gin.Context) string { return "test-admin" }},
+		HTTP: componenthost.HTTPDeps{JSONObj: func(c *gin.Context, payload any, err error) {
+			if err != nil {
+				c.String(http.StatusBadRequest, "%s", err)
+				return
+			}
+			c.JSON(http.StatusOK, payload)
+		}},
+	})
+	post := func(ctx context.Context, suffix string) *httptest.ResponseRecorder {
+		response := httptest.NewRecorder()
+		request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/components/zapret/strategies/import"+suffix, bytes.NewReader(body))
+		server.ServeHTTP(response, request)
+		return response
+	}
+	decodePreview := func(ctx context.Context) strategy.PresetPreview {
+		t.Helper()
+		response := post(ctx, "/preview")
+		var preview strategy.PresetPreview
+		if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &preview) != nil {
+			t.Fatalf("preview returned %d: %s", response.Code, response.Body)
+		}
+		return preview
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if preview := decodePreview(ctx); preview.Record != nil || len(preview.Issues) != 1 ||
+		!strings.Contains(preview.Issues[0].Message, "preset expansion workspace") {
+		t.Fatalf("preview with no workspace was not refused: %+v", preview)
+	}
+	preview := decodePreview(t.Context())
+	if preview.Record == nil || preview.Record.Raw != native || len(preview.Record.Definition.Profiles) != 1 {
+		t.Fatalf("native preview lost its source or profile: %+v", preview)
+	}
+	actions := preview.Record.Definition.Profiles[0].HTTPActions
+	want := []strategy.HTTPAction{
+		{Name: strategy.HTTPHostCase, Spell: "hOsT", OutRange: "-d1"},
+		{Name: strategy.HTTPDomainCase, OutRange: "d2-"},
+	}
+	if !slices.Equal(actions, want) {
+		t.Fatalf("native preview lost the action order or its ranges: %+v", actions)
+	}
+	response := post(t.Context(), "")
+	var view catalogView
+	if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &view) != nil || len(view.Catalog.Records) != 1 {
+		t.Fatalf("native import returned %d: %s", response.Code, response.Body)
+	}
+	for _, record := range view.Catalog.Records {
+		if record.Raw != native || len(record.Definition.Profiles) != 1 ||
+			!slices.Equal(record.Definition.Profiles[0].HTTPActions, want) {
+			t.Fatal("saved strategy differs from the preview")
+		}
 	}
 }
