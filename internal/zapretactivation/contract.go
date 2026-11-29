@@ -3,6 +3,7 @@
 package zapretactivation
 
 import (
+	"encoding/binary"
 	"encoding/json"
 	"net/netip"
 	"slices"
@@ -172,6 +173,16 @@ type TUNRequest struct {
 	Tag     string       `json:"tag"`
 	Address netip.Prefix `json:"address"`
 	MTU     uint32       `json:"mtu"`
+	Stack   string       `json:"stack,omitempty"`
+}
+
+// LocalTCPAddress identifies the address bound by the pinned kernel stack.
+// A zero Stack field retains compatibility with existing gVisor profiles.
+func (r TUNRequest) LocalTCPAddress() netip.Addr {
+	if r.Stack == "system" || r.Stack == "mixed" {
+		return r.Address.Addr()
+	}
+	return netip.Addr{}
 }
 
 func (r TUNRequest) Valid() bool {
@@ -182,10 +193,28 @@ func (r TUNRequest) Valid() bool {
 	if !addr.IsGlobalUnicast() || addr.Is4In6() {
 		return false
 	}
-	if addr.Is4() {
-		return r.Address.Bits() >= 24
+	bits := r.Address.Bits()
+	if bits <= 0 || addr.Is4() && bits < 24 {
+		return false
 	}
-	return r.Address.Bits() > 0
+	switch r.Stack {
+	case "", "gvisor":
+		return true
+	case "system", "mixed":
+		next := addr.Next()
+		if !next.IsGlobalUnicast() || !r.Address.Contains(next) {
+			return false
+		}
+		if addr.Is4() {
+			network := r.Address.Masked().Addr().As4()
+			peer := next.As4()
+			broadcast := binary.BigEndian.Uint32(network[:]) | ^uint32(0)>>bits
+			return binary.BigEndian.Uint32(peer[:]) != broadcast
+		}
+		return true
+	default:
+		return false
+	}
 }
 
 func TUNSocketPath(batch string) (string, bool) {

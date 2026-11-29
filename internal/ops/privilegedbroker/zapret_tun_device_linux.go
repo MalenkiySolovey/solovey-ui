@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"os"
 	"time"
 
@@ -134,7 +135,85 @@ func (t *preparedZapretTUN) activate() error {
 	if err := h.LinkSetUp(t.link); err != nil {
 		return err
 	}
+	if err := t.activateLocalTCP(h); err != nil {
+		return err
+	}
 	return h.RouteAdd(&t.route)
+}
+
+// Reserve only the listener and its synthetic peer. The prefix in the Core
+// config still determines the native stack's address and broadcast handling.
+func (t *preparedZapretTUN) activateLocalTCP(h *route.Handle) error {
+	address := t.forward.Scope.LocalTCP
+	if !address.IsValid() {
+		return nil
+	}
+	mask := net.CIDRMask(address.BitLen(), address.BitLen())
+	local := route.Addr{
+		IPNet: &net.IPNet{IP: address.AsSlice(), Mask: mask},
+		Flags: unix.IFA_F_NODAD | unix.IFA_F_NOPREFIXROUTE,
+	}
+	if err := h.AddrAdd(t.link, &local); err != nil {
+		return fmt.Errorf("assign Zapret TUN TCP listener: %w", err)
+	}
+	peer := route.Route{
+		LinkIndex: t.forward.DeviceIfIndex, Table: unix.RT_TABLE_MAIN,
+		Dst:      &net.IPNet{IP: address.Next().AsSlice(), Mask: mask},
+		Protocol: unix.RTPROT_STATIC, Scope: route.SCOPE_LINK,
+	}
+	if err := h.RouteAdd(&peer); err != nil {
+		return fmt.Errorf("add Zapret TUN TCP peer route: %w", err)
+	}
+	paths, err := h.RouteGetWithOptions(peer.Dst.IP, &route.RouteGetOptions{SrcAddr: local.IP})
+	if err != nil || len(paths) != 1 || paths[0].LinkIndex != t.forward.DeviceIfIndex || len(paths[0].Gw) != 0 {
+		return errors.Join(errors.New("Zapret TUN TCP peer does not route through the prepared link"), err)
+	}
+	return nil
+}
+
+// A live revision may reuse its own reservation at preflight. Neither
+// preparation nor validation can take a foreign address or a specific route.
+func checkZapretTUNAddresses(address netip.Addr, activeID string) error {
+	h, err := zapretTUNRouteHandle()
+	if err != nil {
+		return err
+	}
+	defer h.Close()
+	var activeIndex int
+	if digestPattern.MatchString(activeID) {
+		link, err := h.LinkByName(planner.ZapretTUNName)
+		if err == nil && link.Attrs().Alias == "solovey-zapret:"+activeID {
+			activeIndex = link.Attrs().Index
+		}
+	}
+	family := route.FAMILY_V4
+	if address.Is6() {
+		family = route.FAMILY_V6
+	}
+	local, peer := address.AsSlice(), address.Next().AsSlice()
+	addresses, err := h.AddrList(nil, family)
+	if err != nil {
+		return fmt.Errorf("inspect local address ownership: %w", err)
+	}
+	for _, candidate := range addresses {
+		if candidate.LinkIndex != activeIndex && candidate.IPNet != nil && (candidate.Contains(local) || candidate.Contains(peer)) {
+			return errors.New("the reserved TCP addresses intersect a Host interface subnet")
+		}
+	}
+	table := route.Route{Table: unix.RT_TABLE_MAIN}
+	paths, err := h.RouteListFiltered(family, &table, route.RT_FILTER_TABLE)
+	if err != nil {
+		return fmt.Errorf("inspect TCP peer route ownership: %w", err)
+	}
+	for _, candidate := range paths {
+		if candidate.LinkIndex == activeIndex && activeIndex != 0 || candidate.Dst == nil {
+			continue
+		}
+		if bits, _ := candidate.Dst.Mask.Size(); bits > 0 && (candidate.Dst.Contains(local) || candidate.Dst.Contains(peer)) {
+			return errors.New("the reserved TCP addresses intersect an existing Host route")
+		}
+	}
+	return nil
 }
 
 // Revoke the link, not merely the broker's copy of the FD. The retained

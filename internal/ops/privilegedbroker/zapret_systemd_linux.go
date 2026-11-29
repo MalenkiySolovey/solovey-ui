@@ -114,7 +114,9 @@ func (z *installedZapret) validate(ctx context.Context, call Request, peer PeerI
 	if err := checkZapretDescriptorBudget(len(input.Bindings), input.TUN != nil); err != nil {
 		return nil, Failure(CodeValidation, err.Error())
 	}
+	var activeID string
 	if path := z.activeForPeer(peer); path != nil {
+		activeID = path.grant.BatchID
 		// Reject a replacement that cannot fit even without its arguments,
 		// before profile and rule validation allocate into the same cgroup.
 		if err := checkZapretMemoryBudget(ctx, ZapretEngineCommand{}, path.enginePID); err != nil {
@@ -126,7 +128,7 @@ func (z *installedZapret) validate(ctx context.Context, call Request, peer PeerI
 		err = profile.verifyDialBindings(input.Bindings, 0)
 	}
 	if err == nil {
-		err = profile.verifyTUN(ctx, input.TUN)
+		err = profile.verifyTUN(ctx, input.TUN, activeID)
 	}
 	if err == nil {
 		err = z.checkBatchBudget(ctx, input, peer, profile, selected)
@@ -134,7 +136,7 @@ func (z *installedZapret) validate(ctx context.Context, call Request, peer PeerI
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "installed Zapret profile validation:", err)
 		if errors.Is(err, errZapretCustomBlobsDenied) || errors.Is(err, errZapretManagedLuaDenied) || errors.Is(err, errZapretManagedLuaStart) || errors.Is(err, errZapretDialBinding) || errors.Is(err, errZapretOuterScope) ||
-			errors.Is(err, errZapretReplyAsset) || errors.Is(err, errZapretReplyHook) || errors.Is(err, errZapretDNSCoverage) || zapretCapacityFailure(err) {
+			errors.Is(err, errZapretTUNProfile) || errors.Is(err, errZapretReplyAsset) || errors.Is(err, errZapretReplyHook) || errors.Is(err, errZapretDNSCoverage) || zapretCapacityFailure(err) {
 			return nil, Failure(CodeValidation, err.Error())
 		}
 		return nil, Failure(CodeValidation, "installed Zapret does not authorize the selected binding or Strategy")
@@ -394,23 +396,20 @@ func (z *installedZapret) prepare(ctx context.Context, batch zapretactivation.Ba
 	if err != nil {
 		return nil, err
 	}
-	if err := profile.verifyTUN(ctx, batch.TUN); err != nil {
+	if err := profile.verifyTUN(ctx, batch.TUN, ""); err != nil {
 		return nil, err
 	}
 	replies := selected.needsReturn()
-	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, batch.TUN != nil, replies, z.deny.port != 0, nil)
+	tunScope := profile.tunScope(batch.TUN)
+	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, tunScope, replies, z.deny.port != 0, nil)
 	if err != nil {
 		return nil, err
 	}
 	if err := profile.verifyDialBindings(batch.Bindings, egress.IfIndex); err != nil {
 		return nil, err
 	}
-	var tunScope *planner.ZapretTUNScope
-	if batch.TUN != nil {
-		if egress.RoutingMarkBits&planner.ZapretTUNForwardBit != 0 {
-			return nil, errors.New("a foreign routing rule claims the Zapret TUN forward bit")
-		}
-		tunScope = &profile.TUN.Scope
+	if tunScope != nil && egress.RoutingMarkBits&planner.ZapretTUNForwardBit != 0 {
+		return nil, errors.New("a foreign routing rule claims the Zapret TUN forward bit")
 	}
 	grants := make([]zapretactivation.Grant, len(batch.Bindings))
 	facts := make([]planner.Facts, len(batch.Bindings))
@@ -497,8 +496,8 @@ func (z *installedZapret) prepare(ctx context.Context, batch zapretactivation.Ba
 			return nil, err
 		}
 	}
-	if replies {
-		if err := checkZapretForeignHooks(ctx, tun != nil, true, true, table.Verify); err != nil {
+	if replies || tunScope != nil && tunScope.LocalTCP.IsValid() {
+		if err := checkZapretForeignHooks(ctx, tunScope, replies, true, table.Verify); err != nil {
 			return nil, err
 		}
 	}

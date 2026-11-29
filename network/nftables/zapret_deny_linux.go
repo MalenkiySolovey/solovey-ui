@@ -45,6 +45,17 @@ func CreateZapretDenyTableForIngress(ctx context.Context, namespace uint64, boot
 		return nil, err
 	}
 	if tun != nil {
+		if tun.LocalTCP.IsValid() {
+			// Stale or conflicting routes must never send the synthetic source
+			// to a real network while the TUN listener or its sockets exist.
+			name := make([]byte, unix.IFNAMSIZ)
+			copy(name, planner.ZapretTUNName)
+			rule := append(tunAddress(tun.LocalTCP, true), &expr.Meta{Key: expr.MetaKeyOIFNAME, Register: reg},
+				&expr.Cmp{Op: expr.CmpOpNeq, Register: reg, Data: name}, &expr.Verdict{Kind: expr.VerdictDrop})
+			if err := batch.addRule(chain, rule); err != nil {
+				return nil, err
+			}
+		}
 		if err := batch.addZapretTUNDeny(*tun); err != nil {
 			return nil, err
 		}
@@ -61,6 +72,9 @@ func zapretDenyShape(bootID string, tun *planner.ZapretTUNScope, replies bool) (
 	value, chains := "deny:"+bootID, uint32(1)
 	if tun != nil {
 		value, chains = "deny-tun:"+tun.Revision(bootID), 3
+		if tun.LocalTCP.IsValid() {
+			chains++
+		}
 	}
 	if replies {
 		value, chains = value+":input-v1", chains+2

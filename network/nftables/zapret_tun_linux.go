@@ -12,11 +12,28 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-const zapretTUNAllowPriority = -150
+const (
+	zapretTUNAllowPriority = -150
+	zapretTUNInputPrecheck = zapretTUNAllowPriority - 1
+	zapretTUNInputDeny     = zapretTUNAllowPriority + 1
+	zapretTUNPrecheckName  = "deny_premarked_tun_tcp"
+	zapretTUNInputName     = "deny_tun_input"
+)
+
+// ZapretTUNInputPriority covers the three kernel TCP approval slots.
+// Earlier and later INPUT chains keep their ordinary policy.
+func ZapretTUNInputPriority(priority int32) bool {
+	return priority >= zapretTUNInputPrecheck && priority <= zapretTUNInputDeny
+}
+
+func ZapretTUNInputDenyHook(name string, priority int32) bool {
+	return name == zapretTUNPrecheckName && priority == zapretTUNInputPrecheck ||
+		name == zapretTUNInputName && priority == zapretTUNInputDeny
+}
 
 func (b *zapretBatch) addZapretTUNDeny(scope planner.ZapretTUNScope) error {
-	const input, forward = "deny_tun_input", "deny_retired_tun"
-	if err := b.addChain(input, unix.NF_INET_LOCAL_IN, zapretTUNAllowPriority+1); err != nil {
+	const forward = "deny_retired_tun"
+	if err := b.addChain(zapretTUNInputName, unix.NF_INET_LOCAL_IN, zapretTUNInputDeny); err != nil {
 		return err
 	}
 	if err := b.addChain(forward, unix.NF_INET_FORWARD, zapretTUNAllowPriority+1); err != nil {
@@ -30,10 +47,15 @@ func (b *zapretBatch) addZapretTUNDeny(scope planner.ZapretTUNScope) error {
 	scopedIngress := func() []expr.Any {
 		return append(tunEndpoints(client, scope.Destination), tunMetaEq(expr.MetaKeyIIFNAME, ingressName)...)
 	}
+	if scope.LocalTCP.IsValid() {
+		if err := b.addZapretTUNLocalDeny(scope.LocalTCP, name); err != nil {
+			return err
+		}
+	}
 	for _, match := range [][]expr.Any{tunMetaEq(expr.MetaKeyIIFNAME, name), scopedIngress()} {
 		// The standard local RPDB rule precedes the TUN lookup. A newly
 		// local destination must not redirect this ingress to a host socket.
-		if err := b.addRule(input, append(match, &expr.Verdict{Kind: expr.VerdictDrop})); err != nil {
+		if err := b.addRule(zapretTUNInputName, append(match, &expr.Verdict{Kind: expr.VerdictDrop})); err != nil {
 			return err
 		}
 	}
@@ -104,6 +126,78 @@ func (b *zapretBatch) addZapretTUNForward(tun *planner.ZapretTUNForward) error {
 		}
 	}
 	return nil
+}
+
+func tunTCPToListener(address netip.Addr, name []byte) []expr.Any {
+	next := address.Next()
+	rule := tunEndpoints(netip.PrefixFrom(next, next.BitLen()), netip.PrefixFrom(address, address.BitLen()))
+	rule = append(rule, tunMetaEq(expr.MetaKeyIIFNAME, name)...)
+	return append(rule, tunMetaEq(expr.MetaKeyL4PROTO, []byte{unix.IPPROTO_TCP})...)
+}
+
+func tunTCPApprovalPresent() []expr.Any {
+	return []expr.Any{&expr.Meta{Key: expr.MetaKeyMARK, Register: 1}, zapretReplyMask(planner.ZapretTUNForwardBit),
+		&expr.Cmp{Op: expr.CmpOpNeq, Register: 1, Data: tunU32(0)}}
+}
+
+func changeTUNApproval(set bool) []expr.Any {
+	var value uint32
+	if set {
+		value = planner.ZapretTUNForwardBit
+	}
+	return []expr.Any{&expr.Meta{Key: expr.MetaKeyMARK, Register: 1},
+		&expr.Bitwise{SourceRegister: 1, DestRegister: 1, Len: 4, Mask: tunU32(^planner.ZapretTUNForwardBit), Xor: tunU32(value)},
+		&expr.Meta{Key: expr.MetaKeyMARK, SourceRegister: true, Register: 1}}
+}
+
+func (b *zapretBatch) addZapretTUNLocalDeny(address netip.Addr, name []byte) error {
+	if err := b.addChain(zapretTUNPrecheckName, unix.NF_INET_LOCAL_IN, zapretTUNInputPrecheck); err != nil {
+		return err
+	}
+	// Ignore any approval that did not come from the live block between
+	// these two retained hooks. The guard still runs after owner loss.
+	premarked := append(tunTCPToListener(address, name), tunTCPApprovalPresent()...)
+	if err := b.addRule(zapretTUNPrecheckName, append(premarked, &expr.Verdict{Kind: expr.VerdictDrop})); err != nil {
+		return err
+	}
+	approved := append(tunTCPToListener(address, name), tunTCPApprovalPresent()...)
+	approved = append(approved, changeTUNApproval(false)...)
+	if err := b.addRule(zapretTUNInputName, append(approved, &expr.Verdict{Kind: expr.VerdictAccept})); err != nil {
+		return err
+	}
+	// The broker reserves this address for the synthetic TCP listener.
+	// No network interface, including loopback, can use it as a Host service.
+	match := tunAddress(address, false)
+	return b.addRule(zapretTUNInputName, append(match, &expr.Verdict{Kind: expr.VerdictDrop}))
+}
+
+func (b *zapretBatch) addZapretTUNLocalApproval(tun *planner.ZapretTUNForward) error {
+	const chain = "scoped_tun_tcp"
+	if err := b.addChain(chain, unix.NF_INET_LOCAL_IN, zapretTUNAllowPriority); err != nil {
+		return err
+	}
+	name := make([]byte, unix.IFNAMSIZ)
+	copy(name, planner.ZapretTUNName)
+	rule := tunTCPToListener(tun.Scope.LocalTCP, name)
+	rule = append(rule, tunMetaEq(expr.MetaKeyIIF, tunU32(uint32(tun.DeviceIfIndex)))...)
+	// The pinned stack binds its listener to this address. A wildcard Host
+	// listener has no authority to receive these synthetic connections.
+	rule = append(rule, &expr.Socket{Key: expr.SocketKeyWildcard, Register: 1}, zapretReplyEq([]byte{0}))
+	rule = append(rule, changeTUNApproval(true)...)
+	return b.addRule(chain, append(rule, &expr.Verdict{Kind: expr.VerdictAccept}))
+}
+
+func tunAddress(address netip.Addr, source bool) []expr.Any {
+	family, offset, size := byte(unix.NFPROTO_IPV4), uint32(12), uint32(net.IPv4len)
+	if address.Is6() {
+		family, offset, size = unix.NFPROTO_IPV6, 8, net.IPv6len
+	}
+	if !source {
+		offset += size
+	}
+	return append(tunMetaEq(expr.MetaKeyNFPROTO, []byte{family}),
+		&expr.Payload{DestRegister: 1, Base: expr.PayloadBaseNetworkHeader, Offset: offset, Len: size},
+		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: address.AsSlice()})
 }
 
 func tunEndpoints(source, destination netip.Prefix) []expr.Any {
