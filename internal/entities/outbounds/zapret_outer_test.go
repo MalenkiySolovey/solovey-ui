@@ -106,7 +106,14 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 		{"shadowsocks-native", "shadowsocks", `"server":"proxy.example","server_port":443,"network":"tcp"`, zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 443, Network: zapretactivation.OuterTCPUDP}, ""},
 		{"shadowsocks-uot", "shadowsocks", `"server":"proxy.example","server_port":443,"udp_over_tcp":true`, domainTCP("shadowsocks"), ""},
 		{"shadowsocks-multiplex", "shadowsocks", `"server":"proxy.example","server_port":443,"multiplex":{"enabled":true}`, domainTCP("shadowsocks"), ""},
-		{"shadowsocks-plugin", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"v2ray-plugin"`, zapretactivation.OuterSocket{}, "plugin owns the TCP connection"},
+		{"shadowsocks-obfs", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"obfs-local"`, zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 443, Network: zapretactivation.OuterTCPUDP}, ""},
+		{"shadowsocks-obfs-tls-uot", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"obfs-local","plugin_opts":"obfs=tls","udp_over_tcp":true`, domainTCP("shadowsocks"), ""},
+		{"shadowsocks-plugin-default", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"v2ray-plugin"`, zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 443, Network: zapretactivation.OuterTCPUDP}, ""},
+		{"shadowsocks-plugin-websocket", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"v2ray-plugin","plugin_opts":"path=/foo\\;mode=quic;mode=websocket;mode=quic","multiplex":{"enabled":true}`, domainTCP("shadowsocks"), ""},
+		{"shadowsocks-plugin-quic", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"v2ray-plugin","plugin_opts":"tls;mo\\de=quic;mode=websocket"`, zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 443, Network: zapretactivation.OuterUDP}, ""},
+		{"shadowsocks-plugin-unknown", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"unknown"`, zapretactivation.OuterSocket{}, "no qualified socket handoff"},
+		{"shadowsocks-plugin-invalid", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"v2ray-plugin","plugin_opts":"mode="`, zapretactivation.OuterSocket{}, "requires WebSocket or QUIC mode"},
+		{"shadowsocks-plugin-invalid-escape", "shadowsocks", `"server":"proxy.example","server_port":443,"plugin":"v2ray-plugin","plugin_opts":"path=/foo\\"`, zapretactivation.OuterSocket{}, "invalid Shadowsocks plugin options"},
 		{"socks4a", "socks", `"server":"proxy.example","server_port":443,"version":"4a"`, zapretactivation.OuterSocket{Kind: "socks", Port: 443}, ""},
 		{"socks5-uot", "socks", `"server":"proxy.example","server_port":443,"udp_over_tcp":{"enabled":true}`, zapretactivation.OuterSocket{Kind: "socks", Port: 443}, ""},
 		{"socks5-negotiated", "socks", `"server":"proxy.example","server_port":443,"network":"tcp"`, zapretactivation.OuterSocket{}, "server-selected relay"},
@@ -119,6 +126,9 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 			input, enabled, err := zapretRequest(row)
 			if tc.kind == "trusttunnel" && !registry.Resolve("outbounds", tc.kind).Available() {
 				tc.deny = "TrustTunnel requires Shtorm Extended"
+			}
+			if tc.name == "shadowsocks-plugin-quic" && !C.WithQUIC {
+				tc.deny = "does not support the Shadowsocks QUIC plugin mode"
 			}
 			if tc.deny != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.deny) || enabled {

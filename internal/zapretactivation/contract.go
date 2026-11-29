@@ -68,7 +68,7 @@ func (s OuterSocket) Transports() OuterNetwork {
 			return s.Network
 		}
 	case "shadowsocks":
-		if s.Network == OuterTCP || s.Network == OuterTCPUDP {
+		if s.Network == OuterTCP || s.Network == OuterUDP || s.Network == OuterTCPUDP {
 			return s.Network
 		}
 	}
