@@ -127,8 +127,8 @@ const maxEditorEnvelope = ((strategy.MaxPresetBytes+2)/3)*4 + (256 << 10)
 const maxPresetEnvelope = ((strategy.MaxPresetTransferBytes+2)/3)*4 + (256 << 10)
 const maxLuaDraftEnvelope = ((strategy.MaxLuaSourceBytes+2)/3)*4 + 2048
 
-// Do not grant the same transient extraction workspace to concurrent archives.
-var presetArchive sync.Mutex
+// Serialize preset operations that use the transient expansion workspace.
+var presetExpansion sync.Mutex
 
 func presetWorkspace(ctx context.Context) int {
 	return pressureservice.Shared().MemoryWorkspace(ctx, strategy.DefaultPresetExpandedBytes, strategy.MaxPresetExpandedBytes)
@@ -231,12 +231,13 @@ func handlePreset(c *gin.Context, ports componenthost.Ports, preview bool) {
 		ports.HTTP.JSONObj(c, nil, err)
 		return
 	}
-	if request.Preset.Format == "zip" {
-		if !presetArchive.TryLock() {
-			ports.HTTP.JSONObj(c, nil, errors.New("another Zapret preset archive is being processed; retry after it finishes"))
+	switch request.Preset.Format {
+	case "native", "json", "zip":
+		if !presetExpansion.TryLock() {
+			ports.HTTP.JSONObj(c, nil, errors.New("another Zapret preset operation is using the expansion workspace; retry after it finishes"))
 			return
 		}
-		defer presetArchive.Unlock()
+		defer presetExpansion.Unlock()
 		change.presetWorkspace = presetWorkspace(c.Request.Context())
 	}
 	if preview {
@@ -271,11 +272,11 @@ func exportPreset(c *gin.Context, ports componenthost.Ports, catalog strategy.Ca
 		transfer, err := catalog.Export(id)
 		ports.HTTP.JSONObj(c, transfer, err)
 	case "zip":
-		if !presetArchive.TryLock() {
-			ports.HTTP.JSONObj(c, nil, errors.New("another Zapret preset archive is being processed; retry after it finishes"))
+		if !presetExpansion.TryLock() {
+			ports.HTTP.JSONObj(c, nil, errors.New("another Zapret preset operation is using the expansion workspace; retry after it finishes"))
 			return
 		}
-		defer presetArchive.Unlock()
+		defer presetExpansion.Unlock()
 		data, err := catalog.ExportPackageWithin(id, presetWorkspace(c.Request.Context()))
 		if err != nil {
 			ports.HTTP.JSONObj(c, nil, err)
