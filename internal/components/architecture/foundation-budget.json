@@ -2123,7 +2123,7 @@
       "rule": "direct-policy",
       "path": "core/box/box.go",
       "symbol": "NewBox",
-      "digest": "ea499251a982983f2d0ee07ab960690ba0a004a59d89b2317b845b622a396b5c"
+      "digest": "96addfc54ad1fb4bbda5cce81f4f49fa313866d16957abd2ed8d41569defa87b"
     },
     {
       "rule": "direct-policy",
