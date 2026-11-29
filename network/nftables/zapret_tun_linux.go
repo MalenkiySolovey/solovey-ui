@@ -4,6 +4,7 @@ package nftables
 
 import (
 	"encoding/binary"
+	"net"
 	"net/netip"
 
 	"github.com/MalenkiySolovey/solovey-ui/network/planner"
@@ -25,7 +26,7 @@ func (b *zapretBatch) addZapretTUNDeny(scope planner.ZapretTUNScope) error {
 	copy(name, planner.ZapretTUNName)
 	ingressName := make([]byte, unix.IFNAMSIZ)
 	copy(ingressName, scope.Ingress)
-	client := netip.PrefixFrom(scope.Client, 32)
+	client := netip.PrefixFrom(scope.Client, scope.Client.BitLen())
 	scopedIngress := func() []expr.Any {
 		return append(tunEndpoints(client, scope.Destination), tunMetaEq(expr.MetaKeyIIFNAME, ingressName)...)
 	}
@@ -57,7 +58,7 @@ func (b *zapretBatch) addZapretTUNForward(tun *planner.ZapretTUNForward) error {
 		return err
 	}
 	scope, ingress, tunIndex := tun.Scope, tun.IngressIfIndex, tun.DeviceIfIndex
-	client := netip.PrefixFrom(scope.Client, 32)
+	client := netip.PrefixFrom(scope.Client, scope.Client.BitLen())
 	name := make([]byte, unix.IFNAMSIZ)
 	copy(name, scope.Ingress)
 	device := make([]byte, unix.IFNAMSIZ)
@@ -106,12 +107,18 @@ func (b *zapretBatch) addZapretTUNForward(tun *planner.ZapretTUNForward) error {
 }
 
 func tunEndpoints(source, destination netip.Prefix) []expr.Any {
-	rule := tunMetaEq(expr.MetaKeyNFPROTO, []byte{unix.NFPROTO_IPV4})
-	for i, prefix := range []netip.Prefix{source, destination} {
-		mask := ^uint32(0) << (32 - prefix.Bits())
-		rule = append(rule, &expr.Payload{DestRegister: 1, Base: expr.PayloadBaseNetworkHeader, Offset: uint32(12 + 4*i), Len: 4},
-			&expr.Bitwise{SourceRegister: 1, DestRegister: 1, Len: 4, Mask: binary.BigEndian.AppendUint32(nil, mask), Xor: tunU32(0)},
+	family, offset, size := byte(unix.NFPROTO_IPV4), uint32(12), uint32(net.IPv4len)
+	if source.Addr().Is6() {
+		family, offset, size = unix.NFPROTO_IPV6, 8, net.IPv6len
+	}
+	rule := tunMetaEq(expr.MetaKeyNFPROTO, []byte{family})
+	zero := make([]byte, size)
+	for _, prefix := range []netip.Prefix{source, destination} {
+		mask := net.CIDRMask(prefix.Bits(), int(size)*8)
+		rule = append(rule, &expr.Payload{DestRegister: 1, Base: expr.PayloadBaseNetworkHeader, Offset: offset, Len: size},
+			&expr.Bitwise{SourceRegister: 1, DestRegister: 1, Len: size, Mask: mask, Xor: zero},
 			&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: prefix.Addr().AsSlice()})
+		offset += size
 	}
 	return rule
 }

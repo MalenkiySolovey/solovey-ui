@@ -56,7 +56,7 @@ func installedZapretTUNRequest(inbounds []json.RawMessage, bound bool) (*zapreta
 			}
 			continue
 		}
-		denied := fmt.Errorf("%w: TUN cannot share this installed profile without one externally configured IPv4 gVisor inbound", entityoutbounds.ErrZapretPacketPathUnqualified)
+		denied := fmt.Errorf("%w: the installed Zapret profile needs one externally configured gVisor TUN inbound with one IP address prefix, disabled DNS, and no automatic routes or redirects", entityoutbounds.ErrZapretPacketPathUnqualified)
 		if result != nil || runtime.GOOS != "linux" || !tun.WithGVisor {
 			return nil, denied
 		}

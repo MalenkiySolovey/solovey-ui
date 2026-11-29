@@ -60,7 +60,11 @@ func prepareZapretTUN(ctx context.Context, s planner.ZapretTUNScope, egress int,
 	}
 	defer h.Close()
 	table := route.Route{Table: int(s.Table)}
-	if rows, err := h.RouteListFiltered(route.FAMILY_V4, &table, route.RT_FILTER_TABLE); err != nil || len(rows) != 0 {
+	family := route.FAMILY_V4
+	if s.Client.Is6() {
+		family = route.FAMILY_V6
+	}
+	if rows, err := h.RouteListFiltered(family, &table, route.RT_FILTER_TABLE); err != nil || len(rows) != 0 {
 		return nil, errors.Join(errors.New("reserved Zapret TUN route table is not empty"), err)
 	}
 	fd, err := openZapretTUNDevice()
@@ -94,7 +98,7 @@ func prepareZapretTUN(ctx context.Context, s planner.ZapretTUNScope, egress int,
 	}
 	forward := planner.ZapretTUNForward{Scope: s, IngressIfIndex: ingress, DeviceIfIndex: link.Attrs().Index}
 	table.LinkIndex, table.Scope, table.Protocol = forward.DeviceIfIndex, route.SCOPE_LINK, unix.RTPROT_STATIC
-	table.Dst = &net.IPNet{IP: s.Destination.Addr().AsSlice(), Mask: net.CIDRMask(s.Destination.Bits(), 32)}
+	table.Dst = &net.IPNet{IP: s.Destination.Addr().AsSlice(), Mask: net.CIDRMask(s.Destination.Bits(), s.Destination.Addr().BitLen())}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
