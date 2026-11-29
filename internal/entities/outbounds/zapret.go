@@ -140,7 +140,7 @@ func CheckZapretStartup(db *gorm.DB, ready bool) (bool, error) {
 		if !ready || row.RemoteMissing {
 			return false, fmt.Errorf("outbound %q: %w", binding.OutboundRef, ErrZapretPacketPathUnqualified)
 		}
-		if _, err := zapretDialBinding(fields); err != nil {
+		if _, err := zapretDialBinding(fields, ""); err != nil {
 			return false, fmt.Errorf("outbound %q: %w", binding.OutboundRef, err)
 		}
 		if _, err := zapretOuterSocket(row); err != nil {
@@ -151,7 +151,7 @@ func CheckZapretStartup(db *gorm.DB, ready bool) (bool, error) {
 	return found, nil
 }
 
-func zapretDialBinding(fields map[string]json.RawMessage) (zapretactivation.DialBinding, error) {
+func zapretDialBinding(fields map[string]json.RawMessage, defaultInterface string) (zapretactivation.DialBinding, error) {
 	var dial zapretactivation.DialBinding
 	for key, raw := range fields {
 		field := strings.ToLower(key)
@@ -187,6 +187,9 @@ func zapretDialBinding(fields map[string]json.RawMessage) (zapretactivation.Dial
 				dial.Interface = *entered
 				continue
 			}
+			// A native source option suppresses the provider's default device
+			// even when the entered address is unspecified.
+			defaultInterface = ""
 			addr, err := netip.ParseAddr(*entered)
 			if err != nil || field == "inet4_bind_address" && !addr.Is4() ||
 				field == "inet6_bind_address" && (!addr.Is6() || addr.Is4In6() || addr.Zone() != "") {
@@ -200,6 +203,9 @@ func zapretDialBinding(fields map[string]json.RawMessage) (zapretactivation.Dial
 				}
 			}
 		}
+	}
+	if dial.Interface == "" {
+		dial.Interface = defaultInterface
 	}
 	if !dial.Valid() {
 		return dial, fmt.Errorf("%w: use a valid Linux interface and unicast source addresses", ErrZapretPacketPathUnqualified)
@@ -215,7 +221,7 @@ func projectZapretOutbound(row model.Outbound) (model.Outbound, error) {
 }
 
 func projectZapretOptions(row model.Outbound, heldRestoreValidation bool) (model.Outbound, error) {
-	return projectZapretRuntime(row, heldRestoreValidation, 0, nil)
+	return projectZapretRuntime(row, heldRestoreValidation, zapretRouteDefaults{}, nil)
 }
 
 // The installed broker admits the complete set in one operation. Projection
@@ -229,23 +235,36 @@ func zapretRequest(row model.Outbound) (zapretactivation.Request, bool, error) {
 	if err != nil || binding == nil || !binding.Enabled {
 		return zapretactivation.Request{}, false, err
 	}
+	request, err := zapretBoundRequest(row, fields, binding, zapretRouteDefaults{})
+	return request, err == nil, err
+}
+
+type zapretRouteDefaults struct {
+	mark          uint32
+	bindInterface string
+}
+
+func zapretBoundRequest(row model.Outbound, fields map[string]json.RawMessage, binding *hostoutbounds.ZapretBinding, defaults zapretRouteDefaults) (zapretactivation.Request, error) {
 	if row.RemoteMissing {
-		return zapretactivation.Request{}, false, fmt.Errorf("outbound %q: %w", binding.OutboundRef, ErrZapretPacketPathUnqualified)
+		return zapretactivation.Request{}, fmt.Errorf("outbound %q: %w", binding.OutboundRef, ErrZapretPacketPathUnqualified)
 	}
-	dial, err := zapretDialBinding(fields)
+	dial, err := zapretDialBinding(fields, defaults.bindInterface)
 	if err != nil {
-		return zapretactivation.Request{}, false, fmt.Errorf("outbound %q: %w", binding.OutboundRef, err)
+		return zapretactivation.Request{}, fmt.Errorf("outbound %q: %w", binding.OutboundRef, err)
+	}
+	if dial.RoutingMark == 0 {
+		dial.RoutingMark = defaults.mark
 	}
 	serialized, err := json.Marshal(row)
 	if err != nil {
-		return zapretactivation.Request{}, false, err
+		return zapretactivation.Request{}, err
 	}
 	outer, err := zapretOuterSocket(row)
 	if err != nil {
-		return zapretactivation.Request{}, false, fmt.Errorf("outbound %q: %w", binding.OutboundRef, err)
+		return zapretactivation.Request{}, fmt.Errorf("outbound %q: %w", binding.OutboundRef, err)
 	}
 	return zapretactivation.Request{OutboundRef: binding.OutboundRef, OutboundRevision: fmt.Sprintf("%x", sha256.Sum256(serialized)),
-		StrategyRef: binding.StrategyRef, Dial: dial, Outer: outer}, true, nil
+		StrategyRef: binding.StrategyRef, Dial: dial, Outer: outer}, nil
 }
 
 func ZapretRequests(db *gorm.DB) ([]zapretactivation.Request, error) {
@@ -257,23 +276,37 @@ func ZapretRequests(db *gorm.DB) ([]zapretactivation.Request, error) {
 	return requests, err
 }
 
-func zapretRequests(db *gorm.DB, rows []*model.Outbound) ([]zapretactivation.Request, uint32, error) {
+func zapretRequests(db *gorm.DB, rows []*model.Outbound) ([]zapretactivation.Request, zapretRouteDefaults, error) {
 	var requests []zapretactivation.Request
+	var defaults zapretRouteDefaults
 	for _, row := range rows {
-		request, enabled, err := zapretRequest(*row)
+		fields, binding, err := zapretOptions(*row)
 		if err != nil {
-			return nil, 0, err
+			return nil, defaults, err
 		}
-		if enabled {
-			requests = append(requests, request)
+		if binding == nil || !binding.Enabled {
+			continue
 		}
+		if len(requests) == 0 {
+			defaults, err = readZapretRouteDefaults(db)
+			if err != nil {
+				return nil, defaults, err
+			}
+		}
+		request, err := zapretBoundRequest(*row, fields, binding, defaults)
+		if err != nil {
+			return nil, defaults, err
+		}
+		requests = append(requests, request)
 	}
-	if len(requests) == 0 {
-		return nil, 0, nil
-	}
+	return requests, defaults, nil
+}
+
+func readZapretRouteDefaults(db *gorm.DB) (zapretRouteDefaults, error) {
+	var defaults zapretRouteDefaults
 	var base model.Setting
 	if err := db.Where("key = ?", "config").Limit(1).Find(&base).Error; err != nil {
-		return nil, 0, err
+		return defaults, err
 	}
 	if base.Key == "" {
 		base.Value = singboxconfig.DefaultBaseConfig
@@ -282,36 +315,30 @@ func zapretRequests(db *gorm.DB, rows []*model.Outbound) ([]zapretactivation.Req
 		Route map[string]json.RawMessage
 	}
 	if err := json.Unmarshal([]byte(base.Value), &config); err != nil {
-		return nil, 0, err
+		return defaults, err
 	}
 	mark, err := singboxconfig.RouteDefaultMark(config.Route)
 	if err != nil {
-		return nil, 0, fmt.Errorf("%w: %w", ErrZapretPacketPathUnqualified, err)
+		return defaults, fmt.Errorf("%w: %w", ErrZapretPacketPathUnqualified, err)
 	}
 	if bits := mark &^ planner.ZapretRoutingMarkMask; bits != 0 {
-		return nil, 0, fmt.Errorf("%w: route.default_mark overlaps Zapret bits 0x%x", ErrZapretPacketPathUnqualified, bits)
+		return defaults, fmt.Errorf("%w: route.default_mark overlaps Zapret bits 0x%x", ErrZapretPacketPathUnqualified, bits)
 	}
-	for i, request := range requests {
-		requests[i] = zapretEffectiveMark(request, mark)
+	name, err := singboxconfig.RouteDefaultInterface(config.Route)
+	if err != nil {
+		return defaults, fmt.Errorf("%w: %w", ErrZapretPacketPathUnqualified, err)
 	}
-	return requests, mark, nil
+	return zapretRouteDefaults{mark: mark, bindInterface: name}, nil
 }
 
-func zapretEffectiveMark(request zapretactivation.Request, defaultMark uint32) zapretactivation.Request {
-	if request.Dial.RoutingMark == 0 {
-		request.Dial.RoutingMark = defaultMark
-	}
-	return request
-}
-
-func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmitter) (ZapretAdmitter, uint32, error) {
-	requests, defaultMark, err := zapretRequests(db, rows)
+func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmitter) (ZapretAdmitter, zapretRouteDefaults, error) {
+	requests, defaults, err := zapretRequests(db, rows)
 	if err != nil || len(requests) == 0 {
-		return nil, 0, err
+		return nil, defaults, err
 	}
 	input, err := ZapretValidation(db, requests)
 	if err != nil {
-		return nil, 0, err
+		return nil, defaults, err
 	}
 	grants, err := admit(input)
 	if err != nil {
@@ -319,26 +346,26 @@ func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmit
 		for i, request := range requests {
 			refs[i] = fmt.Sprintf("outbound %q", request.OutboundRef)
 		}
-		return nil, 0, fmt.Errorf("%s: %w", strings.Join(refs, ", "), err)
+		return nil, defaults, fmt.Errorf("%s: %w", strings.Join(refs, ", "), err)
 	}
 	if len(grants) != len(requests) {
-		return nil, 0, ErrZapretPacketPathUnqualified
+		return nil, defaults, ErrZapretPacketPathUnqualified
 	}
 	byRef := make(map[string]zapretactivation.Grant, len(requests))
 	generations := make(map[string]bool, len(grants))
 	for i, grant := range grants {
 		if _, ok := grant.ProtectPath(requests[i]); !ok || generations[grant.Generation] {
-			return nil, 0, ErrZapretPacketPathUnqualified
+			return nil, defaults, ErrZapretPacketPathUnqualified
 		}
 		if raw := input.Definitions[requests[i].StrategyRef]; raw != nil {
 			var definition struct{ Revision string }
 			if json.Unmarshal(raw, &definition) != nil || definition.Revision != grant.StrategyRevision {
-				return nil, 0, ErrZapretPacketPathUnqualified
+				return nil, defaults, ErrZapretPacketPathUnqualified
 			}
 		}
 		generations[grant.Generation] = true
 		if _, exists := byRef[grant.OutboundRef]; exists {
-			return nil, 0, ErrZapretPacketPathUnqualified
+			return nil, defaults, ErrZapretPacketPathUnqualified
 		}
 		byRef[grant.OutboundRef] = grant
 	}
@@ -348,10 +375,10 @@ func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmit
 			return zapretactivation.Grant{}, ErrZapretPacketPathUnqualified
 		}
 		return grant, nil
-	}, defaultMark, nil
+	}, defaults, nil
 }
 
-func projectZapretRuntime(row model.Outbound, heldRestoreValidation bool, defaultMark uint32, admit ZapretAdmitter) (model.Outbound, error) {
+func projectZapretRuntime(row model.Outbound, heldRestoreValidation bool, defaults zapretRouteDefaults, admit ZapretAdmitter) (model.Outbound, error) {
 	fields, binding, err := zapretOptions(row)
 	if err != nil || binding == nil {
 		return row, err
@@ -364,11 +391,10 @@ func projectZapretRuntime(row model.Outbound, heldRestoreValidation bool, defaul
 		if admit == nil {
 			return fail(ErrZapretPacketPathUnqualified)
 		}
-		request, enabled, err := zapretRequest(row)
-		if err != nil || !enabled {
-			return model.Outbound{}, errors.Join(ErrZapretPacketPathUnqualified, err)
+		request, err := zapretBoundRequest(row, fields, binding, defaults)
+		if err != nil {
+			return model.Outbound{}, err
 		}
-		request = zapretEffectiveMark(request, defaultMark)
 		grant, err := admit(request)
 		if err != nil {
 			return fail(err)

@@ -105,7 +105,7 @@ func (s OuterSocket) Valid() bool {
 	return true
 }
 
-// DialBinding records the requested native settings, not a network grant.
+// DialBinding records the effective native settings requested for admission.
 // The broker resolves the interface against its own installed profile.
 type DialBinding struct {
 	Interface   string     `json:"interface,omitempty"`

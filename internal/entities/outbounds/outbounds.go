@@ -97,7 +97,7 @@ func getAllRuntimeConfig(db *gorm.DB, heldRestoreValidation bool, admit ZapretBa
 		return nil, err
 	}
 	var grant ZapretAdmitter
-	var defaultMark uint32
+	var defaults zapretRouteDefaults
 	if admit != nil {
 		for _, row := range rows {
 			if !view.facts[row.Tag].Available {
@@ -106,14 +106,14 @@ func getAllRuntimeConfig(db *gorm.DB, heldRestoreValidation bool, admit ZapretBa
 				}
 			}
 		}
-		grant, defaultMark, err = admitZapretRows(db, rows, admit)
+		grant, defaults, err = admitZapretRows(db, rows, admit)
 		if err != nil {
 			return nil, err
 		}
 	}
 	failoverRejectSupportAdded := false
 	for _, outbound := range rows {
-		native, err := projectZapretRuntime(*outbound, heldRestoreValidation, defaultMark, grant)
+		native, err := projectZapretRuntime(*outbound, heldRestoreValidation, defaults, grant)
 		if err != nil {
 			return nil, err
 		}

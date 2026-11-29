@@ -16,7 +16,8 @@ func TestZapretInterfaceRouteDefaults(t *testing.T) {
 		{"unrelated auto-detect", `"auto_detect_interface":true`, `,"inet6_bind_address":"2001:db8::5"`, ""},
 		{"explicit unspecified IPv4 still suppresses default", `"default_interface":"lan0"`, `,"inet4_bind_address":"0.0.0.0"`, ""},
 		{"inactive defaults", `"default_interface":"","auto_detect_interface":false`, "", ""},
-		{"inherited fixed default still unqualified", `"default_interface":"lan0"`, "", "inherits route.default_interface"},
+		{"fixed default verified by broker", `"default_interface":"wan0"`, "", ""},
+		{"fixed default takes precedence", `"default_interface":"wan0","auto_detect_interface":true`, "", ""},
 		{"inherited auto-detect still unqualified", `"auto_detect_interface":true`, `,"inet4_bind_address":null`, "inherits route.auto_detect_interface"},
 		{"invalid default", `"default_interface":5`, `,"bind_interface":"wan0"`, "invalid route.default_interface"},
 		{"reserved mark still rejected", `"default_mark":17`, `,"bind_interface":"wan0"`, "route.default_mark overlaps Zapret bits"},
@@ -37,8 +38,8 @@ func TestZapretInterfaceRouteDefaults(t *testing.T) {
 	}
 }
 
-func TestZapretInterfaceDefaultsRequireEverySelectedOutbound(t *testing.T) {
-	config := []byte(`{"route":{"default_interface":"lan0"},"outbounds":[{"type":"direct","tag":"selected","bind_interface":"wan0"}]}`)
+func TestZapretAutoDetectRequiresEverySelectedOverride(t *testing.T) {
+	config := []byte(`{"route":{"auto_detect_interface":true},"outbounds":[{"type":"direct","tag":"selected","bind_interface":"wan0"}]}`)
 	err := validateZapretCoreProfile(config, true, map[string]bool{"selected": true, "missing": true})
 	if !errors.Is(err, entityoutbounds.ErrZapretPacketPathUnqualified) {
 		t.Fatalf("got %v, want an unqualified path", err)
