@@ -42,7 +42,14 @@ func checkZapretEngineInputs(ctx context.Context, command ZapretEngineCommand) (
 	cmd.Env = []string{"LANG=C", "LC_ALL=C"}
 	reason := errZapretListStart
 	if command.Lua != "" {
-		bundle, err := openZapretLuaBundle(command.Lua)
+		// The managed bundle is the final initializer. Clear timers only in
+		// the checking process so nfqws2 validates action names and exits
+		// through its normal no-intercept path without running callbacks.
+		bundle, err := openZapretLuaBundle(command.Lua + `
+for _, name in ipairs(timer_enum()) do
+    timer_del(name)
+end
+`)
 		if err != nil {
 			return err
 		}
