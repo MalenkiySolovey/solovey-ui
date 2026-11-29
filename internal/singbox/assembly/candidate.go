@@ -47,7 +47,6 @@ func BuildCoreStartupFromDB(db *gorm.DB, admit entityoutbounds.ZapretBatchAdmitt
 		return nil, err
 	}
 	render := entityoutbounds.GetAllConfig
-	var selected map[string]bool
 	if bound {
 		tun, err := InstalledZapretTUNRequest(db)
 		if err != nil {
@@ -55,7 +54,6 @@ func BuildCoreStartupFromDB(db *gorm.DB, admit entityoutbounds.ZapretBatchAdmitt
 		}
 		render = func(tx *gorm.DB) ([]json.RawMessage, error) {
 			return entityoutbounds.GetAllRuntimeConfig(tx, func(input zapretactivation.Validation) ([]zapretactivation.Grant, error) {
-				selected = selectedZapretOutbounds(input.Bindings)
 				input.TUN = tun
 				return admit(input)
 			})
@@ -65,7 +63,7 @@ func BuildCoreStartupFromDB(db *gorm.DB, admit entityoutbounds.ZapretBatchAdmitt
 	if err != nil {
 		return nil, err
 	}
-	if err := validateZapretCoreProfile(projection.Config, bound, selected); err != nil {
+	if err := validateZapretCoreProfile(projection.Config, bound); err != nil {
 		return nil, err
 	}
 	return singboxconfig.PrepareRuntimeAssets(projection.Config)
@@ -94,7 +92,7 @@ func ValidateCoreRestartFromDB(db *gorm.DB, zapretReady bool) error {
 		}
 		selected = selectedZapretOutbounds(requests)
 	}
-	if err := validateZapretCoreProfile(projection.Config, bound, selected); err != nil {
+	if err := validateZapretCoreProfile(projection.Config, bound); err != nil {
 		return err
 	}
 	if bound {
@@ -117,7 +115,7 @@ func selectedZapretOutbounds(requests []zapretactivation.Request) map[string]boo
 	return selected
 }
 
-func validateZapretCoreProfile(config []byte, bound bool, selected map[string]bool) error {
+func validateZapretCoreProfile(config []byte, bound bool) error {
 	var candidate struct {
 		Inbounds  []json.RawMessage
 		Route     map[string]json.RawMessage
@@ -140,26 +138,13 @@ func validateZapretCoreProfile(config []byte, bound bool, selected map[string]bo
 	if bits := mark &^ planner.ZapretRoutingMarkMask; bits != 0 {
 		return fmt.Errorf("%w: route.default_mark overlaps Zapret bits 0x%x", entityoutbounds.ErrZapretPacketPathUnqualified, bits)
 	}
-	fixedInterface, err := singboxconfig.RouteDefaultInterface(candidate.Route)
-	if err != nil {
+	if _, _, err := singboxconfig.RouteInterfaceDefaults(candidate.Route); err != nil {
 		return fmt.Errorf("%w: %w", entityoutbounds.ErrZapretPacketPathUnqualified, err)
 	}
-	var autoDetect bool
-	for key, raw := range candidate.Route {
+	for key := range candidate.Route {
 		switch strings.ToLower(key) {
 		case "default_network_namespace", "network_namespaces":
 			return fmt.Errorf("%w: conflicting Core route control %s", entityoutbounds.ErrZapretPacketPathUnqualified, key)
-		case "auto_detect_interface":
-			if key != "auto_detect_interface" || json.Unmarshal(raw, &autoDetect) != nil {
-				return fmt.Errorf("%w: invalid route.%s", entityoutbounds.ErrZapretPacketPathUnqualified, key)
-			}
-		}
-	}
-	// The pinned dialer binds a fixed default before passing the socket to
-	// the broker. Its UDP listener can apply auto-detection after handoff.
-	if fixedInterface == "" && autoDetect {
-		if err := validateZapretInterfaceOverrides(candidate.Outbounds, selected); err != nil {
-			return err
 		}
 	}
 	for _, options := range append(candidate.Outbounds, candidate.Endpoints...) {
@@ -177,32 +162,6 @@ func validateZapretCoreProfile(config []byte, bound bool, selected map[string]bo
 				return fmt.Errorf("%w: %q routing_mark overlaps Zapret bits 0x%x", entityoutbounds.ErrZapretPacketPathUnqualified, tag, bits)
 			}
 		}
-	}
-	return nil
-}
-
-func validateZapretInterfaceOverrides(outbounds []map[string]json.RawMessage, selected map[string]bool) error {
-	seen := make(map[string]bool, len(selected))
-	for _, fields := range outbounds {
-		var tag string
-		if json.Unmarshal(fields["tag"], &tag) != nil || !selected[tag] {
-			continue
-		}
-		raw, err := json.Marshal(fields)
-		if err != nil {
-			return err
-		}
-		var dial option.DialerOptions
-		// Both pinned default dialers suppress interface defaults on an
-		// explicit interface or either native source-address option.
-		if json.Unmarshal(raw, &dial) != nil || dial.BindInterface == "" && dial.Inet4BindAddress == nil && dial.Inet6BindAddress == nil {
-			return fmt.Errorf("%w: outbound %q inherits route.auto_detect_interface, which can change the UDP device after handoff; set its interface or source address explicitly",
-				entityoutbounds.ErrZapretPacketPathUnqualified, tag)
-		}
-		seen[tag] = true
-	}
-	if len(seen) == 0 || len(seen) != len(selected) {
-		return fmt.Errorf("%w: could not verify interface overrides for every selected outbound", entityoutbounds.ErrZapretPacketPathUnqualified)
 	}
 	return nil
 }

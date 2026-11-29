@@ -370,7 +370,8 @@ func installedZapretFacts(request zapretactivation.Request, egress *planner.Zapr
 		Capability: platform.PlatformFact{Availability: platform.Available, Backend: planner.ZapretSystemdBackend},
 		Zapret: &planner.ZapretFacts{OutboundRef: request.OutboundRef, OutboundRevision: request.OutboundRevision,
 			Provider: "sing-box", InstalledEgress: egress, SystemdSerial: serial, OccupiedQueues: queues,
-			SystemdBindInterface: request.Dial.Interface != "", SystemdSource4: request.Dial.IPv4, SystemdSource6: request.Dial.IPv6,
+			SystemdBindInterface: request.Dial.Interface != "", SystemdAutoDetectInterface: request.Dial.AutoDetectInterface,
+			SystemdSource4: request.Dial.IPv4, SystemdSource6: request.Dial.IPv6,
 			ConfiguredSocketMark: request.Dial.RoutingMark,
 			DirectSocket:         true, SocketMark: true, NFQueue: true, ConntrackAccounting: true, EgressGuard: true}}
 }

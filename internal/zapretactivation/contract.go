@@ -108,13 +108,17 @@ func (s OuterSocket) Valid() bool {
 // DialBinding records the effective native settings requested for admission.
 // The broker resolves the interface against its own installed profile.
 type DialBinding struct {
-	Interface   string     `json:"interface,omitempty"`
-	IPv4        netip.Addr `json:"ipv4,omitzero"`
-	IPv6        netip.Addr `json:"ipv6,omitzero"`
-	RoutingMark uint32     `json:"routingMark,omitempty"`
+	Interface           string     `json:"interface,omitempty"`
+	IPv4                netip.Addr `json:"ipv4,omitzero"`
+	IPv6                netip.Addr `json:"ipv6,omitzero"`
+	RoutingMark         uint32     `json:"routingMark,omitempty"`
+	AutoDetectInterface bool       `json:"autoDetectInterface,omitempty"`
 }
 
 func (d DialBinding) Valid() bool {
+	if d.AutoDetectInterface && (d.Interface != "" || d.IPv4.IsValid() || d.IPv6.IsValid()) {
+		return false
+	}
 	return len(d.Interface) <= 15 && !strings.ContainsAny(d.Interface, "\x00/ \t\r\n") &&
 		(!d.IPv4.IsValid() || d.IPv4.Is4() && d.IPv4.IsGlobalUnicast()) &&
 		(!d.IPv6.IsValid() || d.IPv6.Is6() && !d.IPv6.Is4In6() && d.IPv6.Zone() == "" && d.IPv6.IsGlobalUnicast())

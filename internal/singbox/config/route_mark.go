@@ -8,15 +8,21 @@ import (
 	"github.com/sagernet/sing-box/option"
 )
 
-// RouteDefaultInterface reads the fixed native device used before auto-detection.
-func RouteDefaultInterface(route map[string]json.RawMessage) (string, error) {
-	var name string
+// RouteInterfaceDefaults reads the native interface settings used by the dialer.
+func RouteInterfaceDefaults(route map[string]json.RawMessage) (name string, autoDetect bool, err error) {
 	for key, raw := range route {
-		if strings.EqualFold(key, "default_interface") && (key != "default_interface" || json.Unmarshal(raw, &name) != nil) {
-			return "", fmt.Errorf("invalid route.%s", key)
+		switch strings.ToLower(key) {
+		case "default_interface":
+			if key != "default_interface" || json.Unmarshal(raw, &name) != nil {
+				return "", false, fmt.Errorf("invalid route.%s", key)
+			}
+		case "auto_detect_interface":
+			if key != "auto_detect_interface" || json.Unmarshal(raw, &autoDetect) != nil {
+				return "", false, fmt.Errorf("invalid route.%s", key)
+			}
 		}
 	}
-	return name, nil
+	return name, autoDetect, nil
 }
 
 // RouteDefaultMark decodes the pinned Core's numeric and string formats.

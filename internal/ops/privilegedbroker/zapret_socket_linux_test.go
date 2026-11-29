@@ -14,6 +14,7 @@ import (
 	"github.com/MalenkiySolovey/solovey-host/hostref"
 	"github.com/MalenkiySolovey/solovey-host/network/intent"
 	platform "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	"github.com/MalenkiySolovey/solovey-ui/network/planner"
 	"golang.org/x/sys/unix"
 )
@@ -137,6 +138,47 @@ func TestZapretSocketScopeOnlyUnboundOwnedTCP(t *testing.T) {
 	}
 	if err := checkZapretSocket(tcp, peer, scope); err == nil {
 		t.Fatal("accepted a connected TCP socket")
+	}
+}
+
+func TestZapretSocketAutoDetectInterface(t *testing.T) {
+	const ifindex = 2
+	revision := strings.Repeat("a", 64)
+	request := zapretactivation.Request{OutboundRef: "direct-a", OutboundRevision: revision,
+		Dial: zapretactivation.DialBinding{AutoDetectInterface: true}}
+	egress := planner.ZapretEgress{NamespaceCookie: 11, IfIndex: ifindex,
+		IPv4Gateway: netip.MustParseAddr("192.0.2.1"), RouteRevision: revision}
+	plan, err := planner.CompileZapret(intent.ZapretPacketPathIntent{
+		Schema: intent.ZapretPacketPathSchema, HostRef: hostref.Local(), Owner: intent.ZapretOwner,
+		ResourceRef: "outbound:direct-a", OutboundRef: "direct-a", StrategyRef: "test", Purpose: intent.ZapretPurpose,
+		StrategyRevision: revision, InputRevision: revision, DesiredRevision: revision,
+		Protocols: []intent.PacketProtocol{intent.PacketProtocolTCP, intent.PacketProtocolUDP}, TCPPorts: []uint16{443}, UDPPorts: []uint16{443},
+		Directions: []intent.PacketDirection{intent.PacketDirectionOutbound},
+	}, installedZapretFacts(request, &egress, nil, 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	scope, err := plan.SocketScope()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name             string
+		protocol, device int
+		valid            bool
+	}{
+		{"TCP detected", unix.IPPROTO_TCP, ifindex, true},
+		{"TCP missing device", unix.IPPROTO_TCP, 0, false},
+		{"TCP wrong device", unix.IPPROTO_TCP, ifindex + 1, false},
+		{"UDP detected", unix.IPPROTO_UDP, ifindex, true},
+		{"UDP first bind pending", unix.IPPROTO_UDP, 0, true},
+		{"UDP wrong device", unix.IPPROTO_UDP, ifindex + 1, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := validZapretSocketInterface(scope, tc.device, tc.protocol); got != tc.valid {
+				t.Fatalf("socket interface accepted = %v, want %v", got, tc.valid)
+			}
+		})
 	}
 }
 
