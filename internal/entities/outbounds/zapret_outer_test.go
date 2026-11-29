@@ -8,6 +8,7 @@ import (
 
 	"github.com/MalenkiySolovey/solovey-backend/storage/model"
 	"github.com/MalenkiySolovey/solovey-host/network/intent"
+	"github.com/MalenkiySolovey/solovey-ui/core/registry"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	C "github.com/sagernet/sing-box/constant"
 )
@@ -70,6 +71,9 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 		want               zapretactivation.OuterSocket
 		deny               string
 	}{
+		{"trusttunnel-http2", "trusttunnel", `"server":"proxy.example","server_port":443,"network":"udp","multiplex":{"enabled":true}`, domainTCP("trusttunnel"), ""},
+		{"trusttunnel-http3", "trusttunnel", `"server":"2001:db8::2","server_port":443,"quic":true,"network":"tcp"`, zapretactivation.OuterSocket{Kind: "trusttunnel", Port: 443, Family: zapretactivation.FamilyIPv6, Network: zapretactivation.OuterUDP}, ""},
+		{"trusttunnel-invalid-quic", "trusttunnel", `"server":"proxy.example","server_port":443,"quic":"on"`, zapretactivation.OuterSocket{}, "invalid TrustTunnel endpoint or QUIC option"},
 		{"http-ipv4", "http", `"server":"198.18.0.2","server_port":3128`, zapretactivation.OuterSocket{Kind: "http", Port: 3128, Family: zapretactivation.FamilyIPv4}, ""},
 		{"http-hostname", "http", `"server":"proxy.example","server_port":443`, zapretactivation.OuterSocket{Kind: "http", Port: 443}, ""},
 		{"http-detour", "http", `"server":"198.18.0.2","server_port":3128,"detour":"group"`, zapretactivation.OuterSocket{}, "owns egress selection"},
@@ -113,6 +117,9 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 			}
 			row := model.Outbound{Tag: "outer", Type: tc.kind, Options: json.RawMessage(`{` + tc.fields + `,"zapret":{"outboundRef":"outer","enabled":true,"strategyRef":"proof"}}`)}
 			input, enabled, err := zapretRequest(row)
+			if tc.kind == "trusttunnel" && !registry.Resolve("outbounds", tc.kind).Available() {
+				tc.deny = "TrustTunnel requires Shtorm Extended"
+			}
 			if tc.deny != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.deny) || enabled {
 					t.Fatalf("unqualified path crossed the admission boundary: %+v, %v", input, err)

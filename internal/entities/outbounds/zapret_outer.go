@@ -9,6 +9,7 @@ import (
 
 	"github.com/MalenkiySolovey/solovey-backend/storage/model"
 	"github.com/MalenkiySolovey/solovey-host/network/intent"
+	"github.com/MalenkiySolovey/solovey-ui/core/registry"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
@@ -34,6 +35,21 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		}
 		if err := json.Unmarshal(row.Options, &server); err != nil {
 			return fail("invalid fixed proxy endpoint")
+		}
+	case "trusttunnel":
+		if !registry.Resolve("outbounds", row.Type).Available() {
+			return fail("TrustTunnel requires Shtorm Extended with TrustTunnel support")
+		}
+		var native struct {
+			option.ServerOptions
+			QUIC bool `json:"quic"`
+		}
+		if err := sbjson.Unmarshal(row.Options, &native); err != nil {
+			return fail("invalid TrustTunnel endpoint or QUIC option")
+		}
+		server, network = native.ServerOptions, zapretactivation.OuterTCP
+		if native.QUIC {
+			network = zapretactivation.OuterUDP
 		}
 	case C.TypeVLESS, C.TypeVMess, C.TypeTrojan:
 		var native struct {
