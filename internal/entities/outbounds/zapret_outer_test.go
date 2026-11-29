@@ -80,6 +80,10 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 		{"snell-v6-logical-udp", "snell", `"server":"2001:db8::2","server_port":443,"version":6,"network":"udp"`, zapretactivation.OuterSocket{Kind: "snell", Port: 443, Family: zapretactivation.FamilyIPv6}, ""},
 		{"snell-detoured", "snell", `"server":"proxy.example","server_port":443,"detour":"underlay"`, zapretactivation.OuterSocket{}, "owns egress selection"},
 		{"group", "selector", `"outbounds":["member"]`, zapretactivation.OuterSocket{}, "no shared dial path"},
+		{"hysteria-v1-fixed", "hysteria", `"server":"198.18.0.2","server_port":443,"obfs":"fixture","network":"tcp"`, zapretactivation.OuterSocket{Kind: "hysteria", Port: 443, Family: zapretactivation.FamilyIPv4}, ""},
+		{"hysteria-v1-hops", "hysteria", `"server":"proxy.example","server_ports":"443:444"`, zapretactivation.OuterSocket{Kind: "hysteria",
+			PortRanges: []intent.PortInterval{{First: 443, Last: 444}}}, ""},
+		{"hysteria-v1-no-port", "hysteria", `"server":"proxy.example","server_ports":["444:443"]`, zapretactivation.OuterSocket{}, "explicit outer port"},
 		{"hysteria-ipv6", "hysteria2", `"server":"2001:db8::2","server_port":443`, zapretactivation.OuterSocket{Kind: "hysteria2", Port: 443, Family: zapretactivation.FamilyIPv6}, ""},
 		{"hysteria-realm", "hysteria2", `"realm":{}`, zapretactivation.OuterSocket{}, "dynamic peer sockets"},
 		{"hysteria-hop", "hysteria2", `"server":"198.18.0.2","server_ports":["444:445","443:444","65535:"]`, zapretactivation.OuterSocket{Kind: "hysteria2", Family: zapretactivation.FamilyIPv4,
@@ -104,7 +108,7 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 		{"socks5-negotiated", "socks", `"server":"proxy.example","server_port":443,"network":"tcp"`, zapretactivation.OuterSocket{}, "server-selected relay"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if !C.WithQUIC && (tc.kind == "hysteria2" || tc.name == "tuic-ipv6" || tc.name == "trojan-quic") {
+			if !C.WithQUIC && (tc.kind == C.TypeHysteria || tc.kind == C.TypeHysteria2 || tc.name == "tuic-ipv6" || tc.name == "trojan-quic") {
 				t.Skip("requires the QUIC Core build")
 			}
 			row := model.Outbound{Tag: "outer", Type: tc.kind, Options: json.RawMessage(`{` + tc.fields + `,"zapret":{"outboundRef":"outer","enabled":true,"strategyRef":"proof"}}`)}

@@ -24,7 +24,7 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 	}
 	var server option.ServerOptions
 	var network zapretactivation.OuterNetwork
-	var portRanges []intent.PortInterval
+	var serverPorts []string
 	switch row.Type {
 	case C.TypeDirect:
 		return socket, nil
@@ -85,6 +85,15 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		if (native.UDPOverTCP != nil && native.UDPOverTCP.Enabled) || (native.Multiplex != nil && native.Multiplex.Enabled) {
 			network = zapretactivation.OuterTCP
 		}
+	case C.TypeHysteria:
+		if !C.WithQUIC {
+			return fail("this Core build does not support Hysteria")
+		}
+		var native option.HysteriaOutboundOptions
+		if err := sbjson.Unmarshal(row.Options, &native); err != nil {
+			return fail("invalid Hysteria proxy endpoint")
+		}
+		server, serverPorts = native.ServerOptions, native.ServerPorts
 	case C.TypeHysteria2:
 		if !C.WithQUIC {
 			return fail("this Core build does not support Hysteria2")
@@ -96,14 +105,13 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		if native.Realm != nil {
 			return fail("Hysteria2 Realm uses rendezvous and dynamic peer sockets outside fixed-endpoint admission")
 		}
-		var err error
-		portRanges, err = zapretHysteriaHopRanges(native.ServerPorts)
-		if err != nil {
-			return fail(err.Error())
-		}
-		server = native.ServerOptions
+		server, serverPorts = native.ServerOptions, native.ServerPorts
 	default:
 		return fail("the outbound has no qualified shared dialer")
+	}
+	portRanges, err := zapretHysteriaHopRanges(serverPorts)
+	if err != nil {
+		return fail(err.Error())
 	}
 	address := server.Build()
 	if !address.IsValid() || (len(portRanges) == 0 && server.ServerPort == 0) {
@@ -137,27 +145,27 @@ func zapretHysteriaHopRanges(configured []string) ([]intent.PortInterval, error)
 	for i, item := range configured {
 		startText, endText, ok := strings.Cut(item, ":")
 		if !ok {
-			return nil, fmt.Errorf("Hysteria2 server_ports entry %d must be a start:end range", i+1)
+			return nil, fmt.Errorf("server_ports entry %d must be a start:end range", i+1)
 		}
 		start, end := uint64(0), uint64(math.MaxUint16)
 		var err error
 		if startText != "" {
 			start, err = strconv.ParseUint(startText, 10, 16)
 			if err != nil {
-				return nil, fmt.Errorf("Hysteria2 server_ports entry %d has an invalid start port", i+1)
+				return nil, fmt.Errorf("server_ports entry %d has an invalid start port", i+1)
 			}
 		}
 		if endText != "" {
 			end, err = strconv.ParseUint(endText, 10, 16)
 			if err != nil {
-				return nil, fmt.Errorf("Hysteria2 server_ports entry %d has an invalid end port", i+1)
+				return nil, fmt.Errorf("server_ports entry %d has an invalid end port", i+1)
 			}
 		}
 		if start > end {
 			continue // sing-quic emits zero hops for a reversed range.
 		}
 		if start == 0 {
-			return nil, fmt.Errorf("Hysteria2 server_ports entry %d includes UDP port 0, outside the admitted port domain", i+1)
+			return nil, fmt.Errorf("server_ports entry %d includes UDP port 0, outside the admitted port domain", i+1)
 		}
 		ranges = append(ranges, intent.PortInterval{First: uint16(start), Last: uint16(end)})
 	}
