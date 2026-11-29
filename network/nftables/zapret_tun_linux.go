@@ -171,6 +171,25 @@ func (b *zapretBatch) addZapretTUNLocalDeny(address netip.Addr, name []byte) err
 	return b.addRule(zapretTUNInputName, append(match, &expr.Verdict{Kind: expr.VerdictDrop}))
 }
 
+// Only the exact TCP reply pair may use the synthetic peer's host route.
+// A stale route must not emit the synthetic source on any other interface.
+func (b *zapretBatch) addZapretTUNLocalEgress(chain string, address netip.Addr) error {
+	name := make([]byte, unix.IFNAMSIZ)
+	copy(name, planner.ZapretTUNName)
+	peer := address.Next()
+	allowed := tunEndpoints(netip.PrefixFrom(address, address.BitLen()), netip.PrefixFrom(peer, peer.BitLen()))
+	allowed = append(allowed, tunMetaEq(expr.MetaKeyOIFNAME, name)...)
+	allowed = append(allowed, tunMetaEq(expr.MetaKeyL4PROTO, []byte{unix.IPPROTO_TCP})...)
+	if err := b.addRule(chain, append(allowed, &expr.Verdict{Kind: expr.VerdictAccept})); err != nil {
+		return err
+	}
+	if err := b.addRule(chain, append(tunAddress(address, true), &expr.Verdict{Kind: expr.VerdictDrop})); err != nil {
+		return err
+	}
+	toPeer := append(tunAddress(peer, false), tunMetaEq(expr.MetaKeyOIFNAME, name)...)
+	return b.addRule(chain, append(toPeer, &expr.Verdict{Kind: expr.VerdictDrop}))
+}
+
 func (b *zapretBatch) addZapretTUNLocalApproval(tun *planner.ZapretTUNForward) error {
 	const chain = "scoped_tun_tcp"
 	if err := b.addChain(chain, unix.NF_INET_LOCAL_IN, zapretTUNAllowPriority); err != nil {
