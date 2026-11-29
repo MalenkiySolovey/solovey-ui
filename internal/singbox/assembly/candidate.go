@@ -140,31 +140,25 @@ func validateZapretCoreProfile(config []byte, bound bool, selected map[string]bo
 	if bits := mark &^ planner.ZapretRoutingMarkMask; bits != 0 {
 		return fmt.Errorf("%w: route.default_mark overlaps Zapret bits 0x%x", entityoutbounds.ErrZapretPacketPathUnqualified, bits)
 	}
-	var interfaceDefault string
+	fixedInterface, err := singboxconfig.RouteDefaultInterface(candidate.Route)
+	if err != nil {
+		return fmt.Errorf("%w: %w", entityoutbounds.ErrZapretPacketPathUnqualified, err)
+	}
+	var autoDetect bool
 	for key, raw := range candidate.Route {
 		switch strings.ToLower(key) {
 		case "default_network_namespace", "network_namespaces":
 			return fmt.Errorf("%w: conflicting Core route control %s", entityoutbounds.ErrZapretPacketPathUnqualified, key)
-		case "default_interface":
-			var name string
-			if err := json.Unmarshal(raw, &name); err != nil {
-				return fmt.Errorf("%w: invalid route.%s", entityoutbounds.ErrZapretPacketPathUnqualified, key)
-			}
-			if name != "" {
-				interfaceDefault = "default_interface"
-			}
 		case "auto_detect_interface":
-			var enabled bool
-			if err := json.Unmarshal(raw, &enabled); err != nil {
+			if key != "auto_detect_interface" || json.Unmarshal(raw, &autoDetect) != nil {
 				return fmt.Errorf("%w: invalid route.%s", entityoutbounds.ErrZapretPacketPathUnqualified, key)
-			}
-			if enabled && interfaceDefault == "" {
-				interfaceDefault = "auto_detect_interface"
 			}
 		}
 	}
-	if interfaceDefault != "" {
-		if err := validateZapretInterfaceOverrides(candidate.Outbounds, selected, interfaceDefault); err != nil {
+	// The pinned dialer binds a fixed default before passing the socket to
+	// the broker. Its UDP listener can apply auto-detection after handoff.
+	if fixedInterface == "" && autoDetect {
+		if err := validateZapretInterfaceOverrides(candidate.Outbounds, selected); err != nil {
 			return err
 		}
 	}
@@ -187,7 +181,7 @@ func validateZapretCoreProfile(config []byte, bound bool, selected map[string]bo
 	return nil
 }
 
-func validateZapretInterfaceOverrides(outbounds []map[string]json.RawMessage, selected map[string]bool, routeField string) error {
+func validateZapretInterfaceOverrides(outbounds []map[string]json.RawMessage, selected map[string]bool) error {
 	seen := make(map[string]bool, len(selected))
 	for _, fields := range outbounds {
 		var tag string
@@ -202,8 +196,8 @@ func validateZapretInterfaceOverrides(outbounds []map[string]json.RawMessage, se
 		// Both pinned default dialers suppress interface defaults on an
 		// explicit interface or either native source-address option.
 		if json.Unmarshal(raw, &dial) != nil || dial.BindInterface == "" && dial.Inet4BindAddress == nil && dial.Inet6BindAddress == nil {
-			return fmt.Errorf("%w: outbound %q inherits route.%s; configure its admitted interface or source address explicitly",
-				entityoutbounds.ErrZapretPacketPathUnqualified, tag, routeField)
+			return fmt.Errorf("%w: outbound %q inherits route.auto_detect_interface, which can change the UDP device after handoff; set its interface or source address explicitly",
+				entityoutbounds.ErrZapretPacketPathUnqualified, tag)
 		}
 		seen[tag] = true
 	}

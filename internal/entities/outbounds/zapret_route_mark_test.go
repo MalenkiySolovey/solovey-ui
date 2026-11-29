@@ -29,22 +29,71 @@ func TestZapretRouteMarkInheritance(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			row := model.Outbound{Tag: "a", Type: "direct", Options: json.RawMessage(`{"zapret":{"outboundRef":"a","enabled":true,"strategyRef":"proof"}` + test.fields + "}")}
-			admitted, defaultMark, err := admitZapretRows(db, []*model.Outbound{&row}, func(input zapretactivation.Validation) ([]zapretactivation.Grant, error) {
+			admitted, defaults, err := admitZapretRows(db, []*model.Outbound{&row}, func(input zapretactivation.Validation) ([]zapretactivation.Grant, error) {
 				if len(input.Bindings) != 1 || input.Bindings[0].Dial.RoutingMark != test.want {
 					t.Fatalf("unqualified effective mark: %+v", input.Bindings)
 				}
 				return []zapretactivation.Grant{{Request: input.Bindings[0], Generation: strings.Repeat("b", 64), StrategyRevision: strings.Repeat("c", 64)}}, nil
 			})
-			if err != nil || defaultMark != 0x40000000 {
-				t.Fatalf("route mark %#x: %v", defaultMark, err)
+			if err != nil || defaults.mark != 0x40000000 {
+				t.Fatalf("route mark %#x: %v", defaults.mark, err)
 			}
 			before := string(row.Options)
-			projected, err := projectZapretRuntime(row, false, defaultMark, admitted)
+			projected, err := projectZapretRuntime(row, false, defaults, admitted)
 			if err != nil || strings.Contains(string(projected.Options), "routing_mark") || !strings.Contains(string(projected.Options), "protect_path") || string(row.Options) != before {
 				t.Fatalf("invalid protected projection: %s, %v", projected.Options, err)
 			}
-			if _, err := projectZapretRuntime(row, false, 0, admitted); test.want == defaultMark && !errors.Is(err, ErrZapretPacketPathUnqualified) {
+			if _, err := projectZapretRuntime(row, false, zapretRouteDefaults{}, admitted); test.want == defaults.mark && !errors.Is(err, ErrZapretPacketPathUnqualified) {
 				t.Fatalf("accepted a grant with a stale inherited mark: %v", err)
+			}
+		})
+	}
+}
+
+func TestZapretRouteDefaultInterfaceInheritance(t *testing.T) {
+	db := newFailoverDB(t)
+	if err := db.AutoMigrate(&model.Setting{}); err != nil {
+		t.Fatal(err)
+	}
+	base := model.Setting{Key: "config", Value: `{"route":{"default_interface":"wan0"}}`}
+	if err := db.Create(&base).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name, fields, want string
+	}{
+		{"inherited", "", "wan0"},
+		{"null native source", `,"inet4_bind_address":null`, "wan0"},
+		{"explicit device", `,"bind_interface":"wan1"`, "wan1"},
+		{"explicit v4 source", `,"inet4_bind_address":"192.0.2.4"`, ""},
+		{"unspecified source", `,"inet6_bind_address":"::"`, ""},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			row := model.Outbound{Tag: "a", Type: "direct", Options: json.RawMessage(`{"zapret":{"outboundRef":"a","enabled":true,"strategyRef":"proof"}` + test.fields + "}")}
+			admitted, defaults, err := admitZapretRows(db, []*model.Outbound{&row}, func(input zapretactivation.Validation) ([]zapretactivation.Grant, error) {
+				if len(input.Bindings) != 1 || input.Bindings[0].Dial.Interface != test.want {
+					t.Fatalf("unexpected effective device: %+v", input.Bindings)
+				}
+				return []zapretactivation.Grant{{Request: input.Bindings[0], Generation: strings.Repeat("b", 64), StrategyRevision: strings.Repeat("c", 64)}}, nil
+			})
+			if err != nil || defaults.bindInterface != "wan0" {
+				t.Fatalf("route interface %q: %v", defaults.bindInterface, err)
+			}
+			native, err := projectZapretRuntime(row, false, defaults, admitted)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var saved, projected map[string]json.RawMessage
+			if json.Unmarshal(row.Options, &saved) != nil || json.Unmarshal(native.Options, &projected) != nil ||
+				string(saved["bind_interface"]) != string(projected["bind_interface"]) || !strings.Contains(string(native.Options), "protect_path") {
+				t.Fatalf("unexpected runtime projection: %s", native.Options)
+			}
+			if test.want == defaults.bindInterface {
+				stale := defaults
+				stale.bindInterface = "wan1"
+				if _, err := projectZapretRuntime(row, false, stale, admitted); !errors.Is(err, ErrZapretPacketPathUnqualified) {
+					t.Fatalf("accepted a grant with a stale default interface: %v", err)
+				}
 			}
 		})
 	}
