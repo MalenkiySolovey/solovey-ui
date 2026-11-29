@@ -18,13 +18,14 @@ func TestZapretInterfaceRouteDefaults(t *testing.T) {
 		{"inactive defaults", `"default_interface":"","auto_detect_interface":false`, "", ""},
 		{"fixed default verified by broker", `"default_interface":"wan0"`, "", ""},
 		{"fixed default takes precedence", `"default_interface":"wan0","auto_detect_interface":true`, "", ""},
-		{"inherited auto-detect still unqualified", `"auto_detect_interface":true`, `,"inet4_bind_address":null`, "inherits route.auto_detect_interface"},
+		{"inherited native auto-detect", `"auto_detect_interface":true`, `,"inet4_bind_address":null`, ""},
+		{"invalid auto-detect", `"auto_detect_interface":"true"`, "", "invalid route.auto_detect_interface"},
 		{"invalid default", `"default_interface":5`, `,"bind_interface":"wan0"`, "invalid route.default_interface"},
 		{"reserved mark still rejected", `"default_mark":17`, `,"bind_interface":"wan0"`, "route.default_mark overlaps Zapret bits"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			config := []byte(`{"route":{` + tc.route + `},"outbounds":[{"type":"direct","tag":"selected"` + tc.dial + `},{"type":"direct","tag":"control"}]}`)
-			err := validateZapretCoreProfile(config, true, map[string]bool{"selected": true})
+			err := validateZapretCoreProfile(config, true)
 			if tc.want == "" {
 				if err != nil {
 					t.Fatal(err)
@@ -35,14 +36,6 @@ func TestZapretInterfaceRouteDefaults(t *testing.T) {
 				t.Fatalf("got %v, want %q", err, tc.want)
 			}
 		})
-	}
-}
-
-func TestZapretAutoDetectRequiresEverySelectedOverride(t *testing.T) {
-	config := []byte(`{"route":{"auto_detect_interface":true},"outbounds":[{"type":"direct","tag":"selected","bind_interface":"wan0"}]}`)
-	err := validateZapretCoreProfile(config, true, map[string]bool{"selected": true, "missing": true})
-	if !errors.Is(err, entityoutbounds.ErrZapretPacketPathUnqualified) {
-		t.Fatalf("got %v, want an unqualified path", err)
 	}
 }
 
@@ -58,7 +51,7 @@ func TestZapretCoreProfileChecksMarkDomain(t *testing.T) {
 		{`{"route":{"default_mark":"0x40000000"},"outbounds":[{"tag":"selected","routing_mark":"0x80000000"}]}`, true},
 		{`{"route":{"default_mark":1073741824},"outbounds":[{"tag":"selected"}]}`, true},
 	} {
-		if err := validateZapretCoreProfile([]byte(tc.config), true, map[string]bool{"selected": true}); tc.want && err != nil || !tc.want && !errors.Is(err, entityoutbounds.ErrZapretPacketPathUnqualified) {
+		if err := validateZapretCoreProfile([]byte(tc.config), true); tc.want && err != nil || !tc.want && !errors.Is(err, entityoutbounds.ErrZapretPacketPathUnqualified) {
 			t.Errorf("%s: got %v, accept = %t", tc.config, err, tc.want)
 		}
 	}
@@ -79,7 +72,7 @@ func TestZapretCoreProfileOnlyIgnoresDecodedZeroMarks(t *testing.T) {
 				`{"outbounds":[{"tag":"unselected","routing_mark":` + tc.mark + `}]}`,
 				`{"endpoints":[{"tag":"endpoint","routing_mark":` + tc.mark + `}]}`,
 			} {
-				err := validateZapretCoreProfile([]byte(config), true, map[string]bool{"selected": true})
+				err := validateZapretCoreProfile([]byte(config), true)
 				if tc.want && err != nil || !tc.want && !errors.Is(err, entityoutbounds.ErrZapretPacketPathUnqualified) {
 					t.Errorf("%s: got %v, accept = %t", config, err, tc.want)
 				}

@@ -162,7 +162,7 @@ func (s *Server) serveZapretSocket(ctx context.Context, conn *net.UnixConn, gran
 		}
 		event.Phase = AuditPhaseDispatchGate
 		event.ResultClass = "denied_execution_failed"
-		if !grant.Scope.ExplicitBindInterface() {
+		if !grant.Scope.ExplicitBindInterface() && !grant.Scope.AutoDetectInterface() {
 			if err := unix.SetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_BINDTOIFINDEX, int(grant.Scope.Egress().IfIndex)); err != nil {
 				return err
 			}
@@ -255,17 +255,14 @@ func checkZapretSocket(fd int, peer PeerIdentity, scope planner.ZapretSocketScop
 			return errZapretSocket
 		}
 	}
-	wantIfIndex := 0
-	if scope.ExplicitBindInterface() {
-		wantIfIndex = int(scope.Egress().IfIndex)
-	}
-	if value, err := unix.GetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_BINDTOIFINDEX); err != nil || value != wantIfIndex {
-		return errZapretSocket
-	}
 	kind, typeErr := unix.GetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_TYPE)
 	protocol, protoErr := unix.GetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_PROTOCOL)
 	if typeErr != nil || protoErr != nil || !((kind == unix.SOCK_STREAM && protocol == unix.IPPROTO_TCP && scope.AllowsProtocol(intent.PacketProtocolTCP)) ||
 		(kind == unix.SOCK_DGRAM && protocol == unix.IPPROTO_UDP && scope.AllowsProtocol(intent.PacketProtocolUDP))) {
+		return errZapretSocket
+	}
+	ifindex, err := unix.GetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_BINDTOIFINDEX)
+	if err != nil || !validZapretSocketInterface(scope, ifindex, protocol) {
 		return errZapretSocket
 	}
 	address, err := unix.Getsockname(fd)
@@ -296,6 +293,19 @@ func checkZapretSocket(fd int, peer PeerIdentity, scope planner.ZapretSocketScop
 		return errZapretSocket
 	}
 	return nil
+}
+
+func validZapretSocketInterface(scope planner.ZapretSocketScope, ifindex, protocol int) bool {
+	if scope.AutoDetectInterface() {
+		// Pinned Core UDP listeners can bind after protect_path. The broker
+		// leaves that first bind to Core. The existing OUTPUT and POSTROUTING
+		// guards still require the approved device and next hop for every packet.
+		return ifindex == int(scope.Egress().IfIndex) || ifindex == 0 && protocol == unix.IPPROTO_UDP
+	}
+	if scope.ExplicitBindInterface() {
+		return ifindex == int(scope.Egress().IfIndex)
+	}
+	return ifindex == 0
 }
 
 func socketNetNSCookie(fd int) (uint64, error) {

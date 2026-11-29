@@ -140,7 +140,7 @@ func CheckZapretStartup(db *gorm.DB, ready bool) (bool, error) {
 		if !ready || row.RemoteMissing {
 			return false, fmt.Errorf("outbound %q: %w", binding.OutboundRef, ErrZapretPacketPathUnqualified)
 		}
-		if _, err := zapretDialBinding(fields, ""); err != nil {
+		if _, err := zapretDialBinding(fields, zapretRouteDefaults{}); err != nil {
 			return false, fmt.Errorf("outbound %q: %w", binding.OutboundRef, err)
 		}
 		if _, err := zapretOuterSocket(row); err != nil {
@@ -151,8 +151,9 @@ func CheckZapretStartup(db *gorm.DB, ready bool) (bool, error) {
 	return found, nil
 }
 
-func zapretDialBinding(fields map[string]json.RawMessage, defaultInterface string) (zapretactivation.DialBinding, error) {
+func zapretDialBinding(fields map[string]json.RawMessage, defaults zapretRouteDefaults) (zapretactivation.DialBinding, error) {
 	var dial zapretactivation.DialBinding
+	useDefaultInterface := true
 	for key, raw := range fields {
 		field := strings.ToLower(key)
 		switch field {
@@ -189,7 +190,7 @@ func zapretDialBinding(fields map[string]json.RawMessage, defaultInterface strin
 			}
 			// A native source option suppresses the provider's default device
 			// even when the entered address is unspecified.
-			defaultInterface = ""
+			useDefaultInterface = false
 			addr, err := netip.ParseAddr(*entered)
 			if err != nil || field == "inet4_bind_address" && !addr.Is4() ||
 				field == "inet6_bind_address" && (!addr.Is6() || addr.Is4In6() || addr.Zone() != "") {
@@ -204,8 +205,9 @@ func zapretDialBinding(fields map[string]json.RawMessage, defaultInterface strin
 			}
 		}
 	}
-	if dial.Interface == "" {
-		dial.Interface = defaultInterface
+	if dial.Interface == "" && useDefaultInterface {
+		dial.Interface = defaults.bindInterface
+		dial.AutoDetectInterface = dial.Interface == "" && defaults.autoDetectInterface
 	}
 	if !dial.Valid() {
 		return dial, fmt.Errorf("%w: use a valid Linux interface and unicast source addresses", ErrZapretPacketPathUnqualified)
@@ -240,15 +242,16 @@ func zapretRequest(row model.Outbound) (zapretactivation.Request, bool, error) {
 }
 
 type zapretRouteDefaults struct {
-	mark          uint32
-	bindInterface string
+	mark                uint32
+	bindInterface       string
+	autoDetectInterface bool
 }
 
 func zapretBoundRequest(row model.Outbound, fields map[string]json.RawMessage, binding *hostoutbounds.ZapretBinding, defaults zapretRouteDefaults) (zapretactivation.Request, error) {
 	if row.RemoteMissing {
 		return zapretactivation.Request{}, fmt.Errorf("outbound %q: %w", binding.OutboundRef, ErrZapretPacketPathUnqualified)
 	}
-	dial, err := zapretDialBinding(fields, defaults.bindInterface)
+	dial, err := zapretDialBinding(fields, defaults)
 	if err != nil {
 		return zapretactivation.Request{}, fmt.Errorf("outbound %q: %w", binding.OutboundRef, err)
 	}
@@ -324,11 +327,11 @@ func readZapretRouteDefaults(db *gorm.DB) (zapretRouteDefaults, error) {
 	if bits := mark &^ planner.ZapretRoutingMarkMask; bits != 0 {
 		return defaults, fmt.Errorf("%w: route.default_mark overlaps Zapret bits 0x%x", ErrZapretPacketPathUnqualified, bits)
 	}
-	name, err := singboxconfig.RouteDefaultInterface(config.Route)
+	name, autoDetect, err := singboxconfig.RouteInterfaceDefaults(config.Route)
 	if err != nil {
 		return defaults, fmt.Errorf("%w: %w", ErrZapretPacketPathUnqualified, err)
 	}
-	return zapretRouteDefaults{mark: mark, bindInterface: name}, nil
+	return zapretRouteDefaults{mark: mark, bindInterface: name, autoDetectInterface: autoDetect}, nil
 }
 
 func admitZapretRows(db *gorm.DB, rows []*model.Outbound, admit ZapretBatchAdmitter) (ZapretAdmitter, zapretRouteDefaults, error) {

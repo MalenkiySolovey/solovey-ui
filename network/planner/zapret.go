@@ -60,6 +60,7 @@ type ZapretFacts struct {
 	SystemdQueue                              uint16          `json:",omitempty"` // assigned by CompileZapretSystemdBatch
 	SystemdFamilies                           *ZapretFamilies `json:",omitempty"`
 	SystemdBindInterface                      bool            `json:",omitempty"`
+	SystemdAutoDetectInterface                bool            `json:",omitempty"`
 	SystemdReplyGuard                         bool            `json:",omitempty"`
 	SystemdSource4, SystemdSource6            netip.Addr      `json:",omitzero"`
 }
@@ -346,6 +347,10 @@ func (s ZapretSocketScope) ExplicitBindInterface() bool {
 	return s.Valid() && s.plan.plan.facts.Zapret.SystemdBindInterface
 }
 
+func (s ZapretSocketScope) AutoDetectInterface() bool {
+	return s.Valid() && s.plan.plan.facts.Zapret.SystemdAutoDetectInterface
+}
+
 func (s ZapretSocketScope) SourceForFamily(ipv6 bool) netip.Addr {
 	if !s.Valid() {
 		return netip.Addr{}
@@ -425,8 +430,11 @@ func compileZapret(request intent.ZapretPacketPathIntent, facts Facts, sharedQue
 		return ZapretPlan{}, conflict(CapabilityUnavailable, "the selected Zapret strategy requires a retained TCP reply guard")
 	}
 	if facts.Capability.Backend != ZapretSystemdBackend &&
-		(z.SystemdBindInterface || z.SystemdSource4.IsValid() || z.SystemdSource6.IsValid()) {
+		(z.SystemdBindInterface || z.SystemdAutoDetectInterface || z.SystemdSource4.IsValid() || z.SystemdSource6.IsValid()) {
 		return ZapretPlan{}, conflict(CapabilityUnavailable, ref)
+	}
+	if z.SystemdAutoDetectInterface && (z.SystemdBindInterface || z.SystemdSource4.IsValid() || z.SystemdSource6.IsValid()) {
+		return ZapretPlan{}, conflict(InvalidIntent, ref)
 	}
 	table, guard := "inet:"+ZapretProbeTable, ZapretProbeGuard
 	switch facts.Capability.Backend {
