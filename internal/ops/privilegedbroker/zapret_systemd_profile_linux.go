@@ -137,7 +137,9 @@ func (p installedZapretProfile) tunScope(req *zapretactivation.TUNRequest) *plan
 
 var errZapretTUNProfile = errors.New("installed Zapret TUN")
 
-func (p installedZapretProfile) verifyTUN(ctx context.Context, req *zapretactivation.TUNRequest, activeID string) error {
+func (p installedZapretProfile) verifyTUN(ctx context.Context, req *zapretactivation.TUNRequest, activeID string,
+	verifyRetained func(context.Context, *planner.ZapretTUNScope) error,
+) error {
 	if req == nil {
 		return nil
 	}
@@ -170,7 +172,7 @@ func (p installedZapretProfile) verifyTUN(ctx context.Context, req *zapretactiva
 		return fmt.Errorf("%w: %v", errZapretTUNProfile, err)
 	}
 	if scope.LocalTCP.IsValid() {
-		if err := checkZapretTUNAddresses(scope.LocalTCP, activeID); err != nil {
+		if err := checkZapretTUNAddresses(ctx, scope, activeID, verifyRetained); err != nil {
 			return fmt.Errorf("%w: %v", errZapretTUNProfile, err)
 		}
 	}

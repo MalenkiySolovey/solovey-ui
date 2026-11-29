@@ -197,13 +197,25 @@ func (b *zapretBatch) addZapretTUNLocalApproval(tun *planner.ZapretTUNForward) e
 	}
 	name := make([]byte, unix.IFNAMSIZ)
 	copy(name, planner.ZapretTUNName)
-	rule := tunTCPToListener(tun.Scope.LocalTCP, name)
-	rule = append(rule, tunMetaEq(expr.MetaKeyIIF, tunU32(uint32(tun.DeviceIfIndex)))...)
+	listenerPath := func() []expr.Any {
+		return append(tunTCPToListener(tun.Scope.LocalTCP, name),
+			tunMetaEq(expr.MetaKeyIIF, tunU32(uint32(tun.DeviceIfIndex)))...)
+	}
 	// The pinned stack binds its listener to this address. A wildcard Host
 	// listener has no authority to receive these synthetic connections.
-	rule = append(rule, &expr.Socket{Key: expr.SocketKeyWildcard, Register: 1}, zapretReplyEq([]byte{0}))
-	rule = append(rule, changeTUNApproval(true)...)
-	return b.addRule(chain, append(rule, &expr.Verdict{Kind: expr.VerdictAccept}))
+	bound := append(listenerPath(), &expr.Socket{Key: expr.SocketKeyWildcard, Register: 1}, zapretReplyEq([]byte{0}))
+	bound = append(bound, changeTUNApproval(true)...)
+	if err := b.addRule(chain, append(bound, &expr.Verdict{Kind: expr.VerdictAccept})); err != nil {
+		return err
+	}
+	// Linux's socket expression cannot match every request socket during
+	// the handshake. The exact synthetic peer and listener may continue
+	// an original-direction established TCP flow in this live hook.
+	established := append(listenerPath(), &expr.Ct{Key: expr.CtKeyDIRECTION, Register: 1}, zapretReplyEq([]byte{0}),
+		&expr.Ct{Key: expr.CtKeySTATE, Register: 1}, zapretReplyMask(expr.CtStateBitESTABLISHED),
+		&expr.Cmp{Op: expr.CmpOpNeq, Register: 1, Data: tunU32(0)})
+	established = append(established, changeTUNApproval(true)...)
+	return b.addRule(chain, append(established, &expr.Verdict{Kind: expr.VerdictAccept}))
 }
 
 func tunAddress(address netip.Addr, source bool) []expr.Any {

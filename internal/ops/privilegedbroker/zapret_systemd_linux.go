@@ -128,7 +128,13 @@ func (z *installedZapret) validate(ctx context.Context, call Request, peer PeerI
 		err = profile.verifyDialBindings(input.Bindings, 0)
 	}
 	if err == nil {
-		err = profile.verifyTUN(ctx, input.TUN, activeID)
+		var verifyRetained func(context.Context, *planner.ZapretTUNScope) error
+		if activeID == "" && z.deny.port != 0 {
+			verifyRetained = func(ctx context.Context, scope *planner.ZapretTUNScope) error {
+				return z.verifyRetainedTUN(ctx, scope, selected.needsReturn())
+			}
+		}
+		err = profile.verifyTUN(ctx, input.TUN, activeID, verifyRetained)
 	}
 	if err == nil {
 		err = z.checkBatchBudget(ctx, input, peer, profile, selected)
@@ -396,7 +402,7 @@ func (z *installedZapret) prepare(ctx context.Context, batch zapretactivation.Ba
 	if err != nil {
 		return nil, err
 	}
-	if err := profile.verifyTUN(ctx, batch.TUN, ""); err != nil {
+	if err := profile.verifyTUN(ctx, batch.TUN, "", nil); err != nil {
 		return nil, err
 	}
 	replies := selected.needsReturn()
