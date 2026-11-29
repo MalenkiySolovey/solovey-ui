@@ -301,6 +301,8 @@ func TestInstalledZapretOuterCoverageUsesTransportPortAndFamily(t *testing.T) {
 		{zapretactivation.OuterSocket{Kind: "tuic", Port: 443, Family: zapretactivation.FamilyIPv6}, true, true},
 		{zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 3128, Network: zapretactivation.OuterTCPUDP}, false, false},
 		{zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 443, Network: zapretactivation.OuterTCPUDP}, false, false},
+		{zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 443, Network: zapretactivation.OuterUDP}, false, true},
+		{zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 3128, Network: zapretactivation.OuterUDP}, false, false},
 		{zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 8388, Network: zapretactivation.OuterTCPUDP}, false, true},
 		{zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 8388, Network: zapretactivation.OuterTCPUDP}, true, false},
 	} {

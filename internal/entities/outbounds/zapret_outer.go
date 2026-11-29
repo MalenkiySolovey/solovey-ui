@@ -13,6 +13,7 @@ import (
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
+	"github.com/sagernet/sing-box/transport/sip003"
 	sbjson "github.com/sagernet/sing/common/json"
 )
 
@@ -93,14 +94,11 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		if err := json.Unmarshal(row.Options, &native); err != nil {
 			return fail("invalid Shadowsocks proxy endpoint")
 		}
-		if native.Plugin != "" {
-			return fail("the Shadowsocks plugin owns the TCP connection and has no qualified socket handoff")
+		outer, err := zapretShadowsocksNetwork(native)
+		if err != nil {
+			return fail(err.Error())
 		}
-		server, network = native.ServerOptions, zapretactivation.OuterTCPUDP
-		// Both provider mux clients open a TCP session even for logical UDP.
-		if (native.UDPOverTCP != nil && native.UDPOverTCP.Enabled) || (native.Multiplex != nil && native.Multiplex.Enabled) {
-			network = zapretactivation.OuterTCP
-		}
+		server, network = native.ServerOptions, outer
 	case C.TypeHysteria:
 		if !C.WithQUIC {
 			return fail("this Core build does not support Hysteria")
@@ -149,6 +147,41 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		socket.Port = server.ServerPort
 	}
 	return socket, nil
+}
+
+func zapretShadowsocksNetwork(options option.ShadowsocksOutboundOptions) (zapretactivation.OuterNetwork, error) {
+	if options.Plugin != "" {
+		args, err := sip003.ParsePluginOptions(options.PluginOptions)
+		if err != nil {
+			return "", fmt.Errorf("invalid Shadowsocks plugin options")
+		}
+		switch options.Plugin {
+		case "obfs-local":
+			if mode, ok := args.Get("obfs"); ok && mode != "http" && mode != "tls" {
+				return "", fmt.Errorf("obfs-local requires HTTP or TLS mode")
+			}
+		case "v2ray-plugin":
+			if mode, ok := args.Get("mode"); ok {
+				switch mode {
+				case "websocket":
+				case "quic":
+					if !C.WithQUIC {
+						return "", fmt.Errorf("this Core build does not support the Shadowsocks QUIC plugin mode")
+					}
+					return zapretactivation.OuterUDP, nil
+				default:
+					return "", fmt.Errorf("v2ray-plugin requires WebSocket or QUIC mode")
+				}
+			}
+		default:
+			return "", fmt.Errorf("the Shadowsocks plugin has no qualified socket handoff")
+		}
+	}
+	// Multiplex and UoT send logical UDP through the stream transport.
+	if (options.UDPOverTCP != nil && options.UDPOverTCP.Enabled) || (options.Multiplex != nil && options.Multiplex.Enabled) {
+		return zapretactivation.OuterTCP, nil
+	}
+	return zapretactivation.OuterTCPUDP, nil
 }
 
 // Use the pinned sing-quic range semantics without expanding each range to
