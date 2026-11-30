@@ -18,6 +18,11 @@ import (
 )
 
 func TestMKCPNativeTLSTrafficAndRetirement(t *testing.T) {
+	testMKCPNativeTLSTrafficAndRetirement(t, nil)
+}
+
+func testMKCPNativeTLSTrafficAndRetirement(t *testing.T, prepare func(*testing.T, map[string]any)) {
+	t.Helper()
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		t.Fatal(err)
@@ -34,13 +39,23 @@ func TestMKCPNativeTLSTrafficAndRetirement(t *testing.T) {
 	}
 	public := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}))
 	private := string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}))
-	port := quicPort(t)
+	// The mKCP listener binds UDP only. It does not need the same TCP port.
+	reservation, port, err := probeQUICFixturePort("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := reservation.Close(); err != nil {
+		t.Fatal(err)
+	}
 	transport := map[string]any{"type": "mkcp", "tti": 10, "mtu": 1350, "header_type": "wechat-video", "seed": "synthetic-native-mkcp-seed"}
 	serverRaw, _ := json.Marshal(map[string]any{"log": map[string]bool{"disabled": true}, "inbounds": []any{map[string]any{"type": "vless", "tag": "mkcp-in", "listen": "127.0.0.1", "listen_port": port,
 		"users": []any{map[string]any{"name": "verified", "uuid": "f0aa8764-88a4-4d8e-8ca8-24df4d750382"}}, "transport": transport,
 		"tls": map[string]any{"enabled": true, "certificate": []string{public}, "key": []string{private}}}}, "outbounds": []any{map[string]any{"type": "direct", "tag": "direct"}}})
 	outbound := map[string]any{"type": "vless", "tag": "mkcp-out", "server": "127.0.0.1", "server_port": port, "uuid": "f0aa8764-88a4-4d8e-8ca8-24df4d750382", "transport": transport,
 		"tls": map[string]any{"enabled": true, "server_name": "mkcp-fixture.invalid", "certificate": []string{public}}}
+	if prepare != nil {
+		prepare(t, outbound)
+	}
 	clientRaw, _ := json.Marshal(map[string]any{"log": map[string]bool{"disabled": true}, "outbounds": []any{outbound}})
 	outboundRaw, _ := json.Marshal(outbound)
 	server, client := NewCore(), NewCore()

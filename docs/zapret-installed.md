@@ -255,8 +255,8 @@ The architecture budget entries for the batch are reviewed individually:
 
 This inventory uses Product's `core/registry/{outbound,endpoint,dns}.go`
 declarations and the actual pinned option/constructor sources: Official
-`8b914e4be5103d5f343dac94f26c3ebeeb226ffc` and Extended
-`493b451cdac67dd69c6c9027729e242674ba81e5`. Ordinary Core availability still
+`d127962a18c5a4ad5d56af0f4ed80a71bdb6e55f` and Extended
+`308d14f702c1e47c34459398acc2e014a4bc345c`. Ordinary Core availability still
 depends on provider, compiled features and platform. Lack of Zapret admission
 does not make the corresponding Core feature unavailable.
 
@@ -269,7 +269,8 @@ does not make the corresponding Core feature unavailable.
 | SOCKS4/4a and SOCKS5 with UoT | **Source-equivalent** with fixed TCP scope. SOCKS5 UDP ASSOCIATE can return a different peer and port. The logical TCP network preference alone does not constrain the native detour caller. |
 | Shadowsocks and built-in SIP003 plugins | The native `obfs-local` HTTP/TLS and `v2ray-plugin` WebSocket modes use the shared TCP dialer. `v2ray-plugin` QUIC uses the same fixed port over UDP and requires a QUIC Core build. Without UoT or multiplexing, the native UDP path uses the server UDP port. The selected strategy must cover every projected outer protocol in the server IP family. Plugin options retain their original syntax. |
 | Hysteria2 UDP port hopping | **Qualified** on Official and Shtorm Extended for an IPv4 stream observed across two configured hop ports. The original Core options keep their configured ranges and interval. A selected strategy must cover every configured UDP hop in each selected IP family. A coverage gap rejects the replacement and retains the current generation. OFF restores the ordinary path. |
-| Hysteria2 Realm and Extended variable transports | **Unqualified**. Realm opens rendezvous and dynamic peer sockets. KCP uses a UDP transport. XHTTP can choose HTTP/3 or use a separate download socket. These paths need their own verified socket scope. |
+| Hysteria2 Realm | Realm opens rendezvous and dynamically selected peer sockets. These require an admission grant that covers both paths. |
+| mKCP and XHTTP | On Shtorm Extended, mKCP requires UDP coverage for the fixed server port. XHTTP uses TCP for HTTP/1.1 and HTTP/2. It uses UDP for HTTP/3 when the first TLS ALPN is `h3`. An XHTTP download can share the grant when it uses the same server, port and outer transport and its `detour` is empty. A different fixed scope or a separate dialer requires its own grant. |
 | Snell v4 and v6 | **Qualified** for v6 with a fixed IPv4 outer TCP socket on both installed providers ([#318](https://github.com/MalenkiySolovey/solovey-ui/pull/318), tested `f80f955b`). The fixture observed TCP and UDP-over-TCP, wrong-port rejection, denial after engine loss and OFF restoration. v4 is **source-equivalent**: `protocol/snell/outbound.go` gives both clients the shared dialer and the configured server, and `ListenPacket` uses the same outer TCP path. An enabled binding requires a covered server port and family on the owning hop. A detoured Snell remains an intermediate hop; OFF preserves its detour. |
 | Hysteria v1 outer UDP | The fixed endpoint and `server_ports` ranges use the shared UDP admission. The strategy must cover the selected IP families and each configured port. XPlus wraps the admitted socket. Use UDP-level profiles for XPlus because its obfuscation masks the QUIC payload. |
 | TrustTunnel | **Qualified** on Shtorm Extended with a fixed IPv4 server. The installed client used TCP with HTTP/2 and UDP with HTTP/3 when `quic` was enabled. The strategy must cover the outer transport, server port and address family. An uncovered port preserves the active generation. The installed test verified selected denial after broker loss, recovery and OFF. |
