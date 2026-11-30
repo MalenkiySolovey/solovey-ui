@@ -121,7 +121,10 @@ func TestPresetCatalogSaveFencesAndRevalidatesReview(t *testing.T) {
 	}
 	prepare := func(preset strategy.PresetInput) catalogChange {
 		t.Helper()
-		change := catalogChange{Action: "import-preset", ExpectedRevision: catalog.Revision(), preset: &preset}
+		change := catalogChange{
+			Action: "import-preset", ExpectedRevision: catalog.Revision(),
+			preset: &preset, presetWorkspace: strategy.DefaultPresetExpandedBytes,
+		}
 		if err := change.prepare(); err != nil {
 			t.Fatal(err)
 		}

@@ -32,16 +32,18 @@ func registerRoutes(routes *gin.RouterGroup, ports componenthost.Ports) {
 			return
 		}
 		var change catalogChange
-		if err := readRequestLimit(c, &change, maxEditorEnvelope); err != nil {
+		release, err := admitEditorRequest(c, &change)
+		if err != nil {
 			ports.HTTP.JSONObj(c, nil, err)
 			return
 		}
+		defer release()
 		if err := change.prepare(); err != nil {
 			ports.HTTP.JSONObj(c, nil, err)
 			return
 		}
 		config := service.NewConfigServiceWithRuntime(nil)
-		err := config.SaveZapretCatalog(change.Action, change.ID, change.ExpectedRevision, ports.Request.Actor(c), change.mutate)
+		err = config.SaveZapretCatalog(change.Action, change.ID, change.ExpectedRevision, ports.Request.Actor(c), change.mutate)
 		if err != nil {
 			ports.HTTP.JSONObj(c, nil, err)
 			return
@@ -56,10 +58,12 @@ func registerRoutes(routes *gin.RouterGroup, ports componenthost.Ports) {
 			strategy.Draft
 			ExpectedRevision string `json:"expectedRevision,omitempty"`
 		}
-		if err := readRequestLimit(c, &request, maxEditorEnvelope); err != nil {
+		release, err := admitEditorRequest(c, &request)
+		if err != nil {
 			ports.HTTP.JSONObj(c, nil, err)
 			return
 		}
+		defer release()
 		request.Draft.ID = "ui-zapret-preview"
 		var catalog strategy.Catalog
 		if request.ExpectedRevision != "" || len(request.ListRefs) > 0 {
@@ -127,11 +131,29 @@ const maxEditorEnvelope = ((strategy.MaxPresetBytes+2)/3)*4 + (256 << 10)
 const maxPresetEnvelope = ((strategy.MaxPresetTransferBytes+2)/3)*4 + (256 << 10)
 const maxLuaDraftEnvelope = ((strategy.MaxLuaSourceBytes+2)/3)*4 + 2048
 
-// Serialize preset operations that use the transient expansion workspace.
-var presetExpansion sync.Mutex
+// Serialize catalog operations that use the transient workspace for large inputs.
+var catalogWorkspace sync.Mutex
 
 func presetWorkspace(ctx context.Context) int {
 	return pressureservice.Shared().MemoryWorkspace(ctx, strategy.DefaultPresetExpandedBytes, strategy.MaxPresetExpandedBytes)
+}
+
+// Large editor submissions share the Host workspace already used by preset
+// operations. Keep the ordinary request allowance available under pressure.
+func admitEditorRequest(c *gin.Context, target any) (func(), error) {
+	limit := int64(maxEditorEnvelope)
+	if length := c.Request.ContentLength; length >= 0 && length <= limit {
+		return func() {}, readRequestLimit(c, target, limit)
+	}
+	if !catalogWorkspace.TryLock() {
+		return nil, errors.New("another Zapret catalog operation is using the workspace; retry after it finishes")
+	}
+	limit = max(limit, int64(presetWorkspace(c.Request.Context())))
+	if err := readRequestLimit(c, target, limit); err != nil {
+		catalogWorkspace.Unlock()
+		return nil, err
+	}
+	return catalogWorkspace.Unlock, nil
 }
 
 func writeLuaDrafts(c *gin.Context, ports componenthost.Ports) {
@@ -233,11 +255,11 @@ func handlePreset(c *gin.Context, ports componenthost.Ports, preview bool) {
 	}
 	switch request.Preset.Format {
 	case "native", "json", "zip":
-		if !presetExpansion.TryLock() {
+		if !catalogWorkspace.TryLock() {
 			ports.HTTP.JSONObj(c, nil, errors.New("another Zapret preset operation is using the expansion workspace; retry after it finishes"))
 			return
 		}
-		defer presetExpansion.Unlock()
+		defer catalogWorkspace.Unlock()
 		change.presetWorkspace = presetWorkspace(c.Request.Context())
 	}
 	if preview {
@@ -272,11 +294,11 @@ func exportPreset(c *gin.Context, ports componenthost.Ports, catalog strategy.Ca
 		transfer, err := catalog.Export(id)
 		ports.HTTP.JSONObj(c, transfer, err)
 	case "zip":
-		if !presetExpansion.TryLock() {
+		if !catalogWorkspace.TryLock() {
 			ports.HTTP.JSONObj(c, nil, errors.New("another Zapret preset operation is using the expansion workspace; retry after it finishes"))
 			return
 		}
-		defer presetExpansion.Unlock()
+		defer catalogWorkspace.Unlock()
 		data, err := catalog.ExportPackageWithin(id, presetWorkspace(c.Request.Context()))
 		if err != nil {
 			ports.HTTP.JSONObj(c, nil, err)
