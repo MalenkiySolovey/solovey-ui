@@ -128,12 +128,16 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 				t.Fatal(err)
 			}
 			streamReturned := make(chan struct{}, 3)
-			server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			server := httptest.NewUnstartedServer(nil)
+			// Each fixture represents a separate client for the process-wide rate limit.
+			peer := fmt.Sprintf("[2001:db8::%x]:12345", server.Listener.Addr().(*net.TCPAddr).Port)
+			server.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				r.RemoteAddr = peer
 				if r.URL.Path == base+"api/components/blockcheck/run/stream" {
 					defer func() { streamReturned <- struct{}{} }()
 				}
 				router.ServeHTTP(w, r)
-			}))
+			})
 			server.Config.WriteTimeout = time.Second
 			if useHTTP2 {
 				server.EnableHTTP2 = true
@@ -142,7 +146,7 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 				server.Start()
 			}
 			t.Cleanup(server.Close)
-			authServer := httptest.NewServer(router)
+			authServer := httptest.NewServer(server.Config.Handler)
 			t.Cleanup(authServer.Close)
 			loginRuntimeTransportFixtureAtBase(t, authServer.Client(), authServer.URL, password, base)
 			server.Client().Jar = authServer.Client().Jar
