@@ -53,7 +53,7 @@ func diagnosticTCPMode(outbound adapter.Outbound) DiagnosticTCPMode {
 		return DiagnosticTCPDirect
 	case C.TypeHTTP, C.TypeSOCKS:
 		return DiagnosticTCPProxyConnect
-	case C.TypeSnell, C.TypeVLESS, C.TypeShadowsocks:
+	case C.TypeSnell, C.TypeVLESS, C.TypeShadowsocks, C.TypeHysteria2, C.TypeTUIC:
 		// The native stream can send the endpoint request on the first
 		// operation. Probes observe the application exchange on that stream.
 		return DiagnosticTCPProxyStream

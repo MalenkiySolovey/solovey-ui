@@ -163,9 +163,9 @@ requires an anonymous plaintext ingress without an inbound detour. It
 checks the active DNS policy and probes application traffic over TCP.
 
 The selected Outbound mode borrows the active Core generation. Literal TCP
-probes support Direct, HTTP, SOCKS, Snell, VLESS and Shadowsocks. HTTP and
-SOCKS acknowledge the proxy tunnel. Snell, VLESS and Shadowsocks can send
-the endpoint request with the first application data. The report records an
+probes support Direct, HTTP, SOCKS, Snell, VLESS, Shadowsocks, Hysteria2 and
+TUIC. HTTP and SOCKS acknowledge the proxy tunnel. For other proxy streams,
+endpoint evidence requires application I/O. The report records an
 HTTP response or verified TLS handshake as separate endpoint evidence.
 An explicit DNS server uses its configured transport and detour. The default
 lookup uses the active Core's DNS policy without ingress metadata. A configured
@@ -176,7 +176,11 @@ QUIC, HTTP/3 and STUN require a scoped datagram path and a permitted literal
 endpoint. Direct, VLESS and Shadowsocks support the native packet path. The
 adapter checks the source address and port of each reply. For QUIC and HTTP/3,
 the probe verifies TLS 1.3. HTTP/3 sends one HEAD request. Unsupported paths
-report the missing capability. All probes stay on the selected Outbound.
+report the missing capability. The pinned Hysteria2 and TUIC native datagram
+implementations have read deadlines but no packet write deadline. A write
+waiting on the shared QUIC queue cannot be canceled by closing the packet
+session. Their diagnostic support covers TCP destinations over the native
+QUIC stream. All probes stay on the selected Outbound.
 
 Compare DNS runs for the same target, family, Host, Outbound and generation.
 The report distinguishes NXDOMAIN, an empty answer, a resolver error, a

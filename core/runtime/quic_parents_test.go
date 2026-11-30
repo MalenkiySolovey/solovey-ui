@@ -147,6 +147,11 @@ func (f *quicFixture) raw() []byte {
 
 func newQUICFixture(t *testing.T, kind string, observers ...tracker.IPObserver) *quicFixture {
 	t.Helper()
+	return newQUICFixtureOnPort(t, kind, quicPort(t), observers...)
+}
+
+func newQUICFixtureOnPort(t *testing.T, kind string, port int, observers ...tracker.IPObserver) *quicFixture {
+	t.Helper()
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		t.Fatal(err)
@@ -166,7 +171,7 @@ func newQUICFixture(t *testing.T, kind string, observers ...tracker.IPObserver) 
 	if !roots.AppendCertsFromPEM(public) {
 		t.Fatal("fixture certificate")
 	}
-	f := &quicFixture{kind: kind, core: NewCore(observers...), roots: roots, port: quicPort(t)}
+	f := &quicFixture{kind: kind, core: NewCore(observers...), roots: roots, port: port}
 	alpn := "h3"
 	if kind == "hysteria" {
 		alpn = hysteria.DefaultALPN
