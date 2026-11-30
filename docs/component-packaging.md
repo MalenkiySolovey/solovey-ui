@@ -173,14 +173,15 @@ UDP resolver can retry over TCP. Interface, group member and Zapret observations
 require evidence from their runtime owners.
 
 QUIC, HTTP/3 and STUN require a scoped datagram path and a permitted literal
-endpoint. Direct, VLESS and Shadowsocks support the native packet path. The
-adapter checks the source address and port of each reply. For QUIC and HTTP/3,
-the probe verifies TLS 1.3. HTTP/3 sends one HEAD request. Unsupported paths
-report the missing capability. The pinned Hysteria2 and TUIC native datagram
-implementations have read deadlines but no packet write deadline. A write
-waiting on the shared QUIC queue cannot be canceled by closing the packet
-session. Their diagnostic support covers TCP destinations over the native
-QUIC stream. All probes stay on the selected Outbound.
+endpoint. Direct, VLESS and Shadowsocks support the native packet path. TUIC
+supports packet probes when the active outbound enables `udp_over_stream`.
+The adapter checks each reply's source address and port. QUIC and HTTP/3
+verify TLS 1.3. HTTP/3 sends one HEAD request.
+
+Hysteria2 and TUIC native datagram writes can wait on the shared QUIC queue
+past the probe deadline. The Core reports those paths as unavailable for
+datagram probes. TUIC's `udp_relay_mode: quic` uses a different packet API
+and also lacks a write deadline. All probes stay on the selected Outbound.
 
 Compare DNS runs for the same target, family, Host, Outbound and generation.
 The report distinguishes NXDOMAIN, an empty answer, a resolver error, a

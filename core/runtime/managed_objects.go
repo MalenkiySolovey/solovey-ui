@@ -108,6 +108,7 @@ func (c *Core) AddOutbound(config []byte) error {
 			outboundConfig.Options); err != nil {
 			return err
 		}
+		c.recordTUICPacketStream(rt.outboundManager, outboundConfig.Tag, outboundConfig)
 		return nil
 	})
 }
@@ -119,6 +120,7 @@ func (c *Core) RemoveOutbound(tag string) error {
 		if err := rt.outboundManager.Remove(tag); err != nil {
 			return err
 		}
+		delete(c.tuicPacketStreams, tag)
 		return nil
 	})
 }

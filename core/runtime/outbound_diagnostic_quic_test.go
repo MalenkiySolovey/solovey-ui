@@ -3,6 +3,7 @@
 package runtime
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -20,8 +21,17 @@ import (
 
 func TestDiagnosticQUICRelaysUseScopedStreams(t *testing.T) {
 	const principal = 7
-	for _, kind := range []string{C.TypeHysteria2, C.TypeTUIC} {
-		t.Run(kind, func(t *testing.T) {
+	for _, tc := range []struct {
+		name, kind, relayMode string
+		packetStream          bool
+	}{
+		{name: "hysteria2", kind: C.TypeHysteria2},
+		{name: "tuic-native", kind: C.TypeTUIC},
+		{name: "tuic-quic-relay", kind: C.TypeTUIC, relayMode: "quic"},
+		{name: "tuic-udp-over-stream", kind: C.TypeTUIC, packetStream: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			kind := tc.kind
 			// These relay inbounds bind UDP only. TCP has its own exclusions on Windows.
 			reservation, port, err := probeQUICFixturePort("udp4", "127.0.0.1:0")
 			if err != nil {
@@ -41,6 +51,12 @@ func TestDiagnosticQUICRelaysUseScopedStreams(t *testing.T) {
 			}
 			if kind == C.TypeTUIC {
 				outbound["uuid"] = fmt.Sprintf("00000000-0000-4000-8000-%012d", principal)
+				if tc.relayMode != "" {
+					outbound["udp_relay_mode"] = tc.relayMode
+				}
+				if tc.packetStream {
+					outbound["udp_over_stream"] = true
+				}
 			} else {
 				outbound["password"] = fmt.Sprintf("%s%d", quicFixturePassword, principal)
 			}
@@ -68,7 +84,7 @@ func TestDiagnosticQUICRelaysUseScopedStreams(t *testing.T) {
 				t.Fatalf("diagnostic choices: %v", choices)
 			}
 			path, err := client.OpenOutboundDiagnostic("selected", "")
-			if err != nil || path.TCPMode() != DiagnosticTCPProxyStream || path.SupportsUDP() {
+			if err != nil || path.TCPMode() != DiagnosticTCPProxyStream || path.SupportsUDP() != tc.packetStream {
 				t.Fatalf("incorrect relay capability: %v", err)
 			}
 			ctx, cancel := context.WithTimeout(t.Context(), 8*time.Second)
@@ -99,7 +115,76 @@ func TestDiagnosticQUICRelaysUseScopedStreams(t *testing.T) {
 			if observed := observe(); observed.Err != nil || observed.Egress != "selected" {
 				t.Fatalf("unexpected Panel egress: %+v", observed)
 			}
+			if tc.packetStream {
+				assertDiagnosticQUICDatagramEcho(t, ctx, client, path)
+				// Recreate the same tag as native UDP, then as UDP over stream.
+				// Diagnostic capability follows the current object in this generation.
+				for _, packetStream := range []bool{false, true} {
+					if err := client.RemoveOutbound("selected"); err != nil {
+						t.Fatal(err)
+					}
+					outbound["udp_over_stream"] = packetStream
+					updated, err := json.Marshal(outbound)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := client.AddOutbound(updated); err != nil {
+						t.Fatal(err)
+					}
+					if err := path.Current(); !errors.Is(err, ErrStaleGeneration) {
+						t.Fatalf("superseded diagnostic path is still current: %v", err)
+					}
+					path, err = client.OpenOutboundDiagnostic("selected", "")
+					if err != nil || path.SupportsUDP() != packetStream {
+						t.Fatalf("replaced TUIC path has incorrect datagram capability: %v", err)
+					}
+				}
+				assertDiagnosticQUICDatagramEcho(t, ctx, client, path)
+			}
 		})
+	}
+}
+
+func assertDiagnosticQUICDatagramEcho(t *testing.T, ctx context.Context, client *Core, path OutboundDiagnostic) {
+	t.Helper()
+	peer, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer peer.Close()
+	target := peer.LocalAddr().(*net.UDPAddr).AddrPort()
+	conn, err := client.dialOutbound(ctx, "selected", "udp", M.SocksaddrFromNetIP(target), &path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	deadline, _ := ctx.Deadline()
+	if err := conn.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	if err := peer.SetDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	request := bytes.Repeat([]byte{0x43}, 1200)
+	if n, err := conn.Write(request); err != nil || n != len(request) {
+		t.Fatalf("relay packet write: %d bytes, %v", n, err)
+	}
+	var data [1200]byte
+	n, from, err := peer.ReadFromUDP(data[:])
+	if err != nil || !bytes.Equal(data[:n], request) {
+		t.Fatalf("selected target got %d bytes, %v", n, err)
+	}
+	if _, err := peer.WriteToUDP(data[:n], from); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := conn.Read(data[:]); err != nil || !bytes.Equal(data[:n], request) {
+		t.Fatalf("relay packet reply: %d bytes, %v", n, err)
+	}
+	if err := conn.SetWriteDeadline(time.Now().Add(-time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Write(request); err == nil {
+		t.Fatal("packet write continued past its deadline")
 	}
 }
 

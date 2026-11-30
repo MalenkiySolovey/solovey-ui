@@ -36,6 +36,7 @@ type Core struct {
 	connTracker       *tracker.ConnTracker
 	managerGeneration uint64
 	effectiveInbounds map[string]InboundRuntimeRecord
+	tuicPacketStreams map[string]adapter.Outbound // set under the lifecycle or mutation lock
 	endpointRevisions map[string]uint64
 	probeHealth       recentProbeHealth
 	privateAPI        *privateAPI
