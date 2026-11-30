@@ -191,7 +191,7 @@ func TestComposedNativePresetUsesEditingWorkspace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	native := strings.Repeat("# Примечание автора к списку целей\n", 1400) + `--template=scope --filter-tcp=18080 --filter-l3=ipv4
+	native := strings.Repeat("# Примечание автора к списку целей\n", 10400) + `--template=scope --filter-tcp=18080 --filter-l3=ipv4
 --new --template=header --payload=http_req --out-range=-d1 --lua-desync=http_hostcase:spell=hOsT
 --new --template=domain --payload=http_req --out-range=d2- --lua-desync=http_domcase
 --new --template=web --import=scope --filter-l7=http --import=header --import=domain
@@ -216,15 +216,15 @@ func TestComposedNativePresetUsesEditingWorkspace(t *testing.T) {
 			c.JSON(http.StatusOK, payload)
 		}},
 	})
-	post := func(ctx context.Context, suffix string) *httptest.ResponseRecorder {
+	post := func(ctx context.Context, suffix string, payload []byte) *httptest.ResponseRecorder {
 		response := httptest.NewRecorder()
-		request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/components/zapret/strategies/import"+suffix, bytes.NewReader(body))
+		request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/components/zapret/strategies"+suffix, bytes.NewReader(payload))
 		server.ServeHTTP(response, request)
 		return response
 	}
 	decodePreview := func(ctx context.Context) strategy.PresetPreview {
 		t.Helper()
-		response := post(ctx, "/preview")
+		response := post(ctx, "/import/preview", body)
 		var preview strategy.PresetPreview
 		if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &preview) != nil {
 			t.Fatalf("preview returned %d: %s", response.Code, response.Body)
@@ -249,15 +249,54 @@ func TestComposedNativePresetUsesEditingWorkspace(t *testing.T) {
 	if !slices.Equal(actions, want) {
 		t.Fatalf("native preview lost the action order or its ranges: %+v", actions)
 	}
-	response := post(t.Context(), "")
+	response := post(t.Context(), "/import", body)
 	var view catalogView
 	if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &view) != nil || len(view.Catalog.Records) != 1 {
 		t.Fatalf("native import returned %d: %s", response.Code, response.Body)
 	}
-	for _, record := range view.Catalog.Records {
+	for id, record := range view.Catalog.Records {
 		if record.Raw != native || len(record.Definition.Profiles) != 1 ||
 			!slices.Equal(record.Definition.Profiles[0].HTTPActions, want) {
-			t.Fatal("saved strategy differs from the preview")
+			t.Fatal("saved strategy differs from the import preview")
+		}
+		updated := strings.Replace(native, "spell=hOsT", "spell=HoSt", 1)
+		draft := strategy.Draft{Name: record.Name, Raw: &updated}
+		previewBody, err := json.Marshal(struct {
+			strategy.Draft
+			ExpectedRevision string `json:"expectedRevision"`
+		}{draft, view.Revision})
+		if err != nil {
+			t.Fatal(err)
+		}
+		editBody, err := json.Marshal(catalogChange{Action: "edit", ID: id, ExpectedRevision: view.Revision, Draft: &draft})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(previewBody) <= maxEditorEnvelope || len(editBody) <= maxEditorEnvelope {
+			t.Fatal("fixture must exceed the ordinary editor envelope")
+		}
+		preview := post(t.Context(), "/preview", previewBody)
+		var reviewed strategy.Record
+		editedActions := slices.Clone(want)
+		editedActions[0].Spell = "HoSt"
+		if preview.Code != http.StatusOK || json.Unmarshal(preview.Body.Bytes(), &reviewed) != nil ||
+			reviewed.Raw != updated || len(reviewed.Definition.Profiles) != 1 ||
+			!slices.Equal(reviewed.Definition.Profiles[0].HTTPActions, editedActions) {
+			t.Fatalf("large native edit preview did not retain the draft: status=%d", preview.Code)
+		}
+		if refused := post(ctx, "", editBody); refused.Code != http.StatusBadRequest ||
+			!strings.Contains(refused.Body.String(), "transfer limit") {
+			t.Fatalf("large edit without workspace was not refused: status=%d", refused.Code)
+		}
+		// The unchanged revision must still admit the same edit after refusal.
+		var edited catalogView
+		response := post(t.Context(), "", editBody)
+		if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &edited) != nil {
+			t.Fatalf("large native edit was not saved: status=%d", response.Code)
+		}
+		if saved := edited.Catalog.Records[id]; saved.Raw != updated || len(saved.Definition.Profiles) != 1 ||
+			!slices.Equal(saved.Definition.Profiles[0].HTTPActions, editedActions) {
+			t.Fatal("saved native edit differs from its preview")
 		}
 	}
 }
