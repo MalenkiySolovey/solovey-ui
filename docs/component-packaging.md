@@ -162,22 +162,21 @@ successful ingress CONNECT establishes only the proxy tunnel. This mode
 requires an anonymous plaintext ingress without an inbound detour. It
 checks the active DNS policy and probes application traffic over TCP.
 
-The selected Outbound mode borrows the active Core generation. It supports
-Direct and the audited literal-TCP HTTP, SOCKS and Snell paths, with no
-diagnostic fallback to another Outbound. Neither a CONNECT acknowledgment
-nor a Snell stream that defers the endpoint request proves a TCP handshake at
-the destination. An HTTP response or verified TLS handshake over the stream
-is reported separately. An explicit DNS server uses its existing configuration
-and detour; without one, lookup uses the active Core's DNS policy without
-ingress metadata. Configured transport is not wire evidence (UDP can retry
-over TCP). Probe results do not assert the effective interface, a group member,
-or a Zapret match when the owner does not observe it.
+The selected Outbound mode borrows the active Core generation. Literal TCP
+probes support Direct, HTTP, SOCKS, Snell, VLESS and Shadowsocks. HTTP and
+SOCKS acknowledge the proxy tunnel. Snell, VLESS and Shadowsocks can send
+the endpoint request with the first application data. The report records an
+HTTP response or verified TLS handshake as separate endpoint evidence.
+An explicit DNS server uses its configured transport and detour. The default
+lookup uses the active Core's DNS policy without ingress metadata. A configured
+UDP resolver can retry over TCP. Interface, group member and Zapret observations
+require evidence from their runtime owners.
 
-For QUIC and HTTP/3, an applied Direct Outbound can open a connected UDP/443
-socket to the admitted literal address. The probe verifies TLS 1.3 on that
-socket; HTTP/3 issues one HEAD request without following redirects. A proxy's
-advertised UDP support does not establish a connected-datagram contract. On
-other paths the probes report unsupported without retrying via Direct or TCP.
+QUIC, HTTP/3 and STUN require a scoped datagram path and a permitted literal
+endpoint. Direct, VLESS and Shadowsocks support the native packet path. The
+adapter checks the source address and port of each reply. For QUIC and HTTP/3,
+the probe verifies TLS 1.3. HTTP/3 sends one HEAD request. Unsupported paths
+report the missing capability. All probes stay on the selected Outbound.
 
 Compare DNS runs for the same target, family, Host, Outbound and generation.
 The report distinguishes NXDOMAIN, an empty answer, a resolver error, a

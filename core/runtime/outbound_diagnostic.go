@@ -53,10 +53,9 @@ func diagnosticTCPMode(outbound adapter.Outbound) DiagnosticTCPMode {
 		return DiagnosticTCPDirect
 	case C.TypeHTTP, C.TypeSOCKS:
 		return DiagnosticTCPProxyConnect
-	case C.TypeSnell, C.TypeVLESS:
-		// The endpoint request can be deferred to the first stream operation.
-		// Both pinned VLESS providers pass the admitted destination to their
-		// native stream dialer, including the configured multiplex path.
+	case C.TypeSnell, C.TypeVLESS, C.TypeShadowsocks:
+		// The native stream can send the endpoint request on the first
+		// operation. Probes observe the application exchange on that stream.
 		return DiagnosticTCPProxyStream
 	default:
 		return DiagnosticTCPUnavailable
@@ -67,9 +66,14 @@ func diagnosticUDPSupported(outbound adapter.Outbound) bool {
 	if outbound == nil || !slices.Contains(outbound.Network(), "udp") {
 		return false
 	}
-	// Direct uses a connected socket; VLESS keeps the destination scoped
-	// through its native packet path. Neither is inferred from Network alone.
-	return outbound.Type() == C.TypeDirect || outbound.Type() == C.TypeVLESS
+	// Direct uses a connected socket. VLESS and Shadowsocks carry the destination
+	// through the native packet path, where replies retain endpoint metadata.
+	switch outbound.Type() {
+	case C.TypeDirect, C.TypeVLESS, C.TypeShadowsocks:
+		return true
+	default:
+		return false
+	}
 }
 
 func diagnosticTransport(transport adapter.DNSTransport) string {
