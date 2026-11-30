@@ -1,11 +1,11 @@
 {
   "schema": "solovey.frontend-product-pin/v1",
-  "version": "0.1.61",
+  "version": "0.1.62",
   "source": {
     "repo": "MalenkiySolovey/solovey-frontend",
-    "commit": "c01b3e8f2247e5e7152764aaa665153260724820",
-    "tree": "340e6c98a18b47b773eb4ddb7a815ba4de68c0db",
-    "filesSHA256": "7e26d238b2eb9043114de623338a16c138daf96ee1f336721d5f97b547f2956c"
+    "commit": "dc235d8d6c612936bda1f039e29c0edee31d850a",
+    "tree": "1b26eecc75d68556eaeb88fba5fafc45c9b0d0a1",
+    "filesSHA256": "a9b1db659aa4f60c530b09d42dff98e4a1181c1a4380614cb43dce0da5f4f47f"
   },
   "toolchain": {
     "node": "25.9.0",
@@ -13,23 +13,23 @@
     "packageLockSHA256": "ce5862abc08b48a100f25be49c345ac1a973d9f96b11a52af077195d3e64ffb0"
   },
   "input": {
-    "manifestSHA256": "f8b3475b402974b7e923e780d685322e6231080377b2b9ac34d95f0316ce385a",
-    "archiveSHA256": "5fa38afe0b1be042d32008ec2bb5d06201a6c3acbd5bec92627c5b75968498bb",
+    "manifestSHA256": "59bd6cba4d55b2e7d5844e564325cbd88240c3f3d6f7ef892dfc549b6d6e2f35",
+    "archiveSHA256": "e9717deba01451da488bf762fe70a26c79141a24b3fd615de5c7e20c61737dc4",
     "productSource": "980e195f509053f1a01552f636ffefb2f1008436",
-    "sourceLockDigest": "7b8fc3a74219f038ff75fccc9714b20efc1d7088161aaea6db64e2dba4f8ea57"
+    "sourceLockDigest": "510d7feaa35232cb1e416b4b5cb70ab7c62c25600ecf7e3cf3335130b9acc9de"
   },
   "sourceArchive": {
     "filename": "frontend-source.json.gz",
-    "sha256": "6d1812d85ace3c113afac6c7e869719b7c3572a3454e29fd442ac374e50ef8d7",
-    "filesSHA256": "7e26d238b2eb9043114de623338a16c138daf96ee1f336721d5f97b547f2956c"
+    "sha256": "4f336e5b9c072da33ac6eab50a5dab612a05eee48e5369c0cf3cd3610d6f1a72",
+    "filesSHA256": "a9b1db659aa4f60c530b09d42dff98e4a1181c1a4380614cb43dce0da5f4f47f"
   },
   "profiles": {
     "full": {
       "archive": "frontend-full.json.gz",
-      "archiveSHA256": "a03c183272a8f32e073a300ca684f616417bba0321d56669c5f87fe0f5c1320a",
+      "archiveSHA256": "69eddc4b0603ec0cb6d4e2fb88e150ad8a5cd8ea09edad8bf6b49fa7e51c5c1c",
       "provenance": "frontend-full.provenance.json",
-      "provenanceSHA256": "66e945d7cb6d9b0898e97d69ce758010f7fbc944f7630104deed32dfd0e1bd31",
-      "viteManifestSHA256": "23389f1586b21514803555e1ef34f31e35ac661f11a142b73901fbf496cd6ab5",
+      "provenanceSHA256": "1cb39407c7394039353f8f55a999f4ab52d19fe09d90ae4c728b176b722117c6",
+      "viteManifestSHA256": "d5874b7142c7a451900c2caca52379683b58525d5be91f85fbde9d1d8b6a04c8",
       "profile": "full",
       "componentIDs": [
         "blockcheck",
@@ -42,79 +42,79 @@
         "telegram",
         "zapret"
       ],
-      "inputManifestSHA256": "f8b3475b402974b7e923e780d685322e6231080377b2b9ac34d95f0316ce385a",
-      "files": 259
+      "inputManifestSHA256": "59bd6cba4d55b2e7d5844e564325cbd88240c3f3d6f7ef892dfc549b6d6e2f35",
+      "files": 261
     },
     "core": {
       "archive": "frontend-core.json.gz",
-      "archiveSHA256": "b22d6182316f833ede71c3706b0d46db0e421f1b1103ca4ba13fcc54739cd017",
+      "archiveSHA256": "1de80ea32df2f961ba14121d3ec71b7d9d9135470b3bdd6fdc4c1344e6d1d788",
       "provenance": "frontend-core.provenance.json",
-      "provenanceSHA256": "3019744069fcdb64e0d9441d8d45169f0bec52f67121fef28cb6b6600bf1c6bd",
-      "viteManifestSHA256": "e65e2edc218dea7839935a26b0d5dd8500238454285ec6973204011b1cba1a10",
+      "provenanceSHA256": "5952e1a219f9204d42e483b30dd800033b7f326cb3c260aa9ccf995bfef50226",
+      "viteManifestSHA256": "0e91e02207dc3607d6cd74a45488e2aed91a8951d2684a377d4654b8ee724783",
       "profile": "core",
       "componentIDs": [],
-      "inputManifestSHA256": "f8b3475b402974b7e923e780d685322e6231080377b2b9ac34d95f0316ce385a",
+      "inputManifestSHA256": "59bd6cba4d55b2e7d5844e564325cbd88240c3f3d6f7ef892dfc549b6d6e2f35",
       "files": 166
     },
     "minimal": {
       "archive": "frontend-minimal.json.gz",
-      "archiveSHA256": "b22d6182316f833ede71c3706b0d46db0e421f1b1103ca4ba13fcc54739cd017",
+      "archiveSHA256": "1de80ea32df2f961ba14121d3ec71b7d9d9135470b3bdd6fdc4c1344e6d1d788",
       "provenance": "frontend-minimal.provenance.json",
-      "provenanceSHA256": "84679b316ef36556a5d3131128e81057117d2b7bb090f32c0bf974c158b91440",
-      "viteManifestSHA256": "e65e2edc218dea7839935a26b0d5dd8500238454285ec6973204011b1cba1a10",
+      "provenanceSHA256": "5969a22b13528a2fe69ba045f58723094fc1f857fa3ab3b05fa5bd3ee5ca21bc",
+      "viteManifestSHA256": "0e91e02207dc3607d6cd74a45488e2aed91a8951d2684a377d4654b8ee724783",
       "profile": "minimal",
       "componentIDs": [],
-      "inputManifestSHA256": "f8b3475b402974b7e923e780d685322e6231080377b2b9ac34d95f0316ce385a",
+      "inputManifestSHA256": "59bd6cba4d55b2e7d5844e564325cbd88240c3f3d6f7ef892dfc549b6d6e2f35",
       "files": 166
     },
     "custom-fallback-html": {
       "archive": "frontend-custom-fallback-html.json.gz",
-      "archiveSHA256": "88ea62a7c36acc298ce33aa2096f7cfcf77b1e7e5ed1a001bdddf4f87fd6bac3",
+      "archiveSHA256": "1c936cf158f12585cf1d8ca41576cbcae57c3a02d79c290fe7c5a59267b7f605",
       "provenance": "frontend-custom-fallback-html.provenance.json",
-      "provenanceSHA256": "0f5d7aec476776f9be1e3929564f217185528dcd66efb332c3b48880a52735a8",
-      "viteManifestSHA256": "38b6303a1839874550647f01ea927a4ff53f74cfbb39ff9f197cb16a82da805d",
+      "provenanceSHA256": "3a7fac48f585a705af0a6416a22f08329103e584d240f91729789f2af14f0f23",
+      "viteManifestSHA256": "445303c4026b0edcf38c43eaa315357fa48e2639ec672e6596ce9397eb59a38a",
       "profile": "full",
       "componentIDs": [
         "fallback-html"
       ],
-      "inputManifestSHA256": "f8b3475b402974b7e923e780d685322e6231080377b2b9ac34d95f0316ce385a",
+      "inputManifestSHA256": "59bd6cba4d55b2e7d5844e564325cbd88240c3f3d6f7ef892dfc549b6d6e2f35",
       "files": 174
     },
     "custom-server-protection": {
       "archive": "frontend-custom-server-protection.json.gz",
-      "archiveSHA256": "23be86f88b79acce67fc0798e0bf657a61028313dea1a27a2711322d654a2621",
+      "archiveSHA256": "0f17d1584f0f535e717940811ea6b9bd6f8a147ab86726d17a1916f908740489",
       "provenance": "frontend-custom-server-protection.provenance.json",
-      "provenanceSHA256": "7a362823da84bbea2906917abcf5d79387f95512f9ebe8205f4dbe8d098dff51",
-      "viteManifestSHA256": "5a118bfa9f4c95649ca72fd45df56e57d18431d8eb7ff1c3d9ce173083a44a60",
+      "provenanceSHA256": "47bb5d2bf11a9e3117888e1994e47e3bb2782c833b28d3e440cf5bcb7c63c5e0",
+      "viteManifestSHA256": "134035a0434b94d7e9088a892e9e2e27fc6253e89000e0406190a2fdef7c55bf",
       "profile": "full",
       "componentIDs": [
         "server-protection"
       ],
-      "inputManifestSHA256": "f8b3475b402974b7e923e780d685322e6231080377b2b9ac34d95f0316ce385a",
+      "inputManifestSHA256": "59bd6cba4d55b2e7d5844e564325cbd88240c3f3d6f7ef892dfc549b6d6e2f35",
       "files": 177
     },
     "custom-remote-outbound-subscriptions": {
       "archive": "frontend-custom-remote-outbound-subscriptions.json.gz",
-      "archiveSHA256": "6d2414bc87de1a3d851c418f16644fedd6869e57421f2278178be89d99b0a9ca",
+      "archiveSHA256": "84afcd3e0a7168f8c2f3ea7b0a4d61443694236f75c10135634398227727d574",
       "provenance": "frontend-custom-remote-outbound-subscriptions.provenance.json",
-      "provenanceSHA256": "d6c3e500fa9e1b6e90c8a9436ce6af51104e5623117dd74c2d41921b54a4e50b",
-      "viteManifestSHA256": "0750c86c5bcc7fa129440d306173ef5ba749bef4f1d267cd70df084cc43c8a66",
+      "provenanceSHA256": "3e7a34e95ec09be7f0c3ad6cfc845e2aaf9025ec3b4c6bc228ee81d98acde0ef",
+      "viteManifestSHA256": "6f0d47201073681f0c2c72defccd4b061079a60cbc8fa6f752a09d7fcd5dcf9d",
       "profile": "full",
       "componentIDs": [
         "remote-outbound-subscriptions"
       ],
-      "inputManifestSHA256": "f8b3475b402974b7e923e780d685322e6231080377b2b9ac34d95f0316ce385a",
+      "inputManifestSHA256": "59bd6cba4d55b2e7d5844e564325cbd88240c3f3d6f7ef892dfc549b6d6e2f35",
       "files": 182
     },
     "core-empty-inputs": {
       "archive": "frontend-core-empty-inputs.json.gz",
-      "archiveSHA256": "b22d6182316f833ede71c3706b0d46db0e421f1b1103ca4ba13fcc54739cd017",
+      "archiveSHA256": "1de80ea32df2f961ba14121d3ec71b7d9d9135470b3bdd6fdc4c1344e6d1d788",
       "provenance": "frontend-core-empty-inputs.provenance.json",
-      "provenanceSHA256": "a4c14ad7f175137d6eafdf5331c29476382b75913666a8a5ccf5d14d9c3d8ae7",
-      "viteManifestSHA256": "e65e2edc218dea7839935a26b0d5dd8500238454285ec6973204011b1cba1a10",
+      "provenanceSHA256": "f3772823a3d543cb7fbe2b2041f9d77b60869dafb2eab36d72a1354b74d435b0",
+      "viteManifestSHA256": "0e91e02207dc3607d6cd74a45488e2aed91a8951d2684a377d4654b8ee724783",
       "profile": "core",
       "componentIDs": [],
-      "inputManifestSHA256": "be74e820b7cd8dfa933ba75edb042478830be2a04dc7cf30b294c143094f5d50",
+      "inputManifestSHA256": "b687c55e66968d85ca1abc478a310938747273bde5e18e6c37a58e989875efec",
       "files": 166
     }
   }
