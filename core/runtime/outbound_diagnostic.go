@@ -13,6 +13,7 @@ import (
 	"github.com/sagernet/sing-box/adapter"
 	C "github.com/sagernet/sing-box/constant"
 	corelog "github.com/sagernet/sing-box/log"
+	"github.com/sagernet/sing-box/option"
 	M "github.com/sagernet/sing/common/metadata"
 	"github.com/sagernet/sing/service"
 )
@@ -31,6 +32,7 @@ type OutboundDiagnostic struct {
 	generation string
 	outbound   adapter.Outbound
 	resolver   adapter.DNSTransport
+	udp        bool
 }
 
 type DiagnosticTCPMode uint8
@@ -53,7 +55,7 @@ func diagnosticTCPMode(outbound adapter.Outbound) DiagnosticTCPMode {
 		return DiagnosticTCPDirect
 	case C.TypeHTTP, C.TypeSOCKS:
 		return DiagnosticTCPProxyConnect
-	case C.TypeSnell, C.TypeVLESS, C.TypeShadowsocks:
+	case C.TypeSnell, C.TypeVLESS, C.TypeShadowsocks, C.TypeHysteria2, C.TypeTUIC:
 		// The native stream can send the endpoint request on the first
 		// operation. Probes observe the application exchange on that stream.
 		return DiagnosticTCPProxyStream
@@ -62,7 +64,25 @@ func diagnosticTCPMode(outbound adapter.Outbound) DiagnosticTCPMode {
 	}
 }
 
-func diagnosticUDPSupported(outbound adapter.Outbound) bool {
+// Record only the configured UDP-over-stream capability of the exact leaf.
+// TUIC native UDP and udp_relay_mode do not use the sing-box UoT connection.
+func (c *Core) recordTUICPacketStream(owner adapter.OutboundManager, tag string, configured option.Outbound) {
+	delete(c.tuicPacketStreams, tag)
+	options, ok := configured.Options.(*option.TUICOutboundOptions)
+	if !ok || configured.Type != C.TypeTUIC || !options.UDPOverStream {
+		return
+	}
+	outbound, present := owner.Outbound(tag)
+	if !present || outbound.Type() != C.TypeTUIC {
+		return
+	}
+	if c.tuicPacketStreams == nil {
+		c.tuicPacketStreams = make(map[string]adapter.Outbound)
+	}
+	c.tuicPacketStreams[tag] = outbound
+}
+
+func (c *Core) diagnosticUDPSupported(outbound adapter.Outbound) bool {
 	if outbound == nil || !slices.Contains(outbound.Network(), "udp") {
 		return false
 	}
@@ -71,6 +91,8 @@ func diagnosticUDPSupported(outbound adapter.Outbound) bool {
 	switch outbound.Type() {
 	case C.TypeDirect, C.TypeVLESS, C.TypeShadowsocks:
 		return true
+	case C.TypeTUIC:
+		return c.tuicPacketStreams[outbound.Tag()] == outbound
 	default:
 		return false
 	}
@@ -108,7 +130,7 @@ func (c *Core) DiagnosticChoices() (outbounds, resolvers []string) {
 			return ErrCoreUnavailable
 		}
 		for _, outbound := range rt.outboundManager.Outbounds() {
-			if outbound.Tag() != privateAPITag && (diagnosticTCPMode(outbound) != DiagnosticTCPUnavailable || diagnosticUDPSupported(outbound)) {
+			if outbound.Tag() != privateAPITag && (diagnosticTCPMode(outbound) != DiagnosticTCPUnavailable || c.diagnosticUDPSupported(outbound)) {
 				outbounds = append(outbounds, outbound.Tag())
 			}
 		}
@@ -139,10 +161,11 @@ func (c *Core) OpenOutboundDiagnostic(tag, resolver string) (OutboundDiagnostic,
 		if !exists {
 			return ErrOutboundNotFound
 		}
-		if diagnosticTCPMode(selected) == DiagnosticTCPUnavailable && !diagnosticUDPSupported(selected) {
+		udp := c.diagnosticUDPSupported(selected)
+		if diagnosticTCPMode(selected) == DiagnosticTCPUnavailable && !udp {
 			return ErrDiagnosticOutbound
 		}
-		diagnostic = OutboundDiagnostic{core: c, generation: rt.generation, outbound: selected}
+		diagnostic = OutboundDiagnostic{core: c, generation: rt.generation, outbound: selected, udp: udp}
 		if resolver == "" {
 			return nil
 		}
@@ -168,7 +191,7 @@ func (d OutboundDiagnostic) TCPMode() DiagnosticTCPMode { return diagnosticTCPMo
 // SupportsUDP is for a connected datagram path to a literal endpoint. Do not
 // infer it from Network alone: proxy UDP may negotiate a separate relay.
 func (d OutboundDiagnostic) SupportsUDP() bool {
-	return diagnosticUDPSupported(d.outbound)
+	return d.udp
 }
 
 func (d OutboundDiagnostic) current(rt coreRuntime) bool {
