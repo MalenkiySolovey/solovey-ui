@@ -108,7 +108,9 @@ func TestDiagnosticUDPRequiresAdmittedTargetAndConnectedTransport(t *testing.T) 
 		{C.TypeVLESS, []string{"tcp"}, false},
 		{C.TypeSelector, []string{"tcp", "udp"}, false},
 	} {
-		diagnostic := OutboundDiagnostic{core: new(Core), outbound: diagnosticOutboundFixture{kind: tc.kind, networks: tc.networks}}
+		core := new(Core)
+		outbound := diagnosticOutboundFixture{kind: tc.kind, networks: tc.networks}
+		diagnostic := OutboundDiagnostic{core: core, outbound: outbound, udp: core.diagnosticUDPSupported(outbound)}
 		if got := diagnostic.SupportsUDP(); got != tc.want {
 			t.Errorf("type %s with networks %v: got %t, want %t", tc.kind, tc.networks, got, tc.want)
 		}

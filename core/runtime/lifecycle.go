@@ -2,6 +2,7 @@ package runtime
 
 import (
 	"errors"
+	"strconv"
 
 	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
 
@@ -118,6 +119,13 @@ func (c *Core) StartPrepared(sbConfig []byte, bindings []inboundidentity.Binding
 	c.factory = instance.LogFactory()
 	c.statsTracker = instance.StatsTracker()
 	c.connTracker = instance.ConnTracker()
+	for i, configured := range opt.Outbounds {
+		tag := configured.Tag
+		if tag == "" {
+			tag = strconv.Itoa(i)
+		}
+		c.recordTUICPacketStream(c.outboundManager, tag, configured)
+	}
 	c.effectiveInbounds = make(map[string]InboundRuntimeRecord, len(opt.Inbounds))
 	for _, inboundOptions := range opt.Inbounds {
 		records, recorded := inboundRuntimeRecords(ctx, inboundOptions, generation)
@@ -159,6 +167,7 @@ func (c *Core) Stop() error {
 	c.factory = nil
 	c.statsTracker = nil
 	c.connTracker = nil
+	c.tuicPacketStreams = nil
 	c.effectiveInbounds = make(map[string]InboundRuntimeRecord)
 	c.access.Unlock()
 	if api != nil {
