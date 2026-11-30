@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -18,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	blockcheck "github.com/MalenkiySolovey/solovey-component-blockcheck"
 	"github.com/MalenkiySolovey/solovey-host/operationref"
 	"github.com/MalenkiySolovey/solovey-ui/componenthost"
 	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
@@ -62,7 +64,7 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 				{"id":"first","name":"Local fixture","targets":[{"name":"No DNS for literal","host":"9.9.9.9","probes":["dns"]}]},
 				{"id":"second","name":"Closing fixture","targets":[{"name":"Synthetic CONNECT target","host":"9.9.9.9","probes":["http"]}]}
 			]}`)
-			connected := make(chan struct{}, 1)
+			connected := make(chan (<-chan error), 1)
 			proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				// This loopback sink never forwards CONNECT or opens a destination socket.
 				if r.Method != http.MethodConnect || r.Host != "9.9.9.9:80" {
@@ -85,8 +87,10 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 					t.Error("fixture did not receive the HTTP probe", err)
 					return
 				}
-				connected <- struct{}{}
-				_, _ = rw.ReadByte() // Return only after cancellation or the fixture deadline.
+				closed := make(chan error, 1)
+				connected <- closed
+				_, err = rw.ReadByte() // Return only after cancellation or the fixture deadline.
+				closed <- err
 			}))
 			t.Cleanup(proxy.Close)
 			core := coreruntime.NewCore()
@@ -123,7 +127,13 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 			if err != nil {
 				t.Fatal(err)
 			}
-			server := httptest.NewUnstartedServer(router)
+			streamReturned := make(chan struct{}, 3)
+			server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == base+"api/components/blockcheck/run/stream" {
+					defer func() { streamReturned <- struct{}{} }()
+				}
+				router.ServeHTTP(w, r)
+			}))
 			server.Config.WriteTimeout = time.Second
 			if useHTTP2 {
 				server.EnableHTTP2 = true
@@ -182,23 +192,42 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 			}
 			request := map[string]any{"all": true, "catalogRevision": catalog.Obj.Revision, "family": "ipv4",
 				"path": map[string]string{"mode": "OUTBOUND", "ref": "fixture"}}
-			stream := post("stream", request)
-			defer stream.Body.Close()
-			if stream.StatusCode != http.StatusOK || stream.Header.Get("Content-Encoding") != "" ||
-				stream.Header.Get("Cache-Control") != "no-store" || stream.Header.Get("X-Accel-Buffering") != "no" ||
-				!strings.HasPrefix(stream.Header.Get("Content-Type"), "application/x-ndjson") || useHTTP2 && stream.ProtoMajor != 2 {
-				t.Fatalf("wrong stream transport: %d %s %v", stream.StatusCode, stream.Proto, stream.Header)
+			startStream := func(input map[string]any) (*http.Response, *json.Decoder, suiteFrame) {
+				t.Helper()
+				stream := post("stream", input)
+				t.Cleanup(func() { _ = stream.Body.Close() })
+				if stream.StatusCode != http.StatusOK || stream.Header.Get("Content-Encoding") != "" ||
+					stream.Header.Get("Cache-Control") != "no-store" || stream.Header.Get("X-Accel-Buffering") != "no" ||
+					!strings.HasPrefix(stream.Header.Get("Content-Type"), "application/x-ndjson") || useHTTP2 && stream.ProtoMajor != 2 {
+					t.Fatalf("wrong stream transport: %d %s %v", stream.StatusCode, stream.Proto, stream.Header)
+				}
+				decoder := json.NewDecoder(io.LimitReader(stream.Body, 64<<10))
+				var started suiteFrame
+				if err := decoder.Decode(&started); err != nil || started.Kind != "started" || !started.Job.CancelSupported {
+					t.Fatalf("missing cancellable operation: %+v %v", started, err)
+				}
+				return stream, decoder, started
 			}
-			decoder := json.NewDecoder(io.LimitReader(stream.Body, 64<<10))
-			var started suiteFrame
-			if err := decoder.Decode(&started); err != nil || started.Kind != "started" || !started.Job.CancelSupported {
-				t.Fatalf("missing cancellable operation: %+v %v", started, err)
+			waitForProxy := func() <-chan error {
+				t.Helper()
+				select {
+				case closed := <-connected:
+					return closed
+				case <-ctx.Done():
+					t.Fatal("the suite never reached the controlled loopback proxy")
+					return nil
+				}
 			}
-			select {
-			case <-connected:
-			case <-ctx.Done():
-				t.Fatal("the suite never reached the controlled loopback proxy")
+			waitForHandler := func() {
+				t.Helper()
+				select {
+				case <-streamReturned:
+				case <-ctx.Done():
+					t.Fatal("the streaming handler did not return")
+				}
 			}
+			_, decoder, started := startStream(request)
+			waitForProxy()
 			cancelJob := func(id string, success bool) {
 				t.Helper()
 				res := post("cancel", map[string]string{"operationId": id})
@@ -212,40 +241,83 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 			// Cross the listener's deadline while no new stream frames are being sent.
 			time.Sleep(1200 * time.Millisecond)
 			cancelJob(started.Job.OperationID, true)
-			var last suiteFrame
-			for {
-				var event suiteFrame
-				if err := decoder.Decode(&event); err != nil {
-					if err != io.EOF {
-						t.Fatal("stream lost clean EOF", err)
+			readTerminal := func(decoder *json.Decoder) suiteFrame {
+				t.Helper()
+				var last suiteFrame
+				for {
+					var event suiteFrame
+					if err := decoder.Decode(&event); err != nil {
+						if err != io.EOF {
+							t.Fatal("stream lost clean EOF", err)
+						}
+						return last
 					}
-					break
+					last = event
 				}
-				last = event
 			}
+			last := readTerminal(decoder)
+			waitForHandler()
 			if last.Kind != "finished" || last.Job.Phase != "CANCELED" || last.Progress.GroupsDone != 1 || last.Progress.ProbesDone != 1 ||
 				last.HistorySaved == nil || !*last.HistorySaved {
 				t.Fatalf("cancellation discarded prior work or lost the terminal frame: %+v", last)
 			}
-			requestHistory, _ := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"components/blockcheck/history?groupId=first", nil)
-			saved, err := server.Client().Do(requestHistory)
-			if err != nil {
-				t.Fatal(err)
+			type historyRun struct {
+				ID, Phase string
+				Groups    []struct{ Report struct{ GroupID string } }
 			}
-			defer saved.Body.Close()
-			var history struct {
-				Obj struct {
-					Runs []struct {
-						ID, Phase string
-						Groups    []struct{ Report struct{ GroupID string } }
-					}
+			readHistory := func() []historyRun {
+				t.Helper()
+				req, _ := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"components/blockcheck/history?groupId=first", nil)
+				saved, err := server.Client().Do(req)
+				if err != nil {
+					t.Fatal(err)
 				}
+				defer saved.Body.Close()
+				var history struct{ Obj struct{ Runs []historyRun } }
+				if err := json.NewDecoder(io.LimitReader(saved.Body, 64<<10)).Decode(&history); err != nil || saved.StatusCode != http.StatusOK {
+					t.Fatalf("could not read BlockCheck history: %d %v", saved.StatusCode, err)
+				}
+				return history.Obj.Runs
 			}
-			err = json.NewDecoder(io.LimitReader(saved.Body, 64<<10)).Decode(&history)
-			runs := history.Obj.Runs
-			if err != nil || len(runs) != 1 || runs[0].ID != started.Job.OperationID || runs[0].Phase != "CANCELED" ||
+			if runs := readHistory(); len(runs) != 1 || runs[0].ID != started.Job.OperationID || runs[0].Phase != "CANCELED" ||
 				len(runs[0].Groups) != 1 || runs[0].Groups[0].Report.GroupID != "first" {
-				t.Fatalf("canceled run missing scoped durable evidence: %+v %v", history, err)
+				t.Fatalf("canceled run missing scoped durable evidence: %+v", runs)
+			}
+
+			stream, _, disconnected := startStream(request)
+			closed := waitForProxy()
+			if err := stream.Body.Close(); err != nil {
+				t.Fatal("could not close the client stream", err)
+			}
+			select {
+			case err := <-closed:
+				var netErr net.Error
+				if err == nil || errors.As(err, &netErr) && netErr.Timeout() {
+					t.Fatal("closing the stream did not release the in-flight probe", err)
+				}
+			case <-time.After(3 * time.Second):
+				t.Fatal("the in-flight probe is still open after stream disconnect")
+			}
+			waitForHandler()
+			cancelJob(disconnected.Job.OperationID, false)
+			if runs := readHistory(); len(runs) != 1 || runs[0].ID != started.Job.OperationID {
+				t.Fatalf("disconnected run became visible or damaged existing history: %+v", runs)
+			}
+			_, decoder, next := startStream(map[string]any{"groupId": "first", "catalogRevision": catalog.Obj.Revision,
+				"family": "ipv4", "path": request["path"]})
+			if last := readTerminal(decoder); last.Kind != "finished" || last.Job.Phase != "COMPLETED" ||
+				last.HistorySaved == nil || !*last.HistorySaved {
+				t.Fatalf("could not complete a new run after stream disconnect: %+v", last)
+			}
+			if runs := readHistory(); len(runs) != 2 || runs[0].ID != next.Job.OperationID || runs[1].ID != started.Job.OperationID {
+				t.Fatalf("unexpected durable history after the next run: %+v", runs)
+			}
+			var remaining int64
+			if err := db.Table(blockcheck.HistoryRunTable).Where("id = ?", disconnected.Job.OperationID).Count(&remaining).Error; err != nil || remaining != 0 {
+				t.Fatalf("interrupted history run was not pruned: %d %v", remaining, err)
+			}
+			if err := db.Table(blockcheck.HistoryGroupTable).Where("run_id = ?", disconnected.Job.OperationID).Count(&remaining).Error; err != nil || remaining != 0 {
+				t.Fatalf("interrupted history group was not pruned: %d %v", remaining, err)
 			}
 		})
 	}
