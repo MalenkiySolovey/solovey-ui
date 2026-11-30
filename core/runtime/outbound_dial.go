@@ -149,7 +149,10 @@ func (c *Core) dialOutbound(ctx context.Context, tag, network string, destinatio
 	if _, ok := corelog.IDFromContext(dialContext); !ok {
 		dialContext = corelog.ContextWithNewID(dialContext)
 	}
-	if diagnostic != nil && network == "udp" && selected.Type() == C.TypeVLESS {
+	if diagnostic != nil && network == "udp" && selected.Type() != C.TypeDirect {
+		if !diagnosticUDPSupported(selected) {
+			return nil, ErrDiagnosticDatagram
+		}
 		connection, err = dialDiagnosticDatagram(dialContext, selected, destination)
 	} else {
 		connection, err = selected.DialContext(dialContext, network, destination)
