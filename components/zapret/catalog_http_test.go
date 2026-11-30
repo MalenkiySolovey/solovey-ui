@@ -191,7 +191,7 @@ func TestComposedNativePresetUsesEditingWorkspace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	const native = `--template=scope --filter-tcp=18080 --filter-l3=ipv4
+	native := strings.Repeat("# Примечание автора к списку целей\n", 1400) + `--template=scope --filter-tcp=18080 --filter-l3=ipv4
 --new --template=header --payload=http_req --out-range=-d1 --lua-desync=http_hostcase:spell=hOsT
 --new --template=domain --payload=http_req --out-range=d2- --lua-desync=http_domcase
 --new --template=web --import=scope --filter-l7=http --import=header --import=domain
