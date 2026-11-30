@@ -15,6 +15,7 @@ import (
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing-box/transport/sip003"
 	sbjson "github.com/sagernet/sing/common/json"
+	"github.com/sagernet/sing/common/json/badoption"
 )
 
 // Identify the pinned provider's outer network scope. The logical network
@@ -26,7 +27,8 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 	}
 	var server option.ServerOptions
 	var network zapretactivation.OuterNetwork
-	var serverPorts []string
+	var hysteriaPorts []string
+	var portRanges []intent.PortInterval
 	switch row.Type {
 	case C.TypeDirect:
 		return socket, nil
@@ -52,6 +54,40 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		if native.QUIC {
 			network = zapretactivation.OuterUDP
 		}
+	case "mieru":
+		if !registry.Resolve("outbounds", row.Type).Available() {
+			return fail("Mieru requires Shtorm Extended with Mieru support")
+		}
+		var native struct {
+			option.ServerOptions
+			Transport string                     `json:"transport"`
+			Ports     badoption.Listable[string] `json:"server_ports"`
+		}
+		if err := sbjson.Unmarshal(row.Options, &native); err != nil {
+			return fail("invalid Mieru endpoint or transport")
+		}
+		server = native.ServerOptions
+		switch native.Transport {
+		case "TCP":
+			network = zapretactivation.OuterTCP
+		case "UDP":
+			network = zapretactivation.OuterUDP
+		default:
+			return fail("Mieru transport must be TCP or UDP")
+		}
+		var err error
+		portRanges, err = zapretMieruPortRanges(server.ServerPort, native.Ports)
+		if err != nil {
+			return fail(err.Error())
+		}
+	case "sudoku":
+		if !registry.Resolve("outbounds", row.Type).Available() {
+			return fail("Sudoku requires Shtorm Extended with Sudoku support")
+		}
+		if err := json.Unmarshal(row.Options, &server); err != nil {
+			return fail("invalid Sudoku endpoint")
+		}
+		network = zapretactivation.OuterTCP
 	case C.TypeVLESS, C.TypeVMess, C.TypeTrojan:
 		var native struct {
 			option.ServerOptions
@@ -107,7 +143,7 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		if err := sbjson.Unmarshal(row.Options, &native); err != nil {
 			return fail("invalid Hysteria proxy endpoint")
 		}
-		server, serverPorts = native.ServerOptions, native.ServerPorts
+		server, hysteriaPorts = native.ServerOptions, native.ServerPorts
 	case C.TypeHysteria2:
 		if !C.WithQUIC {
 			return fail("this Core build does not support Hysteria2")
@@ -119,13 +155,16 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		if native.Realm != nil {
 			return fail("Hysteria2 Realm uses rendezvous and dynamic peer sockets outside fixed-endpoint admission")
 		}
-		server, serverPorts = native.ServerOptions, native.ServerPorts
+		server, hysteriaPorts = native.ServerOptions, native.ServerPorts
 	default:
 		return fail("the outbound has no qualified shared dialer")
 	}
-	portRanges, err := zapretHysteriaHopRanges(serverPorts)
-	if err != nil {
-		return fail(err.Error())
+	if len(hysteriaPorts) != 0 {
+		var err error
+		portRanges, err = zapretHysteriaHopRanges(hysteriaPorts)
+		if err != nil {
+			return fail(err.Error())
+		}
 	}
 	address := server.Build()
 	if !address.IsValid() || (len(portRanges) == 0 && server.ServerPort == 0) {
@@ -182,6 +221,28 @@ func zapretShadowsocksNetwork(options option.ShadowsocksOutboundOptions) (zapret
 		return zapretactivation.OuterTCP, nil
 	}
 	return zapretactivation.OuterTCPUDP, nil
+}
+
+// Mieru may select any configured port, including the fixed port when
+// ranges are present. Project the same set without expanding each range.
+func zapretMieruPortRanges(port uint16, configured []string) ([]intent.PortInterval, error) {
+	if len(configured) == 0 {
+		return nil, nil
+	}
+	ranges := make([]intent.PortInterval, 0, len(configured)+1)
+	if port != 0 {
+		ranges = append(ranges, intent.PortInterval{First: port, Last: port})
+	}
+	for i, entry := range configured {
+		firstText, lastText, ok := strings.Cut(entry, "-")
+		first, firstErr := strconv.ParseUint(firstText, 10, 16)
+		last, lastErr := strconv.ParseUint(lastText, 10, 16)
+		if !ok || firstErr != nil || lastErr != nil || first == 0 || last < first {
+			return nil, fmt.Errorf("invalid Mieru server_ports entry %d: expected an ordered first-last range within 1–65535", i+1)
+		}
+		ranges = append(ranges, intent.PortInterval{First: uint16(first), Last: uint16(last)})
+	}
+	return intent.CanonicalPortIntervals(nil, ranges...)
 }
 
 // Use the pinned sing-quic range semantics without expanding each range to

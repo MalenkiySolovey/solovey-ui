@@ -74,6 +74,16 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 		{"trusttunnel-http2", "trusttunnel", `"server":"proxy.example","server_port":443,"network":"udp","multiplex":{"enabled":true}`, domainTCP("trusttunnel"), ""},
 		{"trusttunnel-http3", "trusttunnel", `"server":"2001:db8::2","server_port":443,"quic":true,"network":"tcp"`, zapretactivation.OuterSocket{Kind: "trusttunnel", Port: 443, Family: zapretactivation.FamilyIPv6, Network: zapretactivation.OuterUDP}, ""},
 		{"trusttunnel-invalid-quic", "trusttunnel", `"server":"proxy.example","server_port":443,"quic":"on"`, zapretactivation.OuterSocket{}, "invalid TrustTunnel endpoint or QUIC option"},
+		{"mieru-tcp", "mieru", `"server":"proxy.example","server_port":443,"transport":"TCP"`, domainTCP("mieru"), ""},
+		{"mieru-udp-union", "mieru", `"server":"198.18.0.2","server_port":443,"server_ports":["444-447","446-448","00100-00101"],"transport":"UDP"`, zapretactivation.OuterSocket{Kind: "mieru", Family: zapretactivation.FamilyIPv4, Network: zapretactivation.OuterUDP,
+			PortRanges: []intent.PortInterval{{First: 100, Last: 101}, {First: 443, Last: 448}}}, ""},
+		{"mieru-tcp-range", "mieru", `"server":"2001:db8::2","server_ports":"443-444","transport":"TCP"`, zapretactivation.OuterSocket{Kind: "mieru", Family: zapretactivation.FamilyIPv6, Network: zapretactivation.OuterTCP,
+			PortRanges: []intent.PortInterval{{First: 443, Last: 444}}}, ""},
+		{"mieru-no-transport", "mieru", `"server":"proxy.example","server_port":443`, zapretactivation.OuterSocket{}, "transport must be TCP or UDP"},
+		{"mieru-invalid-range", "mieru", `"server":"proxy.example","server_ports":["0-65535"],"transport":"TCP"`, zapretactivation.OuterSocket{}, "Mieru server_ports entry 1"},
+		{"mieru-invalid-suffix", "mieru", `"server":"proxy.example","server_ports":"443-444x","transport":"UDP"`, zapretactivation.OuterSocket{}, "Mieru server_ports entry 1"},
+		{"sudoku-masked", "sudoku", `"server":"proxy.example","server_port":443,"http_mask":{"enabled":true,"mode":"ws","host":"other.example"}`, domainTCP("sudoku"), ""},
+		{"sudoku-off-endpoint", "sudoku", `"server":"127.0.0.1","server_port":443`, zapretactivation.OuterSocket{}, "admitted egress"},
 		{"http-ipv4", "http", `"server":"198.18.0.2","server_port":3128`, zapretactivation.OuterSocket{Kind: "http", Port: 3128, Family: zapretactivation.FamilyIPv4}, ""},
 		{"http-hostname", "http", `"server":"proxy.example","server_port":443`, zapretactivation.OuterSocket{Kind: "http", Port: 443}, ""},
 		{"http-detour", "http", `"server":"198.18.0.2","server_port":3128,"detour":"group"`, zapretactivation.OuterSocket{}, "owns egress selection"},
@@ -124,8 +134,11 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 			}
 			row := model.Outbound{Tag: "outer", Type: tc.kind, Options: json.RawMessage(`{` + tc.fields + `,"zapret":{"outboundRef":"outer","enabled":true,"strategyRef":"proof"}}`)}
 			input, enabled, err := zapretRequest(row)
-			if tc.kind == "trusttunnel" && !registry.Resolve("outbounds", tc.kind).Available() {
-				tc.deny = "TrustTunnel requires Shtorm Extended"
+			switch tc.kind {
+			case "trusttunnel", "mieru", "sudoku":
+				if !registry.Resolve("outbounds", tc.kind).Available() {
+					tc.deny = "requires Shtorm Extended"
+				}
 			}
 			if tc.name == "shadowsocks-plugin-quic" && !C.WithQUIC {
 				tc.deny = "does not support the Shadowsocks QUIC plugin mode"
