@@ -118,6 +118,8 @@ github.com/MalenkiySolovey/solovey-component-zapret v0.1.30 h1:zDj5yCZxWNSCQnoaN
 github.com/MalenkiySolovey/solovey-component-zapret v0.1.30/go.mod h1:Q/v0ljiTc5q5oWid7wnt3HcOdXtVZqsHqQDXN10qmiY=
 github.com/MalenkiySolovey/solovey-component-zapret v0.1.31 h1:fRpBeo6hBrHUpzVb8hKIL6azvg396EF4aM6EH0tjcss=
 github.com/MalenkiySolovey/solovey-component-zapret v0.1.31/go.mod h1:Q/v0ljiTc5q5oWid7wnt3HcOdXtVZqsHqQDXN10qmiY=
+github.com/MalenkiySolovey/solovey-component-zapret v0.1.32 h1:kTWp9AdB4/zte+SsmNTqjRGo2m+Na0CcABYLtQf8xyY=
+github.com/MalenkiySolovey/solovey-component-zapret v0.1.32/go.mod h1:Q/v0ljiTc5q5oWid7wnt3HcOdXtVZqsHqQDXN10qmiY=
 github.com/MalenkiySolovey/solovey-contracts v1.0.0 h1:me6uddB3lN19zfYkGp6iuOT46LOshbSelIECAt4Y7aY=
 github.com/MalenkiySolovey/solovey-contracts v1.0.0/go.mod h1:2fPj6/IiP0jvioVnW2OKurqGPwilJ+gcXNs74aX1VcI=
 github.com/MalenkiySolovey/solovey-contracts v1.0.1 h1:6ppOe1XckTKpIwIfvI/Bd9Z9uEPs9Woz4K0IBOeED5M=
