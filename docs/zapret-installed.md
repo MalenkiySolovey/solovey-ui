@@ -56,16 +56,18 @@ A refusal identifies the uncovered port, family and required transport.
 
 Use the existing Strategy editor for ordered profiles and bounded native
 filters. Under **Shared native lists**, create a HostList (domains) or an
-IPSet (addresses or prefixes). Select it by ID in a profile's **Native
-filters**, either to include or to exclude matches. Each filter uses inline
-entries or one shared list, not both. These lists affect the selected
-Strategy's native match only; they do not select an outbound or change DNS.
+IPSet (addresses or prefixes). Select lists by ID in a profile's **Native
+filters**. Choose either inline entries or shared lists for each inclusion
+or exclusion filter. When a filter references several lists, it matches
+entries from any of them. These filters apply to the selected Strategy.
 
 Editing a referenced list revalidates all its Strategies in the same catalog
 transaction. A changed active Strategy is reapplied as a new revision; an
 unused list edit does not restart the engine. Remove the references before
 deleting a list. Strategy export includes the referenced lists; import rejects
 an existing list ID with different contents rather than overwriting it.
+To return to a build that supports one list per filter, use a catalog backup
+made before the first multi-list assignment.
 
 The QUIC action defaults to the original engine's pinned blob. An operator
 may add `"allowCustomBlobs": true` to the root-owned installed profile to
@@ -287,5 +289,5 @@ does not make the corresponding Core feature unavailable.
 | TCP/UDP DNS, DoT, DoH, DoQ, DoH3 | **Qualified** for explicit admitted Direct given endpoint family, port, same-port TCP retry for UDP, build capability and nonrecursive bootstrap. Over a proxy, only the fixed outer path is protected. Implicit selection isn't marked automatically. Explicit `tls.insecure` is preserved with a DNS editor warning: TLS authentication is not a packet admission requirement. Default verification and ordinary Core TLS validation are unchanged. |
 | Hosts, fakeip, local, resolved, DHCP, mDNS and native VPN DNS; Extended SDNS/fallback | No independent Zapret switch. Hosts/fakeip have no remote socket; local/resolved use resolver-specific ownership; DHCP/mDNS use interface discovery; VPN DNS uses its endpoint. Extended SDNS constructs a stamp-derived DNSCrypt client; fallback delegates to configured DNS transports. These are not equivalent to the six admitted direct detour types. |
 | TUN stacks, auto-route, auto-redirect, DNS mode | The prepared gVisor, system and mixed stacks use one operator-approved family and ingress scope. System and mixed use the reserved local TCP addresses. Automatic routes, redirects and system DNS require separate Host authority. |
-| Native options and Lua | The Component owns typed profiles, source review and managed dependencies. Combined TCP/UDP profiles retain one name, order and list scope; passive L7 selection and `pass` retain native selectors without transforming traffic. Native `--import` can inherit filters, compatible HTTP transforms and managed Lua callbacks from earlier named `--template` profiles. Nested imports preserve the effective filter scope, action order, payload and outgoing range for each action. An unused template contributes no engine profile or list bytes. Conflicting transforms or different managed lists in one slot require an explicit edit. Circular requires its complete return-path action sequence. Selected administrator source and compatible libraries execute through the [managed callback contract](#managed-lua-execution) after Host delegation. Unrestricted native helpers are not exposed to managed scripts: the pinned engine retains network authority after dropping its UID. |
+| Native options and Lua | The Component owns typed profiles, source review and managed dependencies. Combined TCP/UDP profiles retain one name, order and list scope; passive L7 selection and `pass` retain native selectors without transforming traffic. Native `--import` can inherit filters, compatible HTTP transforms and managed Lua callbacks from earlier named `--template` profiles. Nested imports preserve the effective filter scope, action order, payload and outgoing range for each action. An unused template contributes no engine profile or list bytes. Conflicting transforms require an explicit edit. A native filter can reference several managed lists in the same slot. Circular requires its complete return-path action sequence. Selected administrator source and compatible libraries execute through the [managed callback contract](#managed-lua-execution) after Host delegation. Unrestricted native helpers are not exposed to managed scripts: the pinned engine retains network authority after dropping its UID. |
 | OpenWrt and FriendlyWrt | Stock OpenWrt `25.12.5` removes retained denial on firewall teardown; pinned procd has no equivalent systemd FD store. FriendlyWrt parity and authorized physical signoff remain pending. |
