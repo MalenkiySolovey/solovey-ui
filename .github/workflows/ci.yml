@@ -250,7 +250,7 @@ jobs:
 
       - name: Native shared configuration and maintenance owner regressions
         shell: bash
-        run: go test -race -count=1 -timeout=5m -tags "$EXTENDED_TAGS" -run '^Test(ProviderConfiguration|ProviderDesiredRevision|Maintenance)' ./service
+        run: go test -race -count=1 -timeout=5m -tags "$EXTENDED_TAGS" -run '^Test(ProviderConfiguration|ProviderDesiredRevision|Maintenance|DNSCatalog)' ./service
       - name: Native credential owner and strict option race regressions
         shell: bash
         run: go test -race -count=1 -timeout=5m -tags "$EXTENDED_TAGS" ./util/redact ./internal/secrets/... ./internal/auditrecord ./internal/settings/store ./internal/entities/credentials ./internal/entities/clients ./internal/entities/inbounds/... ./internal/entities/protocol ./internal/entities/tls
