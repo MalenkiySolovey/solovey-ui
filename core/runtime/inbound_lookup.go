@@ -7,6 +7,7 @@ import (
 
 	"github.com/MalenkiySolovey/solovey-ui/core/registry"
 	"github.com/sagernet/sing-box/adapter"
+	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
 )
 
@@ -79,11 +80,16 @@ func inboundRuntimeRecord(ctx context.Context, options option.Inbound, generatio
 		return InboundRuntimeRecord{}, false
 	}
 	sum := sha256.Sum256(content)
-	// The diagnostic injects a local anonymous, unencrypted proxy handshake.
-	// A listener that requires a user, TLS or an ingress detour is a different context.
-	proxy, isProxy := options.Options.(*option.HTTPMixedInboundOptions)
-	//nolint:staticcheck
-	panelStream := isProxy && (options.Type == "mixed" || options.Type == "http") && len(proxy.Users) == 0 && proxy.TLS == nil && proxy.Detour == ""
+	// Admission requires a plaintext, anonymous proxy ingress with no inbound detour.
+	var panelStream bool
+	switch proxy := options.Options.(type) {
+	case *option.HTTPMixedInboundOptions:
+		//nolint:staticcheck
+		panelStream = (options.Type == C.TypeMixed || options.Type == C.TypeHTTP) && len(proxy.Users) == 0 && proxy.TLS == nil && proxy.Detour == ""
+	case *option.SocksInboundOptions:
+		//nolint:staticcheck
+		panelStream = options.Type == C.TypeSOCKS && len(proxy.Users) == 0 && proxy.Detour == ""
+	}
 	return InboundRuntimeRecord{
 		Tag: options.Tag, Type: options.Type,
 		OptionsDigest: hex.EncodeToString(sum[:]), ManagerGeneration: generation, panelStream: panelStream,
