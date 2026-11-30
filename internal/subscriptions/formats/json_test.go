@@ -2,7 +2,12 @@ package formats
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
+
+	subcanonical "github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
 )
 
 func TestJsonServiceAddFragmentToSupportedOutbounds(t *testing.T) {
@@ -190,4 +195,112 @@ func hasRuleSetTag(ruleSets []interface{}, tag string) bool {
 		}
 	}
 	return false
+}
+
+func TestJSONRuntimeOutboundsStripsSubscriptionMetadataFromGroups(t *testing.T) {
+	outbounds := []map[string]any{
+		{"type": "direct", "tag": "direct"},
+		{"type": "socks", "tag": "node-a", "server": "192.0.2.1", "server_port": 1080},
+		{"type": "socks", "tag": "node-b", "server": "192.0.2.2", "server_port": 1081},
+		{
+			"type": "core-failover", "tag": "native-failover", "outbounds": []string{"node-b", "node-a"},
+			"strategy": "cycle", "delay": "25ms",
+		},
+		{
+			"type": "bond", "tag": "native-bond", "outbounds": []map[string]any{
+				{"outbound": "node-b", "download_ratio": 35, "upload_ratio": 70},
+				{"outbound": "node-a", "download_ratio": 65, "upload_ratio": 30},
+			},
+		},
+		{
+			"type": "failover", "tag": "proxy", "outbounds": []string{"node-a", "node-b"},
+			"failover": map[string]any{"enabled": true, "probe_target": "https://example.com/"},
+		},
+	}
+	for _, outbound := range outbounds {
+		outbound[subcanonical.MetadataKey] = map[string]any{"source_format": subcanonical.FormatSingBox}
+	}
+	before, err := json.Marshal(outbounds)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var want []map[string]any
+	if err := json.Unmarshal([]byte(`[
+		{"type":"direct","tag":"direct"},
+		{"type":"socks","tag":"node-a","server":"192.0.2.1","server_port":1080},
+		{"type":"socks","tag":"node-b","server":"192.0.2.2","server_port":1081},
+		{"type":"failover","tag":"native-failover","strategy":"cycle","delay":"25ms","outbounds":[
+			{"type":"selector","default":"node-b","outbounds":["node-b"]},
+			{"type":"selector","default":"node-a","outbounds":["node-a"]}
+		]},
+		{"type":"bond","tag":"native-bond","outbounds":[
+			{"outbound":{"type":"selector","default":"node-b","outbounds":["node-b"]},"download_ratio":35,"upload_ratio":70},
+			{"outbound":{"type":"selector","default":"node-a","outbounds":["node-a"]},"download_ratio":65,"upload_ratio":30}
+		]},
+		{"type":"selector","tag":"proxy","default":"node-a","outbounds":["node-a","node-b","direct"]}
+	]`), &want); err != nil {
+		t.Fatal(err)
+	}
+	check := func(t *testing.T, got []map[string]any) {
+		t.Helper()
+		if len(got) != len(want) {
+			t.Fatalf("rendered %d outbounds, want %d", len(got), len(want))
+		}
+		for i, outbound := range got {
+			if _, exists := outbound[subcanonical.MetadataKey]; exists {
+				t.Errorf("outbound %q still contains %s", outbound["tag"], subcanonical.MetadataKey)
+				continue
+			}
+			if !reflect.DeepEqual(outbound, want[i]) {
+				t.Errorf("outbound %d = %#v, want %#v", i, outbound, want[i])
+			}
+		}
+	}
+
+	t.Run("runtime-outbounds", func(t *testing.T) {
+		rendered, err := jsonRuntimeOutbounds(outbounds)
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoded, err := json.Marshal(rendered)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []map[string]any
+		if err := json.Unmarshal(encoded, &got); err != nil {
+			t.Fatal(err)
+		}
+		check(t, got)
+	})
+	t.Run("client-json", func(t *testing.T) {
+		rendered, err := RenderJSON(outbounds, JSONOptions{})
+		if !registry.Resolve("outbounds", "failover").Available() || !registry.Resolve("outbounds", "bond").Available() {
+			if err == nil || rendered != "" {
+				t.Fatal("client JSON accepted native groups without provider support")
+			}
+			return
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		var config struct {
+			Outbounds []map[string]any `json:"outbounds"`
+		}
+		if err := json.Unmarshal([]byte(rendered), &config); err != nil {
+			t.Fatal(err)
+		}
+		check(t, config.Outbounds)
+		if err := validation.ValidateConfig([]byte(rendered)); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	after, err := json.Marshal(outbounds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != string(before) {
+		t.Fatal("rendering mutated the original outbound model")
+	}
 }
