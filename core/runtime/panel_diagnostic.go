@@ -16,11 +16,14 @@ import (
 
 	"github.com/MalenkiySolovey/solovey-backend/security/ssrf"
 	"github.com/sagernet/sing-box/adapter"
+	C "github.com/sagernet/sing-box/constant"
 	corelog "github.com/sagernet/sing-box/log"
 	R "github.com/sagernet/sing-box/route/rule"
 	M "github.com/sagernet/sing/common/metadata"
 	N "github.com/sagernet/sing/common/network"
 	"github.com/sagernet/sing/common/uot"
+	socks "github.com/sagernet/sing/protocol/socks"
+	"github.com/sagernet/sing/protocol/socks/socks5"
 	"github.com/sagernet/sing/service"
 )
 
@@ -243,9 +246,13 @@ func (d PanelDiagnostic) dialStream(ctx context.Context, host string, dst netip.
 			}
 		}))
 	}()
-	authority := net.JoinHostPort(host, strconv.Itoa(int(dst.Port())))
-	if _, err = fmt.Fprintf(stream, "CONNECT %s HTTP/1.1\r\nHost: %s\r\n\r\n", authority, authority); err == nil {
-		err = readPanelConnectResponse(stream.reader)
+	if d.ingress.Type() == C.TypeSOCKS {
+		_, err = socks.ClientHandshake5(stream, socks5.CommandConnect, M.ParseSocksaddrHostPort(host, dst.Port()), "", "")
+	} else {
+		authority := net.JoinHostPort(host, strconv.Itoa(int(dst.Port())))
+		if _, err = fmt.Fprintf(stream, "CONNECT %s HTTP/1.1\r\nHost: %s\r\n\r\n", authority, authority); err == nil {
+			err = readPanelConnectResponse(stream.reader)
+		}
 	}
 	if err != nil {
 		_ = stream.Close()

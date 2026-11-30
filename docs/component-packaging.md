@@ -149,17 +149,18 @@ can adjust concurrency at the next batch. Cancellation names that exact
 operation. The legacy single-response endpoint still has a separate response
 budget. Each edit or import has a request limit, not a total catalog limit.
 
-Panel mode borrows an active anonymous HTTP or mixed ingress in the current
-Core generation. It models a local proxy client, not a remote client identity.
+Panel mode checks an active HTTP, mixed, or SOCKS ingress as a local anonymous
+proxy client in the current Core generation. It uses HTTP CONNECT for HTTP and
+mixed ingresses and SOCKS5 CONNECT for SOCKS ingresses.
 The Core's DNS rules receive that ingress context; configured DNS transport is
 not inferred. The normal routing path may inspect the request before choosing
 an outbound. The dispatch guard admits only the requested literal address and
 port, or the original name resolved to that one permitted address, through a
 reviewed leaf outbound. An address rewrite, native rejection, or unverified
 egress yields no endpoint result and never retries through another path. A
-successful ingress CONNECT is not an endpoint TCP observation. Bare TCP,
-forced DNS transports, UDP, authenticated/TLS ingresses and ingress detours
-are not supported by this local diagnostic context.
+successful ingress CONNECT establishes only the proxy tunnel. This mode
+requires an anonymous plaintext ingress without an inbound detour. It
+checks the active DNS policy and probes application traffic over TCP.
 
 The selected Outbound mode borrows the active Core generation. It supports
 Direct and the audited literal-TCP HTTP, SOCKS and Snell paths, with no

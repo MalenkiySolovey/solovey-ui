@@ -58,18 +58,21 @@ func TestPanelDiagnosticUsesActiveIngressDNSAndRouting(t *testing.T) {
 	    {"type":"http","tag":"address-rewrite","listen":"127.0.0.1"},
 	    {"type":"mixed","tag":"port-rewrite","listen":"127.0.0.1"},
 	    {"type":"mixed","tag":"unresolved","listen":"127.0.0.1"},
-	    {"type":"mixed","tag":"authenticated","listen":"127.0.0.1","users":[{"username":"fixture","password":"test-only"}]}
+	    {"type":"socks","tag":"socks","listen":"127.0.0.1"},
+	    {"type":"socks","tag":"socks-address-rewrite","listen":"127.0.0.1"},
+	    {"type":"mixed","tag":"authenticated","listen":"127.0.0.1","users":[{"username":"fixture","password":"test-only"}]},
+	    {"type":"socks","tag":"socks-authenticated","listen":"127.0.0.1","users":[{"username":"fixture","password":"test-only"}]}
 	  ],
 	  "dns":{"servers":[
 	    {"type":"hosts","tag":"ingress-answer","predefined":{"fixture.invalid":"127.0.0.1"}},
 	    {"type":"hosts","tag":"other-answer","predefined":{"fixture.invalid":"127.0.0.2"}}
-	  ],"rules":[{"inbound":"accepted","action":"route","server":"ingress-answer"}],"final":"other-answer"},
+	  ],"rules":[{"inbound":["accepted","socks"],"action":"route","server":"ingress-answer"}],"final":"other-answer"},
 	  "outbounds":[{"type":"block","tag":"blocked-default"},{"type":"direct","tag":"admitted-egress"}],
 	  "route":{"rules":[
-	    {"inbound":"accepted","action":"sniff","sniffer":"http"},
-	    {"inbound":"accepted","action":"resolve","strategy":"ipv4_only"},
-	    {"inbound":"accepted","protocol":"http","domain":"fixture.invalid","action":"route","outbound":"admitted-egress"},
-	    {"inbound":"address-rewrite","action":"route","outbound":"admitted-egress","override_address":"127.0.0.2"},
+	    {"inbound":["accepted","socks","socks-address-rewrite"],"action":"sniff","sniffer":"http"},
+	    {"inbound":["accepted","socks"],"action":"resolve","strategy":"ipv4_only"},
+	    {"inbound":["accepted","socks"],"protocol":"http","domain":"fixture.invalid","action":"route","outbound":"admitted-egress"},
+	    {"inbound":["address-rewrite","socks-address-rewrite"],"action":"route","outbound":"admitted-egress","override_address":"127.0.0.2"},
 	    {"inbound":"port-rewrite","action":"route","outbound":"admitted-egress","override_port":%d},
 	    {"inbound":"unresolved","action":"route","outbound":"admitted-egress"}
 	  ],"final":"blocked-default"}
@@ -78,11 +81,13 @@ func TestPanelDiagnosticUsesActiveIngressDNSAndRouting(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = core.Stop() })
-	if choices := core.PanelDiagnosticChoices(); !slices.Equal(choices, []string{"accepted", "address-rewrite", "port-rewrite", "unresolved"}) {
+	if choices := core.PanelDiagnosticChoices(); !slices.Equal(choices, []string{"accepted", "address-rewrite", "port-rewrite", "socks", "socks-address-rewrite", "unresolved"}) {
 		t.Fatalf("unexpected active choices: %v", choices)
 	}
-	if _, err := core.OpenPanelDiagnostic("authenticated"); !errors.Is(err, ErrDiagnosticIngress) {
-		t.Fatalf("authenticated ingress was offered as anonymous: %v", err)
+	for _, tag := range []string{"authenticated", "socks-authenticated"} {
+		if _, err := core.OpenPanelDiagnostic(tag); !errors.Is(err, ErrDiagnosticIngress) {
+			t.Fatalf("authenticated ingress %q was offered as anonymous: %v", tag, err)
+		}
 	}
 	permit := func(addr netip.Addr) bool { return addr == target.Addr() }
 	for _, tc := range []struct {
@@ -90,6 +95,7 @@ func TestPanelDiagnosticUsesActiveIngressDNSAndRouting(t *testing.T) {
 		want    error
 	}{
 		{"accepted", nil}, {"address-rewrite", ErrDiagnosticTarget}, {"port-rewrite", ErrDiagnosticTarget}, {"unresolved", ErrDiagnosticPanelDNS},
+		{"socks", nil}, {"socks-address-rewrite", ErrDiagnosticTarget},
 	} {
 		t.Run(tc.ingress, func(t *testing.T) {
 			path, err := core.OpenPanelDiagnostic(tc.ingress)
@@ -135,8 +141,8 @@ func TestPanelDiagnosticUsesActiveIngressDNSAndRouting(t *testing.T) {
 			}
 		})
 	}
-	if reached.Load() != 1 {
-		t.Fatalf("origin received %d probes, want 1", reached.Load())
+	if reached.Load() != 2 {
+		t.Fatalf("origin received %d probes, want 2", reached.Load())
 	}
 	for _, trap := range []*net.TCPListener{addressTrap, portTrap} {
 		_ = trap.SetDeadline(time.Now().Add(100 * time.Millisecond))
