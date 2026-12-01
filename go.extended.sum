@@ -88,6 +88,8 @@ github.com/MalenkiySolovey/solovey-component-blockcheck v0.1.21 h1:LCOxrI1FZQrwQ
 github.com/MalenkiySolovey/solovey-component-blockcheck v0.1.21/go.mod h1:l0FF9BTS4GMX1idPj3tmljrwpka+VmL0AlLDEWeIVSQ=
 github.com/MalenkiySolovey/solovey-component-blockcheck v0.1.22 h1:PF0U08mqE9VdnyDlSI5SQBlqGUd6VNccRntPW3r52d4=
 github.com/MalenkiySolovey/solovey-component-blockcheck v0.1.22/go.mod h1:l0FF9BTS4GMX1idPj3tmljrwpka+VmL0AlLDEWeIVSQ=
+github.com/MalenkiySolovey/solovey-component-blockcheck v0.1.23 h1:fn3NjHhIiBcjgSowFFDwzFgrTVokyHiPva2AXDYvX/8=
+github.com/MalenkiySolovey/solovey-component-blockcheck v0.1.23/go.mod h1:l0FF9BTS4GMX1idPj3tmljrwpka+VmL0AlLDEWeIVSQ=
 github.com/MalenkiySolovey/solovey-component-fallback-html v0.1.0 h1:De1pv/fpu8uoM0pfkAJX5roZ8WPCxlHZ4OpALNq+jFI=
 github.com/MalenkiySolovey/solovey-component-fallback-html v0.1.0/go.mod h1:JsuupXylmHWCSHtBJAqbHHEXzPfk/JeI4r4ytBjErQk=
 github.com/MalenkiySolovey/solovey-component-import-xui v0.1.0 h1:hOo+dX6oe4iSED9HkilWVcRXPXJLNC4+3ej36Y9Z5hA=
