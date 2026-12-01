@@ -1,11 +1,13 @@
 package service
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
 	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
 	opsdiagnostics "github.com/MalenkiySolovey/solovey-ui/internal/ops/diagnostics"
+	"github.com/MalenkiySolovey/solovey-ui/logger"
 )
 
 func TestSummarizeDiagnosticChecks(t *testing.T) {
@@ -62,6 +64,31 @@ func TestDiagnosticsReportBuildsExpectedSections(t *testing.T) {
 	}
 	if !hasDiagnosticCheck(report.Checks, "config_parse") {
 		t.Fatalf("report missing config_parse check: %#v", report.Checks)
+	}
+}
+
+func TestDiagnosticsBundleRedactsLastError(t *testing.T) {
+	initSettingTestDB(t)
+	runtime := NewRuntime(coreruntime.NewCore())
+	logger.Init(logger.LevelDebug)
+	const canary = "synthetic-diagnostics-secret"
+	logger.Error("diagnostic export fixture password=" + canary)
+
+	bundle := (&DiagnosticsService{Runtime: runtime}).Bundle()
+	last := bundle.Report.LogInsights.LastError
+	if last == nil || !strings.Contains(last.Message, "diagnostic export fixture") {
+		t.Fatal("the diagnostic bundle did not include the expected log insight")
+	}
+	data, err := json.Marshal(bundle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), canary) || !strings.Contains(last.Message, "password=[redacted]") {
+		t.Fatal("diagnostic bundle exposed the synthetic password in its last error insight")
+	}
+	entries, err := NewServerService(runtime).GetLogEntriesFiltered("10", "debug", "", "diagnostic export fixture", "")
+	if err != nil || len(entries) != 1 || !strings.Contains(entries[0].Message, canary) {
+		t.Fatalf("redacting a diagnostic bundle unexpectedly changed the live log: %v", err)
 	}
 }
 
