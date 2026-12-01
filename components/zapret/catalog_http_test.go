@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -178,11 +179,95 @@ func TestZapretInactiveLuaStorageProjectionAndExportAuthority(t *testing.T) {
 	}
 }
 
-func TestComposedNativePresetUsesEditingWorkspace(t *testing.T) {
+func presetCatalogRequests(t *testing.T) func(context.Context, string, []byte) *httptest.ResponseRecorder {
+	t.Helper()
 	openZapretArchiveDB(t)
 	if err := supervisor.New(componenthost.Deps{}).Migrate(t.Context()); err != nil {
 		t.Fatal(err)
 	}
+	server := gin.New()
+	registerRoutes(server.Group("/api"), componenthost.Ports{
+		Auth:    componenthost.AuthDeps{RequireScope: func(*gin.Context, string, ...string) bool { return true }},
+		Request: componenthost.RequestDeps{Actor: func(*gin.Context) string { return "test-admin" }},
+		HTTP: componenthost.HTTPDeps{JSONObj: func(c *gin.Context, payload any, err error) {
+			if err != nil {
+				c.String(http.StatusBadRequest, "%s", err)
+				return
+			}
+			c.JSON(http.StatusOK, payload)
+		}},
+	})
+	return func(ctx context.Context, suffix string, payload []byte) *httptest.ResponseRecorder {
+		response := httptest.NewRecorder()
+		request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/components/zapret/strategies"+suffix, bytes.NewReader(payload))
+		server.ServeHTTP(response, request)
+		return response
+	}
+}
+
+func TestJSONPresetRespectsExpansionWorkspace(t *testing.T) {
+	post := presetCatalogRequests(t)
+	initial, err := catalogstore.Read(dbsqlite.DB())
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := readCatalog(initial)
+	if err != nil {
+		t.Fatal(err)
+	}
+	record, err := (strategy.Catalog{}).SealDraft(strategy.Draft{ID: "transfer", Name: "JSON transfer", Raw: new("# Operator note\n--filter-tcp=18080\n")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := strategy.Catalog{Schema: strategy.CatalogSchema, Records: map[string]strategy.Record{"transfer": record}}
+	transfer, err := source.Export("transfer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(transfer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(map[string]any{
+		"expectedRevision": catalog.Revision(),
+		"preset":           strategy.PresetInput{Format: "json", Content: data},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	want := fmt.Sprintf("preset JSON needs %d bytes; import workspace provides 0 bytes", len(data))
+	for _, suffix := range []string{"/import/preview", "/import"} {
+		response := post(ctx, suffix, body)
+		if response.Code != http.StatusBadRequest || !strings.Contains(response.Body.String(), want) {
+			t.Fatalf("%s without workspace: got %d %q, want refusal %q", suffix, response.Code, response.Body, want)
+		}
+	}
+	unchanged, err := catalogstore.Read(dbsqlite.DB())
+	if err != nil || !bytes.Equal(unchanged, initial) {
+		t.Fatalf("refusal modified the catalog: %v", err)
+	}
+
+	preview := post(t.Context(), "/import/preview", body)
+	var review strategy.PresetPreview
+	if preview.Code != http.StatusOK || json.Unmarshal(preview.Body.Bytes(), &review) != nil || review.Record == nil || review.Source != record.Raw {
+		t.Fatalf("JSON preview with workspace returned %d: %s", preview.Code, preview.Body)
+	}
+	saved := post(t.Context(), "/import", body)
+	var view catalogView
+	if saved.Code != http.StatusOK || json.Unmarshal(saved.Body.Bytes(), &view) != nil || len(view.Catalog.Records) != len(catalog.Records)+1 {
+		t.Fatalf("JSON import with workspace returned %d: %s", saved.Code, saved.Body)
+	}
+	for id, item := range view.Catalog.Records {
+		if _, exists := catalog.Records[id]; !exists && (item.Raw != record.Raw || item.Name != record.Name) {
+			t.Fatal("saved JSON import lost its source or name")
+		}
+	}
+}
+
+func TestComposedNativePresetUsesEditingWorkspace(t *testing.T) {
+	post := presetCatalogRequests(t)
 	initial, err := catalogstore.Read(dbsqlite.DB())
 	if err != nil {
 		t.Fatal(err)
@@ -203,24 +288,6 @@ func TestComposedNativePresetUsesEditingWorkspace(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
-	}
-	server := gin.New()
-	registerRoutes(server.Group("/api"), componenthost.Ports{
-		Auth:    componenthost.AuthDeps{RequireScope: func(*gin.Context, string, ...string) bool { return true }},
-		Request: componenthost.RequestDeps{Actor: func(*gin.Context) string { return "test-admin" }},
-		HTTP: componenthost.HTTPDeps{JSONObj: func(c *gin.Context, payload any, err error) {
-			if err != nil {
-				c.String(http.StatusBadRequest, "%s", err)
-				return
-			}
-			c.JSON(http.StatusOK, payload)
-		}},
-	})
-	post := func(ctx context.Context, suffix string, payload []byte) *httptest.ResponseRecorder {
-		response := httptest.NewRecorder()
-		request := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/components/zapret/strategies"+suffix, bytes.NewReader(payload))
-		server.ServeHTTP(response, request)
-		return response
 	}
 	decodePreview := func(ctx context.Context) strategy.PresetPreview {
 		t.Helper()
