@@ -71,6 +71,10 @@ func (s OuterSocket) Transports() OuterNetwork {
 		if s.Network == OuterTCP || s.Network == OuterUDP {
 			return s.Network
 		}
+	case "naive":
+		if s.Family == FamilyIPv4 && (s.Network == OuterTCP || s.Network == OuterUDP) {
+			return s.Network
+		}
 	case "shadowsocks":
 		if s.Network == OuterTCP || s.Network == OuterUDP || s.Network == OuterTCPUDP {
 			return s.Network
