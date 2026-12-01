@@ -17,10 +17,10 @@
       },
       "replacement": {
         "module": "github.com/MalenkiySolovey/sing-box-extended",
-        "version": "v0.0.0-20261201060906-b1902c0406a9",
-        "commit": "b1902c0406a931e3a6e0de956b37aa5b2b5e3380",
+        "version": "v0.0.0-20261201132938-93a6b5253918",
+        "commit": "93a6b5253918400a6e6bdeaae397a4563144d309",
         "repository": "https://github.com/MalenkiySolovey/sing-box-extended",
-        "sum": "h1:R4LuKZGWGKN2dxtDFW/SX31zkfCD1gkqr+QRkfNDHRU=",
+        "sum": "h1:/dFRu9rKC8SRWwWJ+HwbphnKurEK9EAo0VHflzJgUTs=",
         "goModSum": "h1:sg62CEdWhkOVVDDI3fA01dd82eoZuZKSlLY0oKAUHmc="
       },
       "license": "GPL-3.0-or-later",
@@ -78,14 +78,15 @@
         "native-configured-traffic-budgets",
         "native-rate-strategy-retirement",
         "guarded-stream-dispatch",
-        "dnscrypt-connected-datagram-framing"
+        "dnscrypt-connected-datagram-framing",
+        "naive-http-listener-retirement"
       ],
       "copyRole": "mirror/cache/development",
       "patchSeries": {
         "format": "linear-git-commits/v1",
         "base": "d9442d14b19ddd02605bf3ee893a171947038e19",
         "upstreamTree": "dae57a05c1392b57f03f03e987ed5807b45e14bc",
-        "patchedTree": "59ae8cf655e0e7954fc8de60120f483fa5baaff1",
+        "patchedTree": "bb329ae3d3ed0a988fe1484a955be93d452578ae",
         "pristineRef": "refs/heads/mirror/extended",
         "branch": "solovey/extended-patches",
         "commits": [
@@ -200,7 +201,9 @@
           "58f2d59d876e0e246139e7cfe607aada87d12bb6",
           "308d14f702c1e47c34459398acc2e014a4bc345c",
           "603231c5c3923f8a984df922df584d24bd09b6c1",
-          "b1902c0406a931e3a6e0de956b37aa5b2b5e3380"
+          "b1902c0406a931e3a6e0de956b37aa5b2b5e3380",
+          "12cf04cddbf0ee4a22c15a0a4c0922405e5601c9",
+          "93a6b5253918400a6e6bdeaae397a4563144d309"
         ],
         "patchCommits": [
           "dea779ee301772c439a5b58139ed9e081e5db84a",
@@ -269,10 +272,11 @@
           "21fb392f1a2b8c8995af361f86e7960554e6d815",
           "b02bb28d1b022a85ecd35822ffdddf5565e065ea",
           "58f2d59d876e0e246139e7cfe607aada87d12bb6",
-          "603231c5c3923f8a984df922df584d24bd09b6c1"
+          "603231c5c3923f8a984df922df584d24bd09b6c1",
+          "12cf04cddbf0ee4a22c15a0a4c0922405e5601c9"
         ],
-        "patchCount": 67,
-        "identity": "f08c61a19ae5f5fcaa5d29a7db000276834ddd9cd8f261f2968ff0a1902f6465"
+        "patchCount": 68,
+        "identity": "ed8e7ce334301d34b4fd8fa30373800b60b134b86b0ea28958b16eed4a22bd44"
       }
     },
     {

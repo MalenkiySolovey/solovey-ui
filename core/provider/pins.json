@@ -18,7 +18,7 @@
         "with_openconnect",
         "with_openvpn"
       ],
-      "sourceRevision": "b1902c0406a931e3a6e0de956b37aa5b2b5e3380"
+      "sourceRevision": "93a6b5253918400a6e6bdeaae397a4563144d309"
     }
   ],
   "sources": [
@@ -49,12 +49,12 @@
     {
       "id": "shtorm-extended",
       "name": "Shtorm Extended",
-      "providerVersion": "v0.0.0-20261201060906-b1902c0406a9",
+      "providerVersion": "v0.0.0-20261201132938-93a6b5253918",
       "runtimeSemanticVersion": "1.14.3",
       "module": "github.com/MalenkiySolovey/sing-box-extended",
-      "moduleSum": "h1:R4LuKZGWGKN2dxtDFW/SX31zkfCD1gkqr+QRkfNDHRU=",
+      "moduleSum": "h1:/dFRu9rKC8SRWwWJ+HwbphnKurEK9EAo0VHflzJgUTs=",
       "sourceRepository": "https://github.com/MalenkiySolovey/sing-box-extended",
-      "sourceRevision": "b1902c0406a931e3a6e0de956b37aa5b2b5e3380",
+      "sourceRevision": "93a6b5253918400a6e6bdeaae397a4563144d309",
       "upstreamRepository": "https://github.com/shtorm-7/sing-box-extended",
       "upstreamRevision": "d9442d14b19ddd02605bf3ee893a171947038e19"
     }
