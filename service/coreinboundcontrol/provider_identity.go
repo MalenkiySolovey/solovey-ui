@@ -17,7 +17,7 @@ func fallbackSourceQualified(source coreprovider.Identity) bool {
 	switch source.SourceRevision {
 	case "d127962a18c5a4ad5d56af0f4ed80a71bdb6e55f":
 		return source.ID == "sing-box"
-	case "308d14f702c1e47c34459398acc2e014a4bc345c":
+	case "b1902c0406a931e3a6e0de956b37aa5b2b5e3380":
 		return source.ID == "shtorm-extended"
 	default:
 		return false

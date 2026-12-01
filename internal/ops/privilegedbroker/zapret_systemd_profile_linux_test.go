@@ -197,6 +197,36 @@ func TestInstalledZapretPlainUDPIncludesTCPRetry(t *testing.T) {
 	}
 }
 
+func TestInstalledZapretDatagramDNSRequiresItsUDPPort(t *testing.T) {
+	const port = 8443
+	strategies := InstalledZapretStrategies{Families: []planner.ZapretFamilies{{
+		IPv4: planner.ZapretPorts{TCP: []uint16{port}},
+		IPv6: planner.ZapretPorts{UDP: []uint16{port}},
+	}}}
+	for _, tc := range []struct {
+		name string
+		need zapretactivation.DNSPathRequirement
+		ipv6 bool
+		want bool
+	}{
+		{"TCP is not UDP", zapretactivation.DNSPathRequirement{Port: port, Family: zapretactivation.DNSFamilyIPv4, DatagramOnly: true}, true, false},
+		{"UDP only", zapretactivation.DNSPathRequirement{Port: port, Family: zapretactivation.DNSFamilyIPv6, DatagramOnly: true}, true, true},
+		{"IPv6 disabled", zapretactivation.DNSPathRequirement{Port: port, Family: zapretactivation.DNSFamilyIPv6, DatagramOnly: true}, false, false},
+		{"wrong port", zapretactivation.DNSPathRequirement{Port: port + 1, Family: zapretactivation.DNSFamilyIPv6, DatagramOnly: true}, true, false},
+		{"ambiguous QUIC", zapretactivation.DNSPathRequirement{Port: port, Family: zapretactivation.DNSFamilyIPv6, DatagramOnly: true, QUIC: true}, true, false},
+		{"ambiguous retry", zapretactivation.DNSPathRequirement{Port: port, Family: zapretactivation.DNSFamilyIPv6, DatagramOnly: true, PlainUDP: true}, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := zapretactivation.Validation{Bindings: []zapretactivation.Request{{OutboundRef: "direct"}},
+				DNS: map[string][]zapretactivation.DNSPathRequirement{"direct": {tc.need}}}
+			err := strategies.verifyDNSRequirements(t.Context(), tc.ipv6, input)
+			if tc.want && err != nil || !tc.want && (!errors.Is(err, errZapretDNSCoverage) || !strings.Contains(err.Error(), "must cover UDP on DNS port")) {
+				t.Fatalf("UDP-only admission for %+v: %v", tc.need, err)
+			}
+		})
+	}
+}
+
 func TestInstalledZapretDNSCoverageBeyond64UsesExistingScope(t *testing.T) {
 	const first, last = 1000, 1064
 	strategies := InstalledZapretStrategies{Families: []planner.ZapretFamilies{{
