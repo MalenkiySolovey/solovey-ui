@@ -2250,7 +2250,7 @@
       "rule": "direct-policy",
       "path": "internal/singbox/tagrefs/rows.go",
       "symbol": "scanOutboundRowsForTag",
-      "digest": "28df95e97c04b654fa5d2705c4b261c82aa29f545c3441aa8e8ee19b8e410351"
+      "digest": "978815de5e3e38ad3ca4121afd1ae023a534e2a643dffaad88654b8efb502b86"
     },
     {
       "rule": "direct-policy",
