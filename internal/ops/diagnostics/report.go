@@ -73,10 +73,22 @@ func RedactLogEntries(entries []LogEntry) []LogEntry {
 	}
 	out := make([]LogEntry, 0, len(entries))
 	for _, entry := range entries {
-		entry.Message = RedactText(entry.Message)
-		out = append(out, entry)
+		out = append(out, redactLogEntry(entry))
 	}
 	return out
+}
+
+func RedactLogInsights(insights LogInsights) LogInsights {
+	if insights.LastError != nil {
+		entry := redactLogEntry(*insights.LastError)
+		insights.LastError = &entry
+	}
+	return insights
+}
+
+func redactLogEntry(entry LogEntry) LogEntry {
+	entry.Message = RedactText(entry.Message)
+	return entry
 }
 
 func NaiveSupportCheck(raw []byte, supportsNaive bool) []Check {

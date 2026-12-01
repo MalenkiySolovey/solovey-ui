@@ -65,7 +65,7 @@ func (s *DiagnosticsService) Report() DiagnosticsReport {
 			"recentErrors":   opsdiagnostics.RedactLogLines(safeDiagnosticsLogs(&server, "20", "error", "", "")),
 			"recentCore":     opsdiagnostics.RedactLogLines(safeDiagnosticsLogs(&server, "20", "debug", "core", "")),
 		},
-		LogInsights: server.GetLogInsights(200),
+		LogInsights: opsdiagnostics.RedactLogInsights(server.GetLogInsights(200)),
 	}
 
 	report.Checks = append(report.Checks, s.coreCheck(runtimeState))
