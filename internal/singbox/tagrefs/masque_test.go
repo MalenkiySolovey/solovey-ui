@@ -50,7 +50,7 @@ func TestMASQUEProfileDetourUsesExistingDependencyGraph(t *testing.T) {
 			if !registry.Resolve("outbounds", "masque").Available() {
 				wantErr = "" // unavailable history does not participate in runtime validation
 			}
-			err := ValidateTransportDownloadReferences(tc.rows, tc.endpoints)
+			err := ValidateTransportReferences(tc.rows, tc.endpoints)
 			if wantErr == "" {
 				if err != nil {
 					t.Fatal(err)

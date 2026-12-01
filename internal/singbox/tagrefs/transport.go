@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/MalenkiySolovey/solovey-ui/core/registry"
 )
 
 func transportDownloadDetour(options map[string]any) string {
@@ -16,16 +17,32 @@ func transportDownloadDetour(options map[string]any) string {
 	return detour
 }
 
-// Split download legs borrow the existing outbound/endpoint namespace. The
-// reference scanner remains the authority for edges, including group policy.
-func ValidateTransportDownloadReferences(rows []model.Outbound, endpoints []model.Endpoint) error {
+func masqueProfileDetour(kind string, options map[string]any) string {
+	if kind != "masque" {
+		return ""
+	}
+	profile, _ := options["profile"].(map[string]any)
+	detour, _ := profile["detour"].(string)
+	return detour
+}
+
+// Split downloads and MASQUE profile registration borrow the existing
+// outbound/endpoint namespace. The reference scanner owns dependency edges.
+func ValidateTransportReferences(rows []model.Outbound, endpoints []model.Endpoint) error {
 	byTag := make(map[string]model.Outbound, len(rows)+len(endpoints))
 	endpointTags := make(map[string]bool, len(endpoints))
-	var roots []string
+	type detourReference struct{ tag, path, target string }
+	var roots []detourReference
+	masqueAvailable := registry.Resolve("outbounds", "masque").Available()
 	for _, row := range rows {
 		byTag[row.Tag] = row
-		if transportDownloadDetour(optionsMapOf(row.Options)) != "" {
-			roots = append(roots, row.Tag)
+		options := optionsMapOf(row.Options)
+		if detour := transportDownloadDetour(options); detour != "" {
+			roots = append(roots, detourReference{row.Tag, "transport.download.detour", detour})
+		}
+		// Preserve inactive MASQUE definitions when running another Core.
+		if detour := masqueProfileDetour(row.Type, options); masqueAvailable && detour != "" {
+			roots = append(roots, detourReference{row.Tag, "profile.detour", detour})
 		}
 	}
 	if len(roots) == 0 {
@@ -36,9 +53,8 @@ func ValidateTransportDownloadReferences(rows []model.Outbound, endpoints []mode
 		endpointTags[row.Tag] = true
 	}
 	for _, root := range roots {
-		target := transportDownloadDetour(optionsMapOf(byTag[root].Options))
-		if _, found := byTag[target]; !found {
-			return fmt.Errorf("TRANSPORT_DETOUR_MISSING: select an existing outbound or endpoint")
+		if _, found := byTag[root.target]; !found {
+			return fmt.Errorf("TRANSPORT_DETOUR_MISSING: outbound %q (%s) must select an existing outbound or endpoint", root.tag, root.path)
 		}
 	}
 	state := make(map[string]uint8)
@@ -90,7 +106,7 @@ func ValidateTransportDownloadReferences(rows []model.Outbound, endpoints []mode
 		return nil
 	}
 	for _, root := range roots {
-		if err := visit(root, 0); err != nil {
+		if err := visit(root.tag, 0); err != nil {
 			return err
 		}
 	}

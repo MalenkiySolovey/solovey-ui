@@ -252,5 +252,5 @@ func validateTransportReferences(db *gorm.DB) error {
 			return err
 		}
 	}
-	return tagrefs.ValidateTransportDownloadReferences(rows, endpoints)
+	return tagrefs.ValidateTransportReferences(rows, endpoints)
 }
