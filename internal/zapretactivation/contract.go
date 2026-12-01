@@ -248,10 +248,11 @@ const (
 type DNSFamily = IPFamily
 
 type DNSPathRequirement struct {
-	Port     uint16    `json:"port"`
-	Family   DNSFamily `json:"family,omitempty"`
-	QUIC     bool      `json:"quic,omitempty"`
-	PlainUDP bool      `json:"plainUDP,omitempty"` // UDP with same-detour TCP retry on truncation.
+	Port         uint16    `json:"port"`
+	Family       DNSFamily `json:"family,omitempty"`
+	QUIC         bool      `json:"quic,omitempty"`
+	PlainUDP     bool      `json:"plainUDP,omitempty"`     // UDP with same-detour TCP retry on truncation.
+	DatagramOnly bool      `json:"datagramOnly,omitempty"` // UDP without QUIC or a TCP retry.
 }
 
 func (r Request) Equal(other Request) bool {

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/MalenkiySolovey/solovey-ui/core/registry"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 )
 
@@ -84,6 +85,25 @@ func TestZapretDNSAdmissionDoesNotChangeTLSVerification(t *testing.T) {
 				t.Fatalf("TLS option changed the packet scope or candidate: %v, %v", got, err)
 			}
 		})
+	}
+}
+
+func TestZapretDNSCryptUnavailableDoesNotRequireAProtectedSocket(t *testing.T) {
+	if registry.Resolve("dns", "sdns").Available() {
+		t.Skip("DNSCrypt is compiled into this provider")
+	}
+	const inactive = `{"type":"sdns","tag":"history","stamp":"sdns://preserved","detour":"direct"}`
+	const plain = `{"type":"tcp","tag":"active","server":"192.0.2.1"}`
+	config := []byte(`{"dns":{"final":"active","servers":[` + plain + `,` + inactive + `]}}`)
+	if got, err := ZapretDNSRequirements(config, map[string]bool{"direct": true}); err != nil || len(got) != 0 {
+		t.Fatalf("inactive DNS demanded a socket: %v, %v", got, err)
+	}
+	if _, _, err := ProjectDNSCapabilities(config); err != nil {
+		t.Fatalf("preserved inactive DNS was rejected: %v", err)
+	}
+	config = []byte(`{"dns":{"final":"history","servers":[` + plain + `,` + inactive + `]}}`)
+	if _, _, err := ProjectDNSCapabilities(config); err == nil || !strings.Contains(err.Error(), "dns_final_unavailable") {
+		t.Fatalf("inactive DNS final silently changed: %v", err)
 	}
 }
 

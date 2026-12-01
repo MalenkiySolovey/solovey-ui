@@ -7,6 +7,7 @@ import (
 	"reflect"
 
 	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+	"github.com/MalenkiySolovey/solovey-ui/core/registry"
 	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
 	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	C "github.com/sagernet/sing-box/constant"
@@ -63,6 +64,8 @@ func zapretDialedDNS(kind string) bool {
 	switch kind {
 	case C.DNSTypeTCP, C.DNSTypeUDP, C.DNSTypeHTTPS, C.DNSTypeTLS, C.DNSTypeQUIC, C.DNSTypeHTTP3:
 		return true
+	case "sdns":
+		return registry.Resolve("dns", kind).Available()
 	default:
 		return false
 	}
@@ -92,6 +95,7 @@ func zapretDNSRequirements(config []byte, selected map[string]bool, withQUIC boo
 		}
 		var need zapretactivation.DNSPathRequirement
 		kind := dnsString(server, "type")
+		ip, _ := netip.ParseAddr(dnsString(server, "server"))
 		switch kind {
 		case C.DNSTypeTCP, C.DNSTypeUDP:
 			need.Port = 53
@@ -100,14 +104,27 @@ func zapretDNSRequirements(config []byte, selected map[string]bool, withQUIC boo
 			need.Port = 443
 		case C.DNSTypeTLS, C.DNSTypeQUIC:
 			need.Port = 853
+		case "sdns":
+			// Capability projection separately rejects references to inactive DNS.
+			// An inactive, preserved stamp has no socket to admit on this Core.
+			if !zapretDialedDNS(kind) {
+				continue
+			}
+			endpoint, ok := dnsCryptStampEndpoint(dnsString(server, "stamp"))
+			if !ok {
+				return nil, fail("stamp", "dns_zapret_dnscrypt_stamp_invalid", "Select a direct DNSCrypt stamp with a resolver IP address and UDP port for the protected Direct.")
+			}
+			ip = endpoint.Addr()
+			need.Port = endpoint.Port()
+			need.DatagramOnly = true
 		default:
-			return nil, fail("detour", "dns_zapret_transport_unsupported", "Select a remote TCP, UDP, DoH, DoT, DoQ or DoH3 transport for an enabled Zapret Direct.")
+			return nil, fail("detour", "dns_zapret_transport_unsupported", "Select a compatible dialed DNS transport for the enabled Zapret Direct. This transport has no qualified direct packet scope.")
 		}
 		need.QUIC = kind == C.DNSTypeQUIC || kind == C.DNSTypeHTTP3
 		if need.QUIC && !withQUIC {
 			return nil, fail("detour", "dns_zapret_quic_unavailable", "This Core build does not support DoQ or DoH3.")
 		}
-		if raw, ok := server["server_port"]; ok {
+		if raw, ok := server["server_port"]; ok && kind != "sdns" {
 			var override uint16
 			if json.Unmarshal(raw, &override) != nil {
 				return nil, fail("server_port", "dns_zapret_port_invalid", "Select a valid port for the protected DNS server.")
@@ -116,7 +133,7 @@ func zapretDNSRequirements(config []byte, selected map[string]bool, withQUIC boo
 				need.Port = override
 			}
 		}
-		if ip, err := netip.ParseAddr(dnsString(server, "server")); err == nil {
+		if ip.IsValid() {
 			need.Family = zapretactivation.DNSFamilyIPv4
 			if ip.Unmap().Is6() {
 				need.Family = zapretactivation.DNSFamilyIPv6

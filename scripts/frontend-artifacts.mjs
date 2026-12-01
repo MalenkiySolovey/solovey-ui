@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
-import {createHash} from 'node:crypto'
+import {createHash,randomUUID} from 'node:crypto'
 import {gunzipSync} from 'node:zlib'
 import {fileURLToPath} from 'node:url'
 import {inspectDist, verifyDist, publishAssets} from './frontend-assets.mjs'
@@ -109,8 +109,19 @@ export async function frontendBlob(pin, filename, trustedHash, {root=productRoot
   if(fs.existsSync(target)) {const stat=fs.lstatSync(target);assert.ok(stat.isFile()&&!stat.isSymbolicLink()&&stat.size<=32*1024*1024,'unsafe Frontend cache blob');const bytes=fs.readFileSync(target);assert.equal(sha256(bytes),trustedHash,'cached Frontend blob changed');return bytes}
   assert.ok(!offline,'accepted Frontend artifact unavailable in offline cache: '+trustedHash)
   const url='https://github.com/MalenkiySolovey/solovey-frontend/releases/download/v'+pin.version+'/'+filename
-  const response=await fetch(url,{signal:AbortSignal.timeout(60000)})
-  assert.ok(response.ok,'Frontend artifact download failed: '+response.status)
+  const signal=AbortSignal.timeout(60000)
+  let response=await fetch(url,{signal})
+  if(response.status===618){
+    // A release asset redirect can expire. Request a fresh redirect for the same pinned asset.
+    await response.body?.cancel().catch(()=>{})
+    const fresh=new URL(url)
+    fresh.searchParams.set('retry',randomUUID())
+    response=await fetch(fresh,{signal,cache:'no-store'})
+  }
+  if(!response.ok){
+    await response.body?.cancel().catch(()=>{})
+    assert.fail('Frontend artifact download failed: '+response.status)
+  }
   const chunks=[];let size=0
   for await(const chunk of response.body){size+=chunk.length;assert.ok(size<=32*1024*1024,'Frontend download exceeds bound');chunks.push(chunk)}
   const bytes=Buffer.concat(chunks);assert.equal(sha256(bytes),trustedHash,'downloaded Frontend blob SHA256 mismatch')

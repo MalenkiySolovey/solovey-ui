@@ -20,12 +20,32 @@ import (
 )
 
 const zapretOption = "zapret"
+const zapretBindingRevisionField = "zapretBindingRevision"
 
 var (
-	ErrZapretPacketPathUnqualified = errors.New("ZAPRET_PACKET_PATH_UNQUALIFIED: a ready installed Zapret profile is required for this outbound")
-	errZapretBindingInvalid        = errors.New("ZAPRET_BINDING_INVALID: expected an outbound strategy binding")
-	errZapretChangeRequired        = errors.New("ZAPRET_BINDING_EDIT_REQUIRED: include the binding explicitly when editing the outbound")
+	ErrZapretPacketPathUnqualified   = errors.New("ZAPRET_PACKET_PATH_UNQUALIFIED: a ready installed Zapret profile is required for this outbound")
+	errZapretBindingInvalid          = errors.New("ZAPRET_BINDING_INVALID: expected an outbound strategy binding")
+	errZapretChangeRequired          = errors.New("ZAPRET_BINDING_EDIT_REQUIRED: include the binding explicitly when editing the outbound")
+	errZapretBindingRevisionConflict = errors.New("ZAPRET_BINDING_REVISION_CONFLICT: Zapret binding changed. Refresh Outbounds and reopen the editor before saving")
 )
+
+func zapretBindingRevision(row model.Outbound, raw json.RawMessage) string {
+	// This precondition covers attachment intent, not unrelated protocol edits or credentials.
+	return fmt.Sprintf("%x", sha256.Sum256(fmt.Appendf(nil, "%d\n%q\n%q\n%s", row.Id, row.Tag, row.Type, raw)))
+}
+
+func checkZapretBindingRevision(row model.Outbound, expected string) error {
+	var fields map[string]json.RawMessage
+	if len(row.Options) != 0 {
+		if err := json.Unmarshal(row.Options, &fields); err != nil {
+			return err
+		}
+	}
+	if zapretBindingRevision(row, fields[zapretOption]) != expected {
+		return errZapretBindingRevisionConflict
+	}
+	return nil
+}
 
 // zapretOptions reads the attachment retained in the Outbound's desired options.
 // It never needs the optional component, including when validating a backup.
