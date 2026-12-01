@@ -76,13 +76,13 @@ func TestParseRejectsMalformedOrUnboundedEvidence(t *testing.T) {
 }
 
 func TestParseToleratesUnrelatedNetworkNamespaceMount(t *testing.T) {
-	const netns = "50 44 0:4 net:[4026532568] /run/netns/r8b1 rw shared:12 - nsfs nsfs rw\n"
+	const netns = "50 44 0:4 net:[4026532568] /run/netns/unrelated rw shared:12 - nsfs nsfs rw\n"
 	data := []byte(fixture + netns)
 	fact, err := ParseUniqueMount(data, "/run/solovey-ui/server-protection")
 	if err != nil || fact.MountID != 45 {
 		t.Fatalf("namespace mount changed runtime backing evidence: %#v, %v", fact, err)
 	}
-	if _, err := Parse(data, "/run/netns/r8b1"); err == nil {
+	if _, err := Parse(data, "/run/netns/unrelated"); err == nil {
 		t.Fatal("namespace handle was accepted as filesystem backing")
 	}
 	for _, record := range []string{
