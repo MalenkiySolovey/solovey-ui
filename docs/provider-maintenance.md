@@ -50,17 +50,13 @@ profiles, including retained OpenWrt-compatible FriendlyWrt ARM64 deployments.
 An OS-specific feature limitation belongs in capability facts; it must not
 disable the entire Provider or introduce an OS-specific provider identity.
 
-Linux amd64 full/core is the currently qualified Extended subset. Linux release
-build selection now covers all seven existing architectures in both profiles,
-retaining each architecture's existing Naive and compiler contract. Build
-selection is not final R7 platform acceptance. Production paths require focused
-cross-build and package proof, then bounded runtime qualification after semantic parity settles.
-Record exact build/dependency/packaging blockers; cross-compilation alone does
-not prove installation, lifecycle or physical hardware. R7 completion requires
-every existing intended target to be accounted for and platform capability gaps
-to preserve stored data. Public stable v2026.4.1 contains no Extended packages.
-Use the explicit flag only with a complete published version that supplies the
-selected flavor.
+The initial Extended runtime qualification covered Linux amd64 in both profiles.
+Linux release builds select from the targets in `scripts/release-targets.json`,
+retaining each architecture's Naive and compiler contract. A build or package
+check does not prove installation, lifecycle behavior or physical hardware.
+Unsupported platform capabilities must preserve stored configuration. Public
+stable v2026.4.1 contains no Extended packages. Use the explicit flag only with
+a complete published version that supplies the selected flavor.
 
 The canonical OpenWrt stage and APK producer accept `--core-provider
 shtorm-extended`; omission retains Official. Both existing target profiles use
@@ -140,8 +136,7 @@ At startup a pending authenticated root checkpoint requires a hold even when
 the application's corresponding history is missing. Missing history cannot
 reconstruct trusted application authority or synthesize successful recovery.
 A Panel version change requires the canonical Backup/Restore
-maintenance path and is rejected by this entry point until that integration is
-qualified. This boundary is not a claim that the full R7 lifecycle is complete.
+maintenance path and is rejected by this entry point.
 
 ## Root recovery and service control
 
@@ -222,8 +217,8 @@ retained SQLite hold, so its HTTP response need not write through that hold.
 
 ## Worker lifetime review
 
-The two added foundation-budget sites are individually reviewed additions; the
-R1 baseline identity and legacy inventory remain unchanged.
+The two foundation-budget sites are individually reviewed additions; the
+baseline identity and legacy inventory remain unchanged.
 
 - `APP.startUpdateMaintenanceWatchdog` owns exactly one launch after web,
   subscriptions, component startup and initial Update reconciliation. App stop
@@ -248,7 +243,7 @@ R1 baseline identity and legacy inventory remain unchanged.
   database contents.
 
 The Root service binding admits three additional, individually reviewed budget
-sites, preserving the existing R1 budget and observations:
+sites, preserving the existing baseline budget and observations:
 
 - The existing `run` authority watcher launch now closes a completion channel.
   All broker exits cancel and join that worker. It receives the one bound
@@ -263,9 +258,9 @@ sites, preserving the existing R1 budget and observations:
   then executes fixed service control with a twenty-second parent deadline.
   It no longer signals a caller-selected PID or kills its own process.
 
-This is source/unit ownership evidence. Actual executable restart, supported
-platform/package qualification, Classic/Nexus workflow coverage and the full R7
-semantic/UI parity matrix remain separate acceptance gates.
+These checks establish source and unit-test ownership. Actual executable
+restart, platform and package behavior, and Classic/Nexus workflows require
+separate qualification.
 
 ## Sudoku credential ownership
 

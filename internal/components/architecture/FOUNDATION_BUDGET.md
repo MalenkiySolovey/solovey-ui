@@ -39,7 +39,9 @@ Extended/QUIC registration and an Official unavailable fact. Direct fallback
 selection, ownership and budget count remain unchanged; the old exact digest
 is retired without regenerating the legacy inventory.
 
-R1 source: `bb306959fe17f49bfcb201cb69eb39cf7f7e4030`. The external R1 evidence is under workspace `.artifacts/architecture-stabilization-r1/`: final report, ownership map, lifecycle audit and `09-ratchet/legacy-baseline.json` (source inventory digest `3a366e7ae6c1c04d919988807f07ca9e6b01ac564bd083e5b88d23bde6e01301`). R1's 627 lexical candidates remain advisory; they are not imported as 627 exceptions.
+The immutable baseline source is `bb306959fe17f49bfcb201cb69eb39cf7f7e4030`
+with inventory digest `3a366e7ae6c1c04d919988807f07ca9e6b01ac564bd083e5b88d23bde6e01301`.
+The 627 lexical candidates from that review are advisory, not budget exceptions.
 
 Run `go test ./internal/components/architecture` and, after `npm ci --prefix frontend`, `node --test scripts/audit/architecture-policy.test.mjs` plus `node scripts/audit/architecture-policy.mjs`. Existing Backend/profile/race CI runs the Go tests; CI Frontend runs the frontend guard.
 
@@ -52,7 +54,7 @@ The Go inventory parses every production Go file (including cronjob, all build t
 | OS exec | Only the six existing semantic execution owner packages allowed. Existing trusted executable mechanism test remains required. |
 | Root RPC | Named Request types in ops/Protection helper contracts cannot gain command/argv/shell/env/environment/serviceName fields. Read-only process facts and anonymous procd observation responses are not mutation requests. Existing typed operation schemas remain unchanged. |
 | Component model mutations | Exact mutation expressions in adapters importing canonical core models, GORM or SQLite require owner review; raw Table mutation chains are also covered. Existing owner-local repositories, Import destination writes, Remote Outbound materialization, Paid grant/store writes and contribution wiring are retained compatibility seams. This does not assert every matched method is foreign; owner-local SQL is legitimate. A new write must use an owner port, or document and test its ownership explicitly. |
-| Worker lifetime | Every goroutine launch and time ticker creation is frozen. Full launch/closure AST is bound. Existing scheduler, managed notifier/refresh, HTTP serving, cancellation/drain and owner recovery mechanisms are reviewed in R1's lifecycle audit. A new worker needs bounded/cancel/join owner evidence before admission. |
+| Worker lifetime | Every goroutine launch and time ticker creation is frozen. Full launch/closure AST is bound. The baseline review covers the existing scheduler, managed notifier/refresh, HTTP serving, cancellation/drain and owner recovery mechanisms. A new worker needs bounded/cancel/join owner evidence before admission. |
 | Shadow Node config | Reserved NodeRouting/NodeDNS/NodeInboundConfig/NodeOutboundConfig declarations rejected; existing site artifact/target metadata remains legitimate. This is a bounded schema guard, not a claim to infer arbitrary dataflow. |
 | Direct policy | New Go Direct literals/failover constants require policy review of the full containing declaration. Existing explicit selection/defaults/import mappings and unrelated Fallback exposure mode literals are permitted exact sites. Frontend TypeScript/Vue AST guards ||, ?? and conditional Direct fallbacks. Six inspected sites are retained: Failover omitted-final for SEC-2; the existing Rule editor outbound default; Inbound draft transport default (not an egress policy); RegionalPresetDrawer's visible Direct outbound selection; preset direction inversion and read projection of existing rule-set tags. These extra AST candidates are not automatically security findings. |
 

@@ -75,6 +75,6 @@ SSM storage, authenticated parent owner, private API and runtime log wire values
 commits, checksums, licenses and complete replayable patches. Verify it with
 `node scripts/extended-integration-provenance.mjs check`.
 
-Field capabilities, maintenance transition, artifact trust, semantic/UI parity
-and supported-device qualification remain separate R7 gates. Explicit developer
-build selection does not make a provider switch or production artifact available.
+Field capabilities, maintenance transitions, artifact trust, UI behavior and
+device qualification require separate evidence. Explicit developer build
+selection does not make a provider switch or production artifact available.

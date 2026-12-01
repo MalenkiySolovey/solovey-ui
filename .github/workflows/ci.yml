@@ -276,8 +276,19 @@ jobs:
             echo "Extended Core depends on optional backend packages" >&2
             exit 1
           fi
+          go list -deps -json=ImportPath,Imports,ImportMap,Standard -tags "$EXTENDED_TAGS" main.go > "$RUNNER_TEMP/extended-package-full.json"
+          go list -deps -json=ImportPath,Imports,ImportMap,Standard -tags "$EXTENDED_TAGS,minimal" main.go > "$RUNNER_TEMP/extended-package-core.json"
           go build -tags "$EXTENDED_TAGS" -o "$RUNNER_TEMP/solovey-extended-full${{ runner.os == 'Windows' && '.exe' || '' }}" main.go
           go build -tags "$EXTENDED_TAGS,minimal" -o "$RUNNER_TEMP/solovey-extended-core${{ runner.os == 'Windows' && '.exe' || '' }}" main.go
+      - name: Upload Extended package graphs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: extended-package-graph-${{ runner.os }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/extended-package-full.json
+            ${{ runner.temp }}/extended-package-core.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Probe native target validation in both actual binary profiles
         shell: bash
         run: |
@@ -612,7 +623,7 @@ jobs:
         run: node --test scripts/quic-integration-provenance.test.mjs
       - name: Pinned transport-owner race regressions
         run: go test -race -count=1 -timeout=3m github.com/sagernet/sing-quic github.com/sagernet/sing-quic/tuic
-      - name: Authenticated QUIC runtime and Wave 3 identity race regressions
+      - name: Authenticated QUIC runtime and inbound identity race regressions
         run: go test -race -p 1 -count=1 -timeout=3m -tags with_quic ./core/runtime ./core/inboundidentity ./core/tracker ./core/registry
       - name: Shared scoped API contracts
         run: go test -race -p 1 -count=1 -timeout=3m -tags with_quic -run TestRuntime ./api
@@ -623,10 +634,21 @@ jobs:
         shell: bash
         run: |
           tags=with_quic,with_grpc,with_utls,with_acme,with_gvisor,with_tailscale
+          go list -mod=readonly -deps -json=ImportPath,Imports,ImportMap,Standard -tags "$tags" main.go > "$RUNNER_TEMP/official-package-full.json"
+          go list -mod=readonly -deps -json=ImportPath,Imports,ImportMap,Standard -tags "$tags,minimal" main.go > "$RUNNER_TEMP/official-package-core.json"
           go build -mod=readonly -tags "$tags" -o "$RUNNER_TEMP/solovey-official-full${{ runner.os == 'Windows' && '.exe' || '' }}" main.go
           go build -mod=readonly -tags "$tags,minimal" -o "$RUNNER_TEMP/solovey-official-core${{ runner.os == 'Windows' && '.exe' || '' }}" main.go
           go run -mod=readonly -tags "$tags" ./tests/core-target-check "$RUNNER_TEMP/solovey-official-full${{ runner.os == 'Windows' && '.exe' || '' }}" sing-box
           go run -mod=readonly -tags "$tags" ./tests/core-target-check "$RUNNER_TEMP/solovey-official-core${{ runner.os == 'Windows' && '.exe' || '' }}" sing-box
+      - name: Upload Official package graphs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: official-package-graph-${{ runner.os }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/official-package-full.json
+            ${{ runner.temp }}/official-package-core.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Inspect Official binaries inside canonical archives without execution
         shell: bash
         run: |
