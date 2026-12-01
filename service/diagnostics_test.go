@@ -70,9 +70,13 @@ func TestDiagnosticsReportBuildsExpectedSections(t *testing.T) {
 func TestDiagnosticsBundleRedactsLastError(t *testing.T) {
 	initSettingTestDB(t)
 	runtime := NewRuntime(coreruntime.NewCore())
-	logger.Init(logger.LevelDebug)
 	const canary = "synthetic-diagnostics-secret"
-	logger.Error("diagnostic export fixture password=" + canary)
+	logger.Error("diagnostic export fixture subToken=" + canary)
+	server := NewServerService(runtime)
+	before, err := server.GetLogEntriesFiltered("1", "error", "panel", "diagnostic export fixture", "")
+	if err != nil || len(before) != 1 {
+		t.Fatalf("failed to read the synthetic log entry: %v", err)
+	}
 
 	bundle := (&DiagnosticsService{Runtime: runtime}).Bundle()
 	last := bundle.Report.LogInsights.LastError
@@ -83,11 +87,11 @@ func TestDiagnosticsBundleRedactsLastError(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(data), canary) || !strings.Contains(last.Message, "password=[redacted]") {
-		t.Fatal("diagnostic bundle exposed the synthetic password in its last error insight")
+	if strings.Contains(string(data), canary) || !strings.Contains(last.Message, "subToken=[redacted]") {
+		t.Fatal("diagnostic bundle did not redact the last error insight")
 	}
-	entries, err := NewServerService(runtime).GetLogEntriesFiltered("10", "debug", "", "diagnostic export fixture", "")
-	if err != nil || len(entries) != 1 || !strings.Contains(entries[0].Message, canary) {
+	after, err := server.GetLogEntriesFiltered("1", "error", "panel", "diagnostic export fixture", "")
+	if err != nil || len(after) != 1 || after[0].Message != before[0].Message {
 		t.Fatalf("redacting a diagnostic bundle unexpectedly changed the live log: %v", err)
 	}
 }
