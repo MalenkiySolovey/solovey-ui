@@ -60,6 +60,35 @@ test('Product archive trust rejects missing/wrong digest and untrusted format',(
 test('Product offline resolution never downloads missing inputs',async t=>{
  const root=fixture(t);await assert.rejects(()=>frontendBlob(pin,pin.sourceArchive.filename,pin.sourceArchive.sha256,{root,cache:root,offline:true}),/offline cache/)
 })
+test('Product retries a failed release asset redirect once without weakening digest checks',async t=>{
+ const bytes=Buffer.from('expected pinned bytes'), digest=sha256(bytes), filename=pin.sourceArchive.filename
+ for(const [name,status,body,expectedError] of [
+  ['fresh redirect',200,bytes,null],
+  ['different bytes',200,Buffer.from('unexpected bytes'),/SHA256 mismatch/],
+  ['persistent failure',618,null,/download failed: 618/],
+ ]) await t.test(name,async t=>{
+  const root=fixture(t), requests=[]
+  let cancelled=0
+  t.mock.method(globalThis,'fetch',async (input,options)=>{
+   requests.push({url:new URL(input),options})
+   if(requests.length===2&&status===200)return new Response(body)
+   return {ok:false,status:618,body:new ReadableStream({cancel(){cancelled++}})}
+  })
+  const download=frontendBlob(pin,filename,digest,{root,cache:root,offline:false})
+  if(expectedError)await assert.rejects(download,expectedError)
+  else assert.deepEqual(await download,bytes)
+  assert.equal(requests.length,2)
+  const [first,retry]=requests
+  assert.equal(first.url.search,'')
+  assert.equal(retry.url.origin,first.url.origin)
+  assert.equal(retry.url.pathname,first.url.pathname)
+  assert.ok(retry.url.searchParams.get('retry'))
+  assert.equal(retry.options.cache,'no-store')
+  assert.equal(retry.options.signal,first.options.signal)
+  assert.equal(cancelled,status===618?2:1)
+  assert.equal(fs.existsSync(path.join(root,'blobs',digest)),!expectedError)
+ })
+})
 test('Product rejects changed cached bytes and a cache symlink',async t=>{
  const root=fixture(t);fs.mkdirSync(path.join(root,'blobs'));fs.writeFileSync(path.join(root,'blobs',pin.sourceArchive.sha256),'untrusted')
  await assert.rejects(()=>frontendBlob(pin,pin.sourceArchive.filename,pin.sourceArchive.sha256,{root,cache:root,offline:true}),/changed/)
