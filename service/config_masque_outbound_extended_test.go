@@ -5,12 +5,72 @@ package service
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/MalenkiySolovey/solovey-backend/storage/model"
 	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
 	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
 )
+
+func TestMASQUEProfileDetourSurvivesProjectionAndGuardsTagMutations(t *testing.T) {
+	initSettingTestDB(t)
+	seedConfigBlobForHotReloadTest(t, json.RawMessage(`{"log":{"disabled":true},"outbounds":[{"type":"direct","tag":"direct"}]}`))
+	svc, _, _ := newHotReloadConfigService(t)
+	save := func(action, data string) error {
+		_, err := svc.Save("outbounds", action, json.RawMessage(data), "", "admin", "fixture.invalid")
+		return err
+	}
+	if err := save("new", `{"type":"direct","tag":"bootstrap"}`); err != nil {
+		t.Fatal(err)
+	}
+	if err := save("new", `{"type":"masque","tag":"tunnel","detour":"direct","profile":{"detour":"bootstrap"},"use_l4_proxy":true}`); err != nil {
+		t.Fatal(err)
+	}
+	db := dbsqlite.DB()
+	var target model.Outbound
+	if err := db.Where("tag = ?", "bootstrap").First(&target).Error; err != nil {
+		t.Fatal(err)
+	}
+	renamed, err := json.Marshal(map[string]any{"id": target.Id, "type": "direct", "tag": "bootstrap-new"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ action, data string }{{"edit", string(renamed)}, {"del", `"bootstrap"`}} {
+		if err := save(tc.action, tc.data); err == nil || !strings.Contains(err.Error(), "profile.detour") {
+			t.Fatalf("%s error = %v, want profile.detour reference", tc.action, err)
+		}
+	}
+	if err := save("new", `{"type":"masque","tag":"missing","profile":{"detour":"unknown"}}`); err == nil || !strings.Contains(err.Error(), "TRANSPORT_DETOUR_MISSING") {
+		t.Fatalf("missing profile detour error = %v", err)
+	}
+	var count int64
+	if err := db.Model(&model.Outbound{}).Where("tag IN ?", []string{"bootstrap-new", "missing"}).Count(&count).Error; err != nil || count != 0 {
+		t.Fatalf("rejected mutations persisted: count=%d err=%v", count, err)
+	}
+	config, err := svc.GetConfig("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var projected struct {
+		Outbounds []struct {
+			Tag     string `json:"tag"`
+			Detour  string `json:"detour"`
+			Profile struct {
+				Detour string `json:"detour"`
+			} `json:"profile"`
+		} `json:"outbounds"`
+	}
+	if err := json.Unmarshal(*config, &projected); err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range projected.Outbounds {
+		if row.Tag == "tunnel" && row.Detour == "direct" && row.Profile.Detour == "bootstrap" {
+			return
+		}
+	}
+	t.Fatal("runtime projection lost or conflated the relay and profile detours")
+}
 
 func TestMASQUEProfileCredentialsRetainTheirNestedOwner(t *testing.T) {
 	initSettingTestDB(t)
