@@ -11,6 +11,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -40,6 +41,7 @@ func TestNaiveFixedSocketHandoff(t *testing.T) {
 				if err := peer.core.StartWithBindings(peer.raw(), quicBindings(7, 9)); err != nil {
 					t.Fatal(err)
 				}
+				t.Cleanup(func() { stopNaiveH2Peer(t, peer) })
 			}
 			for _, allow := range []bool{true, false} {
 				t.Run(fmt.Sprintf("allow=%t", allow), func(t *testing.T) {
@@ -83,10 +85,10 @@ func TestNaiveFixedSocketHandoff(t *testing.T) {
 					if err == nil {
 						_, err = io.ReadFull(stream, echoed[:])
 					}
-				t.Logf("observed %d IPv4 handoffs of protocol %d; echo error: %v", calls.Load(), mode.protocol, err)
-				if calls.Load() < 1 {
-					t.Fatal("native engine never passed the selected socket to protect_path")
-				}
+					t.Logf("observed %d IPv4 handoffs of protocol %d; echo error: %v", calls.Load(), mode.protocol, err)
+					if calls.Load() < 1 {
+						t.Fatal("native engine never passed the selected socket to protect_path")
+					}
 					if allow && (err != nil || string(echoed[:]) != nonce) {
 						t.Fatalf("selected echo: %q, %v", echoed, err)
 					}
@@ -96,6 +98,47 @@ func TestNaiveFixedSocketHandoff(t *testing.T) {
 				})
 			}
 		})
+	}
+}
+
+func stopNaiveH2Peer(t *testing.T, peer *quicFixture) {
+	t.Helper()
+	address := net.JoinHostPort("127.0.0.1", strconv.Itoa(peer.port))
+	if err := peer.core.Stop(); err != nil {
+		// The pinned Extended H2 server and its listener both close the same
+		// TCP listener. Keep that exact fixture warning visible, not other errors.
+		if !isOnlyClosedNaiveH2Listener(err, address) {
+			t.Errorf("stop the H2 peer: %v", err)
+			return
+		}
+		t.Logf("H2 fixture reported an already-closed listener: %v", err)
+	}
+	conn, err := net.DialTimeout("tcp4", address, time.Second)
+	if conn != nil {
+		_ = conn.Close()
+	}
+	if !errors.Is(err, unix.ECONNREFUSED) {
+		t.Errorf("H2 peer socket after stop: got %v, want connection refused", err)
+	}
+}
+
+func isOnlyClosedNaiveH2Listener(err error, address string) bool {
+	switch wrapped := err.(type) {
+	case *net.OpError:
+		return wrapped.Op == "close" && wrapped.Net == "tcp" && wrapped.Addr != nil &&
+			wrapped.Addr.String() == address && errors.Is(wrapped.Err, net.ErrClosed)
+	case interface{ Unwrap() []error }:
+		causes := wrapped.Unwrap()
+		for _, cause := range causes {
+			if !isOnlyClosedNaiveH2Listener(cause, address) {
+				return false
+			}
+		}
+		return len(causes) > 0
+	case interface{ Unwrap() error }:
+		return isOnlyClosedNaiveH2Listener(wrapped.Unwrap(), address)
+	default:
+		return false
 	}
 }
 
