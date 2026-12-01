@@ -506,3 +506,12 @@ effective mark together with the admitted generation mark. The adapter restores
 the original network manager after construction. The existing `direct` fallback
 uses the ordinary context and the same options. Its selection stays with the
 outbound manager. Record the new digest for this existing `NewBox` declaration.
+
+## MASQUE profile detour references
+
+The existing outbound reference scanner now reports an explicitly configured
+MASQUE `profile.detour` as a separate eager reference. The Outbounds owner
+validates it in the existing reference graph during edits. This adds no default
+detour and does not change the scanner's treatment of the reserved Failover
+`direct` and `reject` finals. Replace only the scanner digest; the number of
+policy sites is unchanged.
