@@ -26,7 +26,7 @@ var (
 	ErrZapretPacketPathUnqualified   = errors.New("ZAPRET_PACKET_PATH_UNQUALIFIED: a ready installed Zapret profile is required for this outbound")
 	errZapretBindingInvalid          = errors.New("ZAPRET_BINDING_INVALID: expected an outbound strategy binding")
 	errZapretChangeRequired          = errors.New("ZAPRET_BINDING_EDIT_REQUIRED: include the binding explicitly when editing the outbound")
-	errZapretBindingRevisionConflict = errors.New("ZAPRET_BINDING_REVISION_CONFLICT: Zapret binding changed. Refresh Outbounds and reopen the editor before saving.")
+	errZapretBindingRevisionConflict = errors.New("ZAPRET_BINDING_REVISION_CONFLICT: Zapret binding changed. Refresh Outbounds and reopen the editor before saving")
 )
 
 func zapretBindingRevision(row model.Outbound, raw json.RawMessage) string {
