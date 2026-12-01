@@ -1,6 +1,7 @@
 package outbounds
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"sort"
@@ -71,29 +72,37 @@ func RegisterOptionStripKeys(owner string, keys ...string) func() {
 	}
 }
 
-func decodeSaveOutbound(data json.RawMessage) (model.Outbound, error) {
+func decodeSaveOutbound(data json.RawMessage) (model.Outbound, string, error) {
 	var raw map[string]any
 	if err := json.Unmarshal(data, &raw); err != nil {
-		return model.Outbound{}, err
+		return model.Outbound{}, "", err
 	}
 	if _, bound := raw[zapretOption]; bound && jsonvalue.StrictObject(data) != nil {
-		return model.Outbound{}, errZapretBindingInvalid
+		return model.Outbound{}, "", errZapretBindingInvalid
 	}
 	if kind, _ := raw["type"].(string); len(managedCredentialFields(kind)) != 0 && jsonvalue.StrictObject(data) != nil {
-		return model.Outbound{}, errOutboundCredentialInvalid
+		return model.Outbound{}, "", errOutboundCredentialInvalid
+	}
+	var revision string
+	if value, present := raw[zapretBindingRevisionField]; present {
+		revision, _ = value.(string)
+		if len(revision) != sha256.Size*2 || jsonvalue.StrictObject(data) != nil {
+			return model.Outbound{}, "", errZapretBindingRevisionConflict
+		}
+		delete(raw, zapretBindingRevisionField)
 	}
 	for _, key := range optionStripKeySnapshot() {
 		delete(raw, key)
 	}
 	clean, err := json.Marshal(raw)
 	if err != nil {
-		return model.Outbound{}, err
+		return model.Outbound{}, "", err
 	}
 	var outbound model.Outbound
 	if err := json.Unmarshal(clean, &outbound); err != nil {
-		return model.Outbound{}, err
+		return model.Outbound{}, "", err
 	}
-	return outbound, nil
+	return outbound, revision, nil
 }
 
 func optionStripKeySnapshot() []string {

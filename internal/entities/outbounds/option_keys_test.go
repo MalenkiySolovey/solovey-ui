@@ -11,7 +11,7 @@ func TestDecodeSaveOutboundStripsRegisteredPresentationKeys(t *testing.T) {
 	unregister := RegisterOptionStripKeys("test-component", "componentManaged")
 	t.Cleanup(unregister)
 
-	outbound, err := decodeSaveOutbound(json.RawMessage(`{"type":"direct","tag":"direct","componentManaged":true,"server":"example.com"}`))
+	outbound, _, err := decodeSaveOutbound(json.RawMessage(`{"type":"direct","tag":"direct","componentManaged":true,"server":"example.com"}`))
 	if err != nil {
 		t.Fatal(err)
 	}

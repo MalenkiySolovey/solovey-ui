@@ -36,6 +36,7 @@ func GetAll(db *gorm.DB) (*[]map[string]interface{}, error) {
 	}
 	var data []map[string]interface{}
 	for _, outbound := range outbounds {
+		var restFields map[string]json.RawMessage
 		outData := map[string]interface{}{
 			"id":        outbound.Id,
 			"sortOrder": outbound.SortOrder,
@@ -43,7 +44,6 @@ func GetAll(db *gorm.DB) (*[]map[string]interface{}, error) {
 			"tag":       outbound.Tag,
 		}
 		if outbound.Options != nil {
-			var restFields map[string]json.RawMessage
 			if err := json.Unmarshal(outbound.Options, &restFields); err != nil {
 				return nil, err
 			}
@@ -53,6 +53,7 @@ func GetAll(db *gorm.DB) (*[]map[string]interface{}, error) {
 				}
 			}
 		}
+		outData[zapretBindingRevisionField] = zapretBindingRevision(*outbound, restFields[zapretOption])
 		if len(managedCredentialFields(outbound.Type)) != 0 {
 			if err := projectManagedCredentials(*outbound, &outData); err != nil {
 				return nil, err
@@ -198,7 +199,7 @@ func save(tx *gorm.DB, act string, data json.RawMessage, coreLifecycle bool) (*s
 }
 
 func saveUpsert(tx *gorm.DB, action string, data json.RawMessage, coreLifecycle bool) (*singboxapply.Change, error) {
-	outbound, err := decodeSaveOutbound(data)
+	outbound, expectedBindingRevision, err := decodeSaveOutbound(data)
 	if err != nil {
 		return nil, err
 	}
@@ -207,6 +208,15 @@ func saveUpsert(tx *gorm.DB, action string, data json.RawMessage, coreLifecycle 
 	}
 	if err := saveeligibility.Validate(tx, action, outbound.Id, &model.Outbound{}, "outbounds", outbound.Type); err != nil {
 		return nil, err
+	}
+	previous, err := previousOutbound(tx, outbound.Id)
+	if err != nil {
+		return nil, err
+	}
+	if action == "edit" && expectedBindingRevision != "" {
+		if err := checkZapretBindingRevision(previous, expectedBindingRevision); err != nil {
+			return nil, err
+		}
 	}
 	if fact := entitycapabilities.ResolveResource("outbounds", outbound.Type, outbound.Options); !fact.Available {
 		return nil, &saveeligibility.Rejection{Capability: fact}
@@ -263,10 +273,6 @@ func saveUpsert(tx *gorm.DB, action string, data json.RawMessage, coreLifecycle 
 		if err := validateFailoverGroup(tx, outbound); err != nil {
 			return nil, err
 		}
-	}
-	previous, err := previousOutbound(tx, outbound.Id)
-	if err != nil {
-		return nil, err
 	}
 	if err := requireExplicitZapretChange(previous, outbound); err != nil {
 		return nil, err
@@ -329,7 +335,7 @@ func previousOutbound(tx *gorm.DB, id uint) (model.Outbound, error) {
 	if id == 0 {
 		return previous, nil
 	}
-	err := tx.Select("tag", "type", "options").Where("id = ?", id).Find(&previous).Error
+	err := tx.Select("id", "tag", "type", "options").Where("id = ?", id).Find(&previous).Error
 	return previous, err
 }
 
