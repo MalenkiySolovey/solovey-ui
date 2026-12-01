@@ -1,9 +1,12 @@
-# R8B1 installed admission decision
+# Installed Zapret admission and ownership
 
-## Installed Linux systemd profile
+For the current configuration and qualified transports, see
+[installed Zapret ownership](../../docs/zapret-installed.md).
 
-R8B1 qualifies one enabled Direct binding on a Full Official native-hardened
-installation, with a verified pinned `nfqws2` and a static IPv4/TCP Strategy.
+## Systemd ownership baseline
+
+The initial installed proof used one enabled Direct binding on a Full Official
+native-hardened installation with pinned `nfqws2` and a static IPv4/TCP Strategy.
 The administrator provisions the root-owned `/etc/solovey-ui/zapret.json`
 profile (`native-linux-systemd-nft-nfqueue/v1`, outbound, interface, engine
 SHA-256 and revisioned Strategy), the source-locked `nfqws2` payload under
@@ -31,7 +34,7 @@ old Core, retires the owned queue and engine, and releases the deny after
 proving that protected TCP sockets have drained. The ordinary framed broker
 and capless Panel retain their existing privilege boundaries.
 
-## Multi-Direct candidate (R8B2)
+## Shared queue for multiple Directs
 
 `Routing → Outbound binding → Zapret strategy revision → Planner → broker →
 Core protect_path → one NFQUEUE → mark-filtered nfqws2 profiles`.

@@ -1,6 +1,6 @@
 # Foundation regression budget
 
-The R8B2 `validateEncryptedDNSDetours` entry is a read-only DNS-owner check:
+The `validateEncryptedDNSDetours` entry is a read-only DNS-owner check:
 the pinned Official dialer rejects an empty Direct at first use. Detect this
 before committing an edit that would retire the serving generation. A selected
 Zapret binding gets its nonempty dialer from actual broker admission at startup;
@@ -441,7 +441,7 @@ worker/ticker entries from `api/realtime/handler.go` to
 bounded ping context and connection close behavior are unchanged. No worker is
 added; the base, cardinality and every unrelated budget entry remain unchanged.
 
-## R8B1 installed Zapret
+## Installed Zapret worker lifetimes
 
 The broker resolver's Direct literal labels the one already selected outbound
 for the Component's strategy validator; it creates no outbound or fallback.
@@ -456,7 +456,7 @@ FD-store retirement poll stops at the broker operation's deadline. None of
 these workers starts without an enabled binding. This admits only the eight
 exact reviewed sites; the R1 baseline and unrelated entries are unchanged.
 
-## R8E active Panel ingress diagnostic
+## Active Panel ingress diagnostics
 
 One explicitly requested stream probe launches the existing Core ingress on an
 in-memory pipe. `PanelDiagnostic.dialStream` registers its worker under the
@@ -469,7 +469,7 @@ guard still rejects an unverified final egress or destination. Admit only the
 exact worker-lifetime digest for this site; the R1 base and all other entries
 are unchanged.
 
-## R8E managed list retirement
+## Managed list retirement
 
 The existing broker reaper in `startZapretEngine` waits for the same engine
 process, removes only the generation's staged read-only list files, then
@@ -479,7 +479,7 @@ The list directory and its entries belong to this generation under the
 broker's private temporary directory. No new worker, listener, or timer is
 introduced. Replace only the reviewed reaper digest.
 
-## R8E BlockCheck history storage
+## BlockCheck history storage
 
 `migrateCatalogRows` retains the two reviewed catalog operations under the
 same SQLite writer reservation. `migrateHistory` creates the two declared
@@ -497,7 +497,7 @@ BlockCheck execution owner bounds foreground writes to one active run.
 The budget records these eight exact history mutations and relocates the
 two catalog entries to match the extracted function.
 
-## R8E prepared routing marks
+## Prepared routing marks
 
 `NewBox` uses the admitted outbound's runtime-only handoff path to supply the
 provider's network defaults while it constructs that outbound. The constructor

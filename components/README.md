@@ -15,10 +15,13 @@ binds them to the Backend database lifecycle and existing destination owners.
 customer bot behavior. Backend supplies the transaction and owns Client
 entitlements; Product binds both to the existing ComponentHost.
 
-Zapret is a headless source input: Full links its inert descriptor and Core
-does not link the component module. It is not shipped as an installed pack
-in this slice. An enabled Outbound binding is rejected by runtime preflight
-until a production packet-path adapter is qualified.
+Full can include the optional Zapret component; Core does not link it.
+The component owns strategy definitions, managed dependencies and its UI.
+Product binds those definitions to the existing Planner and privileged broker.
+Installation and activation are separate: an enabled binding requires an
+explicit Host delegation, the pinned engine and a qualified packet path.
+See [installed Zapret ownership](../docs/zapret-installed.md) for scope and
+platform requirements. Unselected outbounds retain their normal behavior.
 
 Panel Update is intrinsic. Frontend owns the maintenance UI, Backend owns the
 HTTP and authorization boundary, Host owns component management, and Product
