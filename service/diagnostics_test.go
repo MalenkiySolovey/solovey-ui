@@ -96,6 +96,38 @@ func TestDiagnosticsBundleRedactsLastError(t *testing.T) {
 	}
 }
 
+func TestSupportDiagnosticsReportOmitsOperatorData(t *testing.T) {
+	const private = "private-diagnostics-fixture.example.test"
+	entry := opsdiagnostics.LogEntry{Source: private, Message: private, Hint: private, Signals: []string{private}}
+	input := DiagnosticsReport{
+		GeneratedAt: 1,
+		Checks: []opsdiagnostics.Check{
+			{Key: "database", Status: opsdiagnostics.StatusOK, Title: private, Message: private, Details: map[string]any{"target": private}},
+			{Key: private, Status: opsdiagnostics.StatusFail},
+			{Key: "config_parse", Status: opsdiagnostics.Status(private)},
+		},
+		System:      map[string]any{"sys": map[string]any{"hostName": private, "ipv4": []string{"192.0.2.77"}}},
+		Settings:    map[string]any{"webDomain": private, "webListen": "192.0.2.77"},
+		Logs:        map[string][]string{"recentErrors": {private}},
+		LogInsights: opsdiagnostics.LogInsights{LastError: &entry, ByLevel: map[string]int{"error": 2, private: 3}, ByCategory: map[string]int{private: 3}},
+	}
+	result := supportDiagnosticsReport(input)
+	if result.GeneratedAt != 1 || result.Health.Status != "down" || result.Health.Counts["fail"] != 1 ||
+		len(result.Checks) != 1 || result.Checks["database"] != opsdiagnostics.StatusOK || result.LogCounts["error"] != 2 {
+		t.Fatalf("support export lost diagnostic facts: %#v", result)
+	}
+	raw, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), private) || strings.Contains(string(raw), "192.0.2.77") {
+		t.Fatal("support export exposed synthetic operator data")
+	}
+	if input.LogInsights.LastError.Message != private || input.Settings["webDomain"] != private {
+		t.Fatal("export changed the live report")
+	}
+}
+
 func TestRedactDiagnosticText(t *testing.T) {
 	raw := `Authorization: Bearer core-secret-token password="admin-pass" subToken=abc123 https://example.test/?token=raw&ok=1`
 	redacted := opsdiagnostics.RedactText(raw)
