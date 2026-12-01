@@ -6,7 +6,7 @@ require (
 	github.com/AliRizaAynaci/gorl/v2 v2.2.0 // indirect
 	github.com/MalenkiySolovey/solovey-backend v0.1.5
 	github.com/MalenkiySolovey/solovey-component-fallback-html v0.1.0
-	github.com/MalenkiySolovey/solovey-component-observability-extra v0.1.0
+	github.com/MalenkiySolovey/solovey-component-observability-extra v0.1.1
 	github.com/MalenkiySolovey/solovey-component-telegram v0.1.0
 	github.com/MalenkiySolovey/solovey-contracts v1.0.1
 	github.com/MalenkiySolovey/solovey-host v0.12.8
