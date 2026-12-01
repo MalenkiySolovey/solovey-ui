@@ -275,7 +275,7 @@ require (
 	github.com/MalenkiySolovey/solovey-component-paid-subscriptions v0.1.4
 )
 
-replace github.com/sagernet/sing-box => github.com/MalenkiySolovey/sing-box-extended v0.0.0-20261201060906-b1902c0406a9
+replace github.com/sagernet/sing-box => github.com/MalenkiySolovey/sing-box-extended v0.0.0-20261201132938-93a6b5253918
 
 replace github.com/anytls/sing-anytls => github.com/MalenkiySolovey/sing-anytls v0.0.12-0.20261011014237-8f440972b353
 
