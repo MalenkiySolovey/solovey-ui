@@ -9,7 +9,7 @@ require (
 	github.com/MalenkiySolovey/solovey-component-observability-extra v0.1.1
 	github.com/MalenkiySolovey/solovey-component-telegram v0.1.0
 	github.com/MalenkiySolovey/solovey-contracts v1.0.1
-	github.com/MalenkiySolovey/solovey-host v0.12.8
+	github.com/MalenkiySolovey/solovey-host v0.12.9
 	github.com/ameshkov/dnscrypt/v2 v2.4.0
 	github.com/ameshkov/dnsstamps v1.0.3
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
