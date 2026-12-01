@@ -171,8 +171,21 @@ func TestBlockCheckRunReadsOnlySelectedGroups(t *testing.T) {
 	if only, err := readRunCatalog(ctx, db, changed.Revision(), "youtube", false); err != nil || len(only.Groups) != 1 || only.Groups[0].ID != "youtube" {
 		t.Fatalf("single-group check read unrelated data: %+v %v", only, err)
 	}
-	if enabled, err := readRunCatalog(ctx, db, changed.Revision(), "", true); err != nil || len(enabled.Groups) != len(changed.Groups)-1 {
-		t.Fatalf("Check All read the disabled group: %+v %v", enabled, err)
+	var wantIDs, gotIDs []string
+	for _, group := range changed.Groups {
+		if !group.Disabled {
+			wantIDs = append(wantIDs, group.ID)
+		}
+	}
+	enabled, err := readRunCatalog(ctx, db, changed.Revision(), "", true)
+	if err != nil {
+		t.Fatalf("Check All could not read enabled groups: %v", err)
+	}
+	for _, group := range enabled.Groups {
+		gotIDs = append(gotIDs, group.ID)
+	}
+	if !slices.Equal(gotIDs, wantIDs) {
+		t.Fatalf("Check All selected %v, want enabled groups %v", gotIDs, wantIDs)
 	}
 	if _, err := readRunCatalog(ctx, db, catalog.Revision(), "youtube", false); !errors.Is(err, feature.ErrStaleCatalog) {
 		t.Fatalf("run accepted stale revision: %v", err)

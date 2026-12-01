@@ -201,10 +201,8 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 			}
 			request := map[string]any{"all": true, "catalogRevision": catalog.Obj.Revision, "family": "ipv4",
 				"path": map[string]string{"mode": "OUTBOUND", "ref": "fixture"}}
-			startStream := func(input map[string]any) (*http.Response, *json.Decoder, suiteFrame) {
+			readStarted := func(stream *http.Response) (*json.Decoder, suiteFrame) {
 				t.Helper()
-				stream := post("stream", input)
-				t.Cleanup(func() { _ = stream.Body.Close() })
 				if stream.StatusCode != http.StatusOK || stream.Header.Get("Content-Encoding") != "" ||
 					stream.Header.Get("Cache-Control") != "no-store" || stream.Header.Get("X-Accel-Buffering") != "no" ||
 					!strings.HasPrefix(stream.Header.Get("Content-Type"), "application/x-ndjson") || useHTTP2 && stream.ProtoMajor != 2 {
@@ -215,7 +213,7 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 				if err := decoder.Decode(&started); err != nil || started.Kind != "started" || !started.Job.CancelSupported {
 					t.Fatalf("missing cancellable operation: %+v %v", started, err)
 				}
-				return stream, decoder, started
+				return decoder, started
 			}
 			waitForProxy := func() <-chan error {
 				t.Helper()
@@ -235,7 +233,9 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 					t.Fatal("the streaming handler did not return")
 				}
 			}
-			_, decoder, started := startStream(request)
+			firstStream := post("stream", request)
+			defer firstStream.Body.Close()
+			decoder, started := readStarted(firstStream)
 			waitForProxy()
 			cancelJob := func(id string, success bool) {
 				t.Helper()
@@ -293,7 +293,9 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 				t.Fatalf("canceled run missing scoped durable evidence: %+v", runs)
 			}
 
-			stream, _, disconnected := startStream(request)
+			stream := post("stream", request)
+			defer stream.Body.Close()
+			_, disconnected := readStarted(stream)
 			closed := waitForProxy()
 			if err := stream.Body.Close(); err != nil {
 				t.Fatal("could not close the client stream", err)
@@ -312,8 +314,10 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 			if runs := readHistory(); len(runs) != 1 || runs[0].ID != started.Job.OperationID {
 				t.Fatalf("disconnected run became visible or damaged existing history: %+v", runs)
 			}
-			_, decoder, next := startStream(map[string]any{"groupId": "first", "catalogRevision": catalog.Obj.Revision,
+			nextStream := post("stream", map[string]any{"groupId": "first", "catalogRevision": catalog.Obj.Revision,
 				"family": "ipv4", "path": request["path"]})
+			defer nextStream.Body.Close()
+			decoder, next := readStarted(nextStream)
 			if last := readTerminal(decoder); last.Kind != "finished" || last.Job.Phase != "COMPLETED" ||
 				last.HistorySaved == nil || !*last.HistorySaved {
 				t.Fatalf("could not complete a new run after stream disconnect: %+v", last)
