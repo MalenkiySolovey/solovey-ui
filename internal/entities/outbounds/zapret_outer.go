@@ -18,6 +18,19 @@ import (
 	"github.com/sagernet/sing/common/json/badoption"
 )
 
+type zapretXHTTPTLS struct {
+	Enabled bool                       `json:"enabled"`
+	ALPN    badoption.Listable[string] `json:"alpn"`
+}
+
+func (tls *zapretXHTTPTLS) outerNetwork() zapretactivation.OuterNetwork {
+	// The pinned XHTTP client selects HTTP/3 when the first TLS ALPN is h3.
+	if tls != nil && tls.Enabled && len(tls.ALPN) != 0 && tls.ALPN[0] == "h3" {
+		return zapretactivation.OuterUDP
+	}
+	return zapretactivation.OuterTCP
+}
+
 // Identify the pinned provider's outer network scope. The logical network
 // requested through a proxy may differ from the socket opened by this dialer.
 func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error) {
@@ -91,9 +104,17 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 	case C.TypeVLESS, C.TypeVMess, C.TypeTrojan:
 		var native struct {
 			option.ServerOptions
-			Transport *struct{ Type string } `json:"transport"`
+			Transport *struct {
+				Type     string `json:"type"`
+				Download *struct {
+					option.ServerOptions
+					Detour string          `json:"detour"`
+					TLS    *zapretXHTTPTLS `json:"tls"`
+				} `json:"download"`
+			} `json:"transport"`
+			TLS *zapretXHTTPTLS `json:"tls"`
 		}
-		if err := json.Unmarshal(row.Options, &native); err != nil {
+		if err := sbjson.Unmarshal(row.Options, &native); err != nil {
 			return fail("invalid proxy transport")
 		}
 		server, network = native.ServerOptions, zapretactivation.OuterTCP
@@ -105,8 +126,26 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 					return fail("this Core build does not support the QUIC transport")
 				}
 				network = zapretactivation.OuterUDP
+			case "mkcp":
+				if !registry.ResolveTransport(native.Transport.Type).Available() {
+					return fail("mKCP is unavailable in this Core build")
+				}
+				network = zapretactivation.OuterUDP
+			case "xhttp":
+				if !registry.ResolveTransport(native.Transport.Type).Available() {
+					return fail("XHTTP is unavailable in this Core build")
+				}
+				network = native.TLS.outerNetwork()
+				if download := native.Transport.Download; download != nil {
+					if download.Detour != "" {
+						return fail("XHTTP download selects its own detour outside the admitted dialer")
+					}
+					if download.ServerOptions != server || download.TLS.outerNetwork() != network {
+						return fail("XHTTP download needs the same server, port and outer transport for a shared admission grant")
+					}
+				}
 			default:
-				return fail(fmt.Sprintf("transport %q has no qualified fixed outer path; check for separate download or peer sockets", native.Transport.Type))
+				return fail(fmt.Sprintf("transport %q has no qualified fixed outer path", native.Transport.Type))
 			}
 		}
 	case C.TypeSOCKS:

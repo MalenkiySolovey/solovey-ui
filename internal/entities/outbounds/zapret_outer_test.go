@@ -110,7 +110,14 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 		{"vless-logical-udp", "vless", `"server":"proxy.example","server_port":443,"network":"udp","multiplex":{"enabled":true}`, domainTCP("vless"), ""},
 		{"vmess-ws", "vmess", `"server":"proxy.example","server_port":443,"transport":{"type":"ws","path":"/socket"}`, domainTCP("vmess"), ""},
 		{"trojan-quic", "trojan", `"server":"proxy.example","server_port":443,"transport":{"type":"quic"}`, zapretactivation.OuterSocket{Kind: "trojan", Port: 443, Network: zapretactivation.OuterUDP}, ""},
-		{"vless-xhttp-download", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"xhttp","download":{"detour":"elsewhere"}}`, zapretactivation.OuterSocket{}, "separate download or peer sockets"},
+		{"vless-xhttp-download-detour", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"xhttp","download":{"server":"proxy.example","server_port":443,"detour":"elsewhere"}}`, zapretactivation.OuterSocket{}, "own detour"},
+		{"vless-xhttp-download-port", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"xhttp","download":{"server":"proxy.example","server_port":8443}}`, zapretactivation.OuterSocket{}, "same server, port and outer transport"},
+		{"vless-xhttp-download-network", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"xhttp","download":{"server":"proxy.example","server_port":443,"tls":{"enabled":true,"alpn":"h3"}}}`, zapretactivation.OuterSocket{}, "same server, port and outer transport"},
+		{"vless-xhttp-download-shared", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"xhttp","download":{"server":"proxy.example","server_port":443,"path":"/download","tls":{"enabled":true,"alpn":"h2"}}},"tls":{"enabled":true,"alpn":["http/1.1"]}`, domainTCP("vless"), ""},
+		{"vless-xhttp-http2", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"xhttp"},"tls":{"enabled":true,"alpn":["h2","h3"]}`, domainTCP("vless"), ""},
+		{"vless-xhttp-http3", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"xhttp"},"tls":{"enabled":true,"alpn":"h3"}`, zapretactivation.OuterSocket{Kind: "vless", Port: 443, Network: zapretactivation.OuterUDP}, ""},
+		{"vless-xhttp-plain", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"xhttp","download":null},"tls":{"enabled":false,"alpn":"h3"}`, domainTCP("vless"), ""},
+		{"vless-mkcp", "vless", `"server":"proxy.example","server_port":443,"transport":{"type":"mkcp"},"network":"tcp"`, zapretactivation.OuterSocket{Kind: "vless", Port: 443, Network: zapretactivation.OuterUDP}, ""},
 		{"tuic-ipv6", "tuic", `"server":"2001:db8::2","server_port":443,"network":"tcp"`, zapretactivation.OuterSocket{Kind: "tuic", Port: 443, Family: zapretactivation.FamilyIPv6}, ""},
 		{"tuic-intermediate", "tuic", `"server":"proxy.example","server_port":443,"detour":"other"`, zapretactivation.OuterSocket{}, "owns egress selection"},
 		{"shadowsocks-native", "shadowsocks", `"server":"proxy.example","server_port":443,"network":"tcp"`, zapretactivation.OuterSocket{Kind: "shadowsocks", Port: 443, Network: zapretactivation.OuterTCPUDP}, ""},
@@ -142,6 +149,12 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 			}
 			if tc.name == "shadowsocks-plugin-quic" && !C.WithQUIC {
 				tc.deny = "does not support the Shadowsocks QUIC plugin mode"
+			}
+			if strings.HasPrefix(tc.name, "vless-xhttp-") && !registry.ResolveTransport("xhttp").Available() {
+				tc.deny = "XHTTP is unavailable in this Core build"
+			}
+			if tc.name == "vless-mkcp" && !registry.ResolveTransport("mkcp").Available() {
+				tc.deny = "mKCP is unavailable in this Core build"
 			}
 			if tc.deny != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.deny) || enabled {
