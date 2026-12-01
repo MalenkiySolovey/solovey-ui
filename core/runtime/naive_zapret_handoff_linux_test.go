@@ -109,9 +109,9 @@ func stopNaiveH2Peer(t *testing.T, peer *quicFixture) {
 		// TCP listener. Keep that exact fixture warning visible, not other errors.
 		if !isOnlyClosedNaiveH2Listener(err, address) {
 			t.Errorf("stop the H2 peer: %v", err)
-			return
+		} else {
+			t.Logf("H2 fixture reported an already-closed listener: %v", err)
 		}
-		t.Logf("H2 fixture reported an already-closed listener: %v", err)
 	}
 	conn, err := net.DialTimeout("tcp4", address, time.Second)
 	if conn != nil {
@@ -138,7 +138,10 @@ func isOnlyClosedNaiveH2Listener(err error, address string) bool {
 	case interface{ Unwrap() error }:
 		return isOnlyClosedNaiveH2Listener(wrapped.Unwrap(), address)
 	default:
-		return false
+		// The Product Box flattens each owner close error. Match the entire known
+		// warning for this listener, never a substring of a failure.
+		const message = "close *inbound.Manager: close inbound/naive[quic-fixture]: close tcp %s: %s close inbound"
+		return err != nil && err.Error() == fmt.Sprintf(message, address, net.ErrClosed.Error())
 	}
 }
 
