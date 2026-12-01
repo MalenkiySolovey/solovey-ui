@@ -25,6 +25,14 @@ func TestRedactText(t *testing.T) {
 	}
 }
 
+func TestRedactTextQuotedLogCredentials(t *testing.T) {
+	raw := `config rejected: {"label":"validation fixture","password":"first\"synthetic-canary","subToken": "another-canary","api_key":"last-canary"}`
+	want := `config rejected: {"label":"validation fixture","password":"[redacted]","subToken": "[redacted]","api_key":"[redacted]"}`
+	if got := RedactText(raw); got != want {
+		t.Fatalf("unexpected redaction of the synthetic JSON log: %s", got)
+	}
+}
+
 func TestNaiveSupportCheck(t *testing.T) {
 	raw := []byte(`{"outbounds":[{"type":"naive","tag":"n1"}]}`)
 	checks := NaiveSupportCheck(raw, false)

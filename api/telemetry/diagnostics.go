@@ -13,5 +13,9 @@ func (a *Handler) GetDiagnosticsBundle(c *gin.Context) {
 	if !a.RequireScope(c, "diagnostics", "admin", "read", "write", "observability") {
 		return
 	}
+	if c.Query("view") == "support" {
+		a.JSONObj(c, a.DiagnosticsService.SupportBundle(), nil)
+		return
+	}
 	a.JSONObj(c, a.DiagnosticsService.Bundle(), nil)
 }

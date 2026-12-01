@@ -1,11 +1,13 @@
 package service
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
 	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
 	opsdiagnostics "github.com/MalenkiySolovey/solovey-ui/internal/ops/diagnostics"
+	"github.com/MalenkiySolovey/solovey-ui/logger"
 )
 
 func TestSummarizeDiagnosticChecks(t *testing.T) {
@@ -62,6 +64,67 @@ func TestDiagnosticsReportBuildsExpectedSections(t *testing.T) {
 	}
 	if !hasDiagnosticCheck(report.Checks, "config_parse") {
 		t.Fatalf("report missing config_parse check: %#v", report.Checks)
+	}
+}
+
+func TestDiagnosticsBundleRedactsLastError(t *testing.T) {
+	initSettingTestDB(t)
+	runtime := NewRuntime(coreruntime.NewCore())
+	const canary = "synthetic-diagnostics-secret"
+	logger.Error("diagnostic export fixture subToken=" + canary)
+	server := NewServerService(runtime)
+	before, err := server.GetLogEntriesFiltered("1", "error", "panel", "diagnostic export fixture", "")
+	if err != nil || len(before) != 1 {
+		t.Fatalf("failed to read the synthetic log entry: %v", err)
+	}
+
+	bundle := (&DiagnosticsService{Runtime: runtime}).Bundle()
+	last := bundle.Report.LogInsights.LastError
+	if last == nil || !strings.Contains(last.Message, "diagnostic export fixture") {
+		t.Fatal("the diagnostic bundle did not include the expected log insight")
+	}
+	data, err := json.Marshal(bundle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), canary) || !strings.Contains(last.Message, "subToken=[redacted]") {
+		t.Fatal("diagnostic bundle did not redact the last error insight")
+	}
+	after, err := server.GetLogEntriesFiltered("1", "error", "panel", "diagnostic export fixture", "")
+	if err != nil || len(after) != 1 || after[0].Message != before[0].Message {
+		t.Fatalf("redacting a diagnostic bundle unexpectedly changed the live log: %v", err)
+	}
+}
+
+func TestSupportDiagnosticsReportOmitsOperatorData(t *testing.T) {
+	const private = "private-diagnostics-fixture.example.test"
+	entry := opsdiagnostics.LogEntry{Source: private, Message: private, Hint: private, Signals: []string{private}}
+	input := DiagnosticsReport{
+		GeneratedAt: 1,
+		Checks: []opsdiagnostics.Check{
+			{Key: "database", Status: opsdiagnostics.StatusOK, Title: private, Message: private, Details: map[string]any{"target": private}},
+			{Key: private, Status: opsdiagnostics.StatusFail},
+			{Key: "config_parse", Status: opsdiagnostics.Status(private)},
+		},
+		System:      map[string]any{"sys": map[string]any{"hostName": private, "ipv4": []string{"192.0.2.77"}}},
+		Settings:    map[string]any{"webDomain": private, "webListen": "192.0.2.77"},
+		Logs:        map[string][]string{"recentErrors": {private}},
+		LogInsights: opsdiagnostics.LogInsights{LastError: &entry, ByLevel: map[string]int{"error": 2, private: 3}, ByCategory: map[string]int{private: 3}},
+	}
+	result := supportDiagnosticsReport(input)
+	if result.GeneratedAt != 1 || result.Health.Status != "down" || result.Health.Counts["fail"] != 1 ||
+		len(result.Checks) != 1 || result.Checks["database"] != opsdiagnostics.StatusOK || result.LogCounts["error"] != 2 {
+		t.Fatalf("support export lost diagnostic facts: %#v", result)
+	}
+	raw, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), private) || strings.Contains(string(raw), "192.0.2.77") {
+		t.Fatal("support export exposed synthetic operator data")
+	}
+	if input.LogInsights.LastError.Message != private || input.Settings["webDomain"] != private {
+		t.Fatal("export changed the live report")
 	}
 }
 
