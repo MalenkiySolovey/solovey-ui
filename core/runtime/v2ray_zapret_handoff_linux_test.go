@@ -35,6 +35,12 @@ func TestV2RayNativeProtectSocketHandoff(t *testing.T) {
 // The service-profile fixture independently qualifies privileged admission.
 func witnessNativeProtectSockets(t *testing.T, protocol, minimum int) string {
 	t.Helper()
+	path, _ := witnessNativeProtectSocketDecision(t, protocol, minimum, true)
+	return path
+}
+
+func witnessNativeProtectSocketDecision(t *testing.T, protocol, minimum int, admit bool) (string, <-chan struct{}) {
+	t.Helper()
 	root, err := os.MkdirTemp("", "sui-protect-")
 	if err != nil {
 		t.Fatal(err)
@@ -46,6 +52,7 @@ func witnessNativeProtectSockets(t *testing.T, protocol, minimum int) string {
 		t.Fatal(err)
 	}
 	var seen atomic.Int32
+	observed := make(chan struct{})
 	done := make(chan error, 1)
 	go func() {
 		for {
@@ -55,7 +62,7 @@ func witnessNativeProtectSockets(t *testing.T, protocol, minimum int) string {
 				return
 			}
 			if err == nil {
-				err = observeNativeProtectSocket(conn, protocol)
+				err = observeNativeProtectSocket(conn, protocol, admit)
 				_ = conn.Close()
 			}
 			if err != nil {
@@ -63,7 +70,9 @@ func witnessNativeProtectSockets(t *testing.T, protocol, minimum int) string {
 				done <- err
 				return
 			}
-			seen.Add(1)
+			if seen.Add(1) == 1 {
+				close(observed)
+			}
 		}
 	}()
 	t.Cleanup(func() {
@@ -75,10 +84,10 @@ func witnessNativeProtectSockets(t *testing.T, protocol, minimum int) string {
 			t.Errorf("protect_path observed %d sockets for protocol %d, want at least %d", actual, protocol, minimum)
 		}
 	})
-	return path
+	return path, observed
 }
 
-func observeNativeProtectSocket(conn *net.UnixConn, want int) error {
+func observeNativeProtectSocket(conn *net.UnixConn, want int, admit bool) error {
 	if err := conn.SetDeadline(time.Now().Add(time.Second)); err != nil {
 		return err
 	}
@@ -115,6 +124,9 @@ func observeNativeProtectSocket(conn *net.UnixConn, want int) error {
 	}
 	if _, err := unix.Getpeername(descriptors[0]); !errors.Is(err, unix.ENOTCONN) {
 		return fmt.Errorf("native dialer did not hand off an unconnected socket: %v", err)
+	}
+	if !admit {
+		return nil
 	}
 	_, err = conn.Write([]byte{1})
 	return err
