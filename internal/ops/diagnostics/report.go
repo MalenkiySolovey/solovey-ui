@@ -26,10 +26,13 @@ type Health struct {
 	Counts map[string]int `json:"counts"`
 }
 
+const logCredentialLabel = `token|secret|password|passphrase|privatekey|private_key|api[_-]?key`
+
 var (
-	bearerPattern = regexp.MustCompile(`(?i)(authorization:\s*bearer\s+)[^\s,;]+`)
-	secretPattern = regexp.MustCompile(`(?i)((?:token|secret|password|passphrase|privatekey|private_key|api[_-]?key)\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,;]+)`)
-	queryPattern  = regexp.MustCompile(`(?i)([?&](?:token|secret|password|passphrase|api[_-]?key)=)[^&\s]+`)
+	bearerPattern       = regexp.MustCompile(`(?i)(authorization:\s*bearer\s+)[^\s,;]+`)
+	secretPattern       = regexp.MustCompile(`(?i)((?:` + logCredentialLabel + `)\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,;]+)`)
+	quotedSecretPattern = regexp.MustCompile(`(?i)("[[:alnum:]_-]*(?:` + logCredentialLabel + `)"\s*:\s*)"(?:\\.|[^"\\\r\n])*"`)
+	queryPattern        = regexp.MustCompile(`(?i)([?&](?:token|secret|password|passphrase|api[_-]?key)=)[^&\s]+`)
 )
 
 func SummarizeChecks(checks []Check) Health {
@@ -51,6 +54,7 @@ func SummarizeChecks(checks []Check) Health {
 }
 
 func RedactText(value string) string {
+	value = quotedSecretPattern.ReplaceAllString(value, `${1}"[redacted]"`)
 	value = bearerPattern.ReplaceAllString(value, `${1}[redacted]`)
 	value = secretPattern.ReplaceAllString(value, `${1}[redacted]`)
 	return queryPattern.ReplaceAllString(value, `${1}[redacted]`)
