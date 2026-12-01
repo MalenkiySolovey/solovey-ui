@@ -576,7 +576,7 @@ func (z *installedZapret) prepare(ctx context.Context, batch zapretactivation.Ba
 		if err != nil {
 			return nil, err
 		}
-		socketGrants[i] = ZapretSocketGrant{Scope: scope, Generation: grant.Generation, PeerRevision: peer.Revision}
+		socketGrants[i] = ZapretSocketGrant{Scope: scope, Generation: grant.Generation, PeerRevision: peer.Revision, outer: grant.Outer}
 	}
 	endpoints, err = bindZapretSocketBatch(ctx, zapretSocketRoot, gid, socketGrants)
 	if err != nil {

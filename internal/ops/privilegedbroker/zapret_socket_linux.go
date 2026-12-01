@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/MalenkiySolovey/solovey-host/network/intent"
+	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
 	"github.com/MalenkiySolovey/solovey-ui/network/planner"
 	"golang.org/x/sys/unix"
 	"golang.org/x/time/rate"
@@ -27,6 +28,7 @@ type ZapretSocketGrant struct {
 	Generation   string
 	PeerRevision string
 	Expires      time.Time
+	outer        zapretactivation.OuterSocket
 }
 
 // zapretSocketFence must hold the current-generation fence until admit returns.
@@ -135,7 +137,7 @@ func (s *Server) serveZapretSocket(ctx context.Context, conn *net.UnixConn, gran
 		event.PeerAttestation = string(peerAttestationClass(err))
 		return
 	}
-	if err := checkZapretSocket(fd, peer, grant.Scope); err != nil {
+	if err := grant.checkSocket(fd, peer); err != nil {
 		event.ResultClass = "denied_validation_failed"
 		return
 	}
@@ -152,7 +154,7 @@ func (s *Server) serveZapretSocket(ctx context.Context, conn *net.UnixConn, gran
 			event.PeerAttestation = string(peerAttestationClass(err))
 			return err
 		}
-		if err := checkZapretSocket(fd, peer, grant.Scope); err != nil {
+		if err := grant.checkSocket(fd, peer); err != nil {
 			return err
 		}
 		s.authorityMu.Lock()
@@ -245,7 +247,8 @@ func parseZapretControl(payload []byte, flags int, oob []byte) (WriterCredential
 	return writer, fd, nil
 }
 
-func checkZapretSocket(fd int, peer PeerIdentity, scope planner.ZapretSocketScope) error {
+func (g ZapretSocketGrant) checkSocket(fd int, peer PeerIdentity) error {
+	scope := g.Scope
 	var stat unix.Stat_t
 	if err := unix.Fstat(fd, &stat); err != nil || stat.Mode&unix.S_IFMT != unix.S_IFSOCK || stat.Uid != peer.UID || stat.Gid != peer.GID {
 		return errZapretSocket
@@ -275,11 +278,11 @@ func checkZapretSocket(fd int, peer PeerIdentity, scope planner.ZapretSocketScop
 	}
 	switch addr := address.(type) {
 	case *unix.SockaddrInet4:
-		if !scope.AllowsFamily(transport, false) || addr.Port != 0 || addr.Addr != [4]byte{} {
+		if !g.allowsSocketFamily(transport, false) || addr.Port != 0 || addr.Addr != [4]byte{} {
 			return errZapretSocket
 		}
 	case *unix.SockaddrInet6:
-		if !scope.AllowsFamily(transport, true) || addr.Port != 0 || addr.Addr != [16]byte{} || addr.ZoneId != 0 {
+		if !g.allowsSocketFamily(transport, true) || addr.Port != 0 || addr.Addr != [16]byte{} || addr.ZoneId != 0 {
 			return errZapretSocket
 		}
 	default:
@@ -293,6 +296,15 @@ func checkZapretSocket(fd int, peer PeerIdentity, scope planner.ZapretSocketScop
 		return errZapretSocket
 	}
 	return nil
+}
+
+func (g ZapretSocketGrant) allowsSocketFamily(transport intent.PacketProtocol, ipv6 bool) bool {
+	// Cronet sends a separate IPv6 UDP reachability probe to protect_path.
+	// Admit only the selected Naive transport even when the strategy is wider.
+	if g.outer.Kind == "naive" && (ipv6 || !g.outer.Valid() || intent.PacketProtocol(g.outer.Transports()) != transport) {
+		return false
+	}
+	return g.Scope.AllowsFamily(transport, ipv6)
 }
 
 func validZapretSocketInterface(scope planner.ZapretSocketScope, ifindex, protocol int) bool {

@@ -90,6 +90,9 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 		{"http-detour-alias", "http", `"server":"198.18.0.2","server_port":3128,"Detour":"other"`, zapretactivation.OuterSocket{}, "ZAPRET_BINDING_INVALID"},
 		{"http-no-port", "http", `"server":"198.18.0.2"`, zapretactivation.OuterSocket{}, "explicit outer port"},
 		{"http-loopback", "http", `"server":"127.0.0.1","server_port":3128`, zapretactivation.OuterSocket{}, "admitted egress"},
+		{"naive-h2", "naive", `"server":"198.18.0.2","server_port":8443`, zapretactivation.OuterSocket{Kind: "naive", Port: 8443, Family: zapretactivation.FamilyIPv4, Network: zapretactivation.OuterTCP}, ""},
+		{"naive-h3", "naive", `"server":"198.18.0.2","server_port":8443,"quic":true`, zapretactivation.OuterSocket{Kind: "naive", Port: 8443, Family: zapretactivation.FamilyIPv4, Network: zapretactivation.OuterUDP}, ""},
+		{"naive-detoured", "naive", `"server":"198.18.0.2","server_port":8443,"detour":"underlay"`, zapretactivation.OuterSocket{}, "owns egress selection"},
 		{"snell-v4", "snell", `"server":"proxy.example","server_port":443,"version":4`, zapretactivation.OuterSocket{Kind: "snell", Port: 443}, ""},
 		{"snell-v6-logical-udp", "snell", `"server":"2001:db8::2","server_port":443,"version":6,"network":"udp"`, zapretactivation.OuterSocket{Kind: "snell", Port: 443, Family: zapretactivation.FamilyIPv6}, ""},
 		{"snell-detoured", "snell", `"server":"proxy.example","server_port":443,"detour":"underlay"`, zapretactivation.OuterSocket{}, "owns egress selection"},
@@ -146,6 +149,10 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 				if !registry.Resolve("outbounds", tc.kind).Available() {
 					tc.deny = "requires Shtorm Extended"
 				}
+			case "naive":
+				if tc.deny == "" && !registry.Resolve("outbounds", tc.kind).Available() {
+					tc.deny = "requires a Core with native Cronet"
+				}
 			}
 			if tc.name == "shadowsocks-plugin-quic" && !C.WithQUIC {
 				tc.deny = "does not support the Shadowsocks QUIC plugin mode"
@@ -188,7 +195,7 @@ func TestZapretOuterSocketProjection(t *testing.T) {
 }
 
 func TestZapretProxyOffPreservesOrdinaryDetour(t *testing.T) {
-	for _, kind := range []string{"http", "vless", "tuic", "socks", "shadowsocks", "snell"} {
+	for _, kind := range []string{"http", "vless", "tuic", "socks", "shadowsocks", "snell", "naive"} {
 		row := model.Outbound{Tag: "outer", Type: kind, Options: json.RawMessage(`{"server":"proxy.example","server_port":443,"detour":"group","zapret":{"outboundRef":"outer","enabled":false,"strategyRef":"proof"}}`)}
 		projected, err := projectZapretOutbound(row)
 		if err != nil || string(projected.Options) != `{"detour":"group","server":"proxy.example","server_port":443}` {
