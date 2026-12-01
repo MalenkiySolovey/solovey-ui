@@ -49,8 +49,14 @@ jobs:
         if: matrix.arch == 'amd64'
         run: |
           set -euo pipefail
+          # The test binary lacks the Go module metadata of the actual build.
+          # Both binaries use the same provider build plan in the image.
+          docker run --rm --read-only --network none --cap-drop ALL \
+            --security-opt no-new-privileges --entrypoint /bin/cat \
+            solovey-native-cronet:${{ matrix.arch }} /app/CORE_PROVIDER.json |
+            jq -re '.build.coreProvider | select(.id == "shtorm-extended" and .sourceRevision == "b1902c0406a931e3a6e0de956b37aa5b2b5e3380") | .id + " " + .sourceRevision'
           timeout 50s docker run --rm --read-only --network none --cap-drop ALL \
             --security-opt no-new-privileges \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=0700,uid=65532,gid=65532 \
-            --env SOLOVEY_TEST_CRONET_PROVIDER=shtorm-extended --entrypoint /app/native-cronet-handoff solovey-native-cronet:${{ matrix.arch }} \
+            --entrypoint /app/native-cronet-handoff solovey-native-cronet:${{ matrix.arch }} \
             -test.run='^TestNaiveFixedSocketHandoff$' -test.v -test.timeout=45s

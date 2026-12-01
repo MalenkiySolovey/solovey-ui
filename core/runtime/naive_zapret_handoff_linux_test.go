@@ -15,17 +15,11 @@ import (
 	"testing"
 	"time"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
 	M "github.com/sagernet/sing/common/metadata"
 	"golang.org/x/sys/unix"
 )
 
 func TestNaiveFixedSocketHandoff(t *testing.T) {
-	provider := coreprovider.Current().ID
-	if want := os.Getenv("SOLOVEY_TEST_CRONET_PROVIDER"); want != "" && provider != want {
-		t.Fatalf("native socket test compiled against %q, want %q", provider, want)
-	}
-	t.Logf("native socket provider: %s", provider)
 	for _, mode := range []struct {
 		name     string
 		quic     bool
