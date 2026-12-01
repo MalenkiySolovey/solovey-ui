@@ -83,16 +83,16 @@ func TestNaiveFixedSocketHandoff(t *testing.T) {
 					if err == nil {
 						_, err = io.ReadFull(stream, echoed[:])
 					}
+				t.Logf("observed %d IPv4 handoffs of protocol %d; echo error: %v", calls.Load(), mode.protocol, err)
+				if calls.Load() < 1 {
+					t.Fatal("native engine never passed the selected socket to protect_path")
+				}
 					if allow && (err != nil || string(echoed[:]) != nonce) {
 						t.Fatalf("selected echo: %q, %v", echoed, err)
 					}
 					if !allow && err == nil {
 						t.Fatalf("refused socket unexpectedly yielded echo: %q", echoed)
 					}
-					if calls.Load() < 1 {
-						t.Fatal("native engine never passed a socket to protect_path")
-					}
-					t.Logf("observed %d handoffs of protocol %d; echo error: %v", calls.Load(), mode.protocol, err)
 				})
 			}
 		})
@@ -115,19 +115,21 @@ func naiveProtectWitness(t *testing.T, protocol int, allow bool) (string, *atomi
 	seen := new(atomic.Int32)
 	done := make(chan error, 1)
 	go func() {
+		var firstErr error
 		for {
 			conn, err := listener.AcceptUnix()
 			if errors.Is(err, net.ErrClosed) {
-				done <- nil
+				done <- firstErr
 				return
-			}
-			if err == nil {
-				err = observeNaiveProtectSocket(conn, protocol, allow, seen)
-				_ = conn.Close()
 			}
 			if err != nil {
-				done <- err
+				done <- errors.Join(firstErr, err)
 				return
+			}
+			err = observeNaiveProtectSocket(conn, protocol, allow, seen)
+			_ = conn.Close()
+			if firstErr == nil && err != nil {
+				firstErr = err
 			}
 		}
 	}()
@@ -173,8 +175,15 @@ func observeNaiveProtectSocket(conn *net.UnixConn, want int, allow bool, seen *a
 	if err != nil {
 		return err
 	}
-	if got != want {
-		return fmt.Errorf("native handed off protocol %d, want %d", got, want)
+	local, err := unix.Getsockname(fd)
+	if err != nil {
+		return err
+	}
+	// Cronet can probe IPv6 using a separate UDP socket even in HTTP/2 mode.
+	// The selected peer here is IPv4 loopback. Deny other sockets without
+	// stopping the witness, just as a refusal leaves the broker listener open.
+	if _, ipv4 := local.(*unix.SockaddrInet4); got != want || !ipv4 {
+		return nil
 	}
 	if _, err := unix.Getpeername(fd); !errors.Is(err, unix.ENOTCONN) {
 		return fmt.Errorf("native did not hand off an unconnected socket: %v", err)
