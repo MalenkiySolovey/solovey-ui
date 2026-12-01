@@ -19,7 +19,6 @@ import (
 	"testing"
 	"time"
 
-	blockcheck "github.com/MalenkiySolovey/solovey-component-blockcheck"
 	"github.com/MalenkiySolovey/solovey-host/operationref"
 	"github.com/MalenkiySolovey/solovey-ui/componenthost"
 	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
@@ -44,10 +43,16 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 	if !registered {
 		t.Fatal("BlockCheck fixture was not registered")
 	}
-	const catalogKey, historyKey = "blockcheckGroupsV1", "blockcheckHistoryV1"
-	settings := owner.Manifest.Database.Settings
-	if !slices.Contains(settings, catalogKey) || !slices.Contains(settings, historyKey) || owner.Manifest.Database.SchemaVersion != "3" {
-		t.Fatalf("unexpected BlockCheck storage ownership: %v", settings)
+	const (
+		catalogKey        = "blockcheckGroupsV1"
+		historyKey        = "blockcheckHistoryV1"
+		historyRunTable   = "blockcheck_history_run_v3"
+		historyGroupTable = "blockcheck_history_group_v3"
+	)
+	storage := owner.Manifest.Database
+	if !slices.Contains(storage.Settings, catalogKey) || !slices.Contains(storage.Settings, historyKey) ||
+		!slices.Contains(storage.Tables, historyRunTable) || !slices.Contains(storage.Tables, historyGroupTable) || storage.SchemaVersion != "3" {
+		t.Fatalf("unexpected BlockCheck storage ownership: %+v", storage)
 	}
 	for _, useHTTP2 := range []bool{false, true} {
 		t.Run(fmt.Sprintf("http2=%t", useHTTP2), func(t *testing.T) {
@@ -317,10 +322,10 @@ func TestBlockCheckProductionStreamPreservesDeadlineAndExactCancellation(t *test
 				t.Fatalf("unexpected durable history after the next run: %+v", runs)
 			}
 			var remaining int64
-			if err := db.Table(blockcheck.HistoryRunTable).Where("id = ?", disconnected.Job.OperationID).Count(&remaining).Error; err != nil || remaining != 0 {
+			if err := db.Table(historyRunTable).Where("id = ?", disconnected.Job.OperationID).Count(&remaining).Error; err != nil || remaining != 0 {
 				t.Fatalf("interrupted history run was not pruned: %d %v", remaining, err)
 			}
-			if err := db.Table(blockcheck.HistoryGroupTable).Where("run_id = ?", disconnected.Job.OperationID).Count(&remaining).Error; err != nil || remaining != 0 {
+			if err := db.Table(historyGroupTable).Where("run_id = ?", disconnected.Job.OperationID).Count(&remaining).Error; err != nil || remaining != 0 {
 				t.Fatalf("interrupted history group was not pruned: %d %v", remaining, err)
 			}
 		})
