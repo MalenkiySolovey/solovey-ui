@@ -10,6 +10,8 @@ require (
 	github.com/MalenkiySolovey/solovey-component-telegram v0.1.0
 	github.com/MalenkiySolovey/solovey-contracts v1.0.1
 	github.com/MalenkiySolovey/solovey-host v0.12.8
+	github.com/ameshkov/dnscrypt/v2 v2.4.0
+	github.com/ameshkov/dnsstamps v1.0.3
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cilium/ebpf v0.22.0
 	github.com/coder/websocket v1.8.14
@@ -47,8 +49,6 @@ require (
 	github.com/RyuaNerin/go-krypto v1.3.0 // indirect
 	// v0.1.0 has no source license; use the first upstream MIT-licensed tag.
 	github.com/RyuaNerin/testingutil v0.1.1 // indirect
-	github.com/ameshkov/dnscrypt/v2 v2.4.0 // indirect
-	github.com/ameshkov/dnsstamps v1.0.3 // indirect
 	github.com/anchore/go-lzo v0.1.0 // indirect
 	github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be // indirect
 	github.com/axiomhq/hyperloglog v0.0.0-20240319100328-84253e514e02 // indirect
@@ -275,7 +275,7 @@ require (
 	github.com/MalenkiySolovey/solovey-component-paid-subscriptions v0.1.4
 )
 
-replace github.com/sagernet/sing-box => github.com/MalenkiySolovey/sing-box-extended v0.0.0-20261126015043-308d14f702c1
+replace github.com/sagernet/sing-box => github.com/MalenkiySolovey/sing-box-extended v0.0.0-20261201060906-b1902c0406a9
 
 replace github.com/anytls/sing-anytls => github.com/MalenkiySolovey/sing-anytls v0.0.12-0.20261011014237-8f440972b353
 

@@ -18,10 +18,10 @@ const (
 	PinnedUTLSModuleSum         = "h1:Cp+yWkNTFkSihETgGWq34hlVFds5HpYWVOR1xovUVTs="
 	PinnedUTLSSourceRevision    = "f7d52c22f3a8d2f510ad1470f75cb6c3fe26aa37"
 
-	CapabilityResolverRevisionV1            = "222a63015909114a36417e5d266d82a8b05fc31b41895b9bc80242ecbd3fc8de"
+	CapabilityResolverRevisionV1            = "dde05b592cb7df5265bb6cabc0ce4871252f1eb0e77f8fa8cda4242ec1e29801"
 	BuildProfileWithUTLSRevision            = "2573ebf675608c4e589ebc062ecf46078f77244489cb5a1578ecb2b649ae0608"
 	BuildProfileWithoutUTLSRevision         = "a55ee5ad8f16d0ab527a612e4a89e2170b2751af200430a90022df99cc33192d"
-	PinnedRuntimeIdentityWithUTLSRevisionV1 = "223229648c25d969470e9f5ab3961f0d40bccac30454d569c1ffb13f985fba13"
+	PinnedRuntimeIdentityWithUTLSRevisionV1 = "6d2195ae800938310dd4a56c6e4d218fefb51a53621cc98ba0c16bd5fb8cfaad"
 )
 
 type ReasonCode = canonical.ReasonCode
