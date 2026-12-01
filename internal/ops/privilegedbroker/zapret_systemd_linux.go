@@ -324,6 +324,9 @@ func (s InstalledZapretStrategies) verifyDNSRequirements(ctx context.Context, ip
 				return err
 			}
 			if !s.handlesDNS(i, ipv6, need) {
+				if need.DatagramOnly {
+					return fmt.Errorf("%w: strategy for Direct %q must cover UDP on DNS port %d, family %d", errZapretDNSCoverage, request.OutboundRef, need.Port, need.Family)
+				}
 				if need.PlainUDP {
 					return fmt.Errorf("%w: strategy for Direct %q must cover UDP and its TCP retry on DNS port %d, family %d", errZapretDNSCoverage, request.OutboundRef, need.Port, need.Family)
 				}
@@ -338,7 +341,7 @@ func (s InstalledZapretStrategies) verifyDNSRequirements(ctx context.Context, ip
 }
 
 func (s InstalledZapretStrategies) handlesDNS(binding int, ipv6 bool, need zapretactivation.DNSPathRequirement) bool {
-	if need.Port == 0 || need.QUIC && need.PlainUDP {
+	if need.Port == 0 || need.QUIC && need.PlainUDP || need.DatagramOnly && (need.QUIC || need.PlainUDP) {
 		return false
 	}
 	covered := func(v6 bool) bool {
@@ -347,6 +350,9 @@ func (s InstalledZapretStrategies) handlesDNS(binding int, ipv6 bool, need zapre
 			ports = s.Families[binding].IPv6
 		}
 		udp := ports.Contains(intent.PacketProtocolUDP, need.Port)
+		if need.DatagramOnly {
+			return udp
+		}
 		if need.QUIC {
 			return udp && s.HandlesQUIC != nil && s.HandlesQUIC(binding, v6, need.Port)
 		}
