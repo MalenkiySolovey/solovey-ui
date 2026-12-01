@@ -409,6 +409,15 @@ jobs:
             --security-opt no-new-privileges \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=0700,uid=65532,gid=65532 \
             solovey-native-cronet:${{ matrix.arch }}
+      - name: Verify selected Naive transport socket handoff and refusal
+        if: matrix.arch == 'amd64'
+        run: |
+          set -euo pipefail
+          timeout 50s docker run --rm --read-only --network none --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=0700,uid=65532,gid=65532 \
+            --entrypoint /app/native-cronet-handoff solovey-native-cronet:${{ matrix.arch }} \
+            -test.run='^TestNaiveFixedSocketHandoff$' -test.v -test.timeout=45s
 
   installer:
     name: Installer

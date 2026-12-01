@@ -104,9 +104,19 @@ RUN --mount=type=cache,id=solovey-ui-go-build,target=/root/.cache/go-build,shari
     CGO_LDFLAGS_ALLOW='^-l:libcronet[.]a$' go build -mod=readonly -modfile="$(node -p 'require("/tmp/core-provider-build.json").modFile')" \
     -tags with_musl -ldflags="-w -s -linkmode external -extldflags '-fuse-ld=lld'" \
     -o /native-cronet-probe ./tests/installer/native-cronet
+RUN --mount=type=cache,id=solovey-ui-go-build,target=/root/.cache/go-build,sharing=locked \
+    --mount=type=cache,id=solovey-ui-go-mod,target=/go/pkg/mod,sharing=locked \
+    if [ "$TARGETARCH" = amd64 ]; then \
+      CGO_LDFLAGS_ALLOW='^-l:libcronet[.]a$' go test -c -mod=readonly \
+        -modfile="$(node -p 'require("/tmp/core-provider-build.json").modFile')" \
+        -tags "$(node -p 'require("/tmp/core-provider-build.json").tags')" \
+        -ldflags="-w -s -checklinkname=0 -linkmode external -extldflags '-fuse-ld=lld'" \
+        -o /native-cronet-handoff ./core/runtime; \
+    else touch /native-cronet-handoff; fi
 
 FROM runtime AS native-cronet-probe
 COPY --from=native-cronet-probe-builder --chown=65532:65532 /native-cronet-probe /app/native-cronet-probe
+COPY --from=native-cronet-probe-builder --chown=65532:65532 /native-cronet-handoff /app/native-cronet-handoff
 ENTRYPOINT ["/app/native-cronet-probe"]
 
 FROM runtime AS release
