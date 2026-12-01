@@ -45,6 +45,15 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 	switch row.Type {
 	case C.TypeDirect:
 		return socket, nil
+	case C.TypeNaive:
+		if !registry.Resolve("outbounds", row.Type).Available() {
+			return fail("Naive requires a Core with native Cronet outbound support")
+		}
+		native, err := zapretNaiveOuterSocket(row.Options)
+		if err != nil {
+			return fail(err.Error())
+		}
+		return native, nil
 	case C.TypeHTTP, C.TypeAnyTLS, C.TypeShadowTLS, C.TypeSSH, C.TypeSnell, C.TypeTUIC:
 		if row.Type == C.TypeTUIC && !C.WithQUIC {
 			return fail("this Core build does not support TUIC")
@@ -225,6 +234,24 @@ func zapretOuterSocket(row model.Outbound) (zapretactivation.OuterSocket, error)
 		socket.Port = server.ServerPort
 	}
 	return socket, nil
+}
+
+func zapretNaiveOuterSocket(raw json.RawMessage) (zapretactivation.OuterSocket, error) {
+	var native option.NaiveOutboundOptions
+	if err := sbjson.Unmarshal(raw, &native); err != nil {
+		return zapretactivation.OuterSocket{}, fmt.Errorf("invalid Naive endpoint or QUIC option")
+	}
+	endpoint := native.ServerOptions.Build()
+	if native.ServerPort == 0 || !endpoint.Addr.Is4() || !endpoint.Addr.IsGlobalUnicast() || endpoint.Addr.IsLoopback() {
+		return zapretactivation.OuterSocket{}, fmt.Errorf("the qualified Naive path requires a reachable IPv4 proxy address and explicit port")
+	}
+	// Cronet also probes IPv6 reachability with a separate UDP socket.
+	// An IPv4 grant must not admit that socket along with the proxy transport.
+	network := zapretactivation.OuterTCP
+	if native.QUIC {
+		network = zapretactivation.OuterUDP
+	}
+	return zapretactivation.OuterSocket{Kind: C.TypeNaive, Port: native.ServerPort, Family: zapretactivation.FamilyIPv4, Network: network}, nil
 }
 
 func zapretShadowsocksNetwork(options option.ShadowsocksOutboundOptions) (zapretactivation.OuterNetwork, error) {
