@@ -46,6 +46,45 @@ env:
   GOFLAGS: -mod=readonly
 
 jobs:
+  wireguard-kernel-peer:
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-wireguard-kernel-peer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - provider: official
+            modfile: go.mod
+            tags: with_gvisor
+          - provider: extended
+            modfile: go.extended.mod
+            tags: shtorm_extended,with_gvisor,with_openconnect,with_openvpn
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build the pinned provider and run the isolated peer control
+        shell: bash
+        env:
+          MODFILE: ${{ matrix.modfile }}
+          TAGS: ${{ matrix.tags }}
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD 'HEAD^{tree}'
+          go list -modfile="$MODFILE" -m -json github.com/sagernet/sing-box
+          go test -c -modfile="$MODFILE" -tags "$TAGS" -ldflags=-checklinkname=0 -o "$RUNNER_TEMP/wg-kernel-peer.test" ./core/runtime
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y wireguard-tools nftables
+          sudo modprobe wireguard
+          sudo unshare --net --mount --pid --fork --kill-child --mount-proc --propagation private \
+            env GITHUB_ACTIONS=true RUNNER_TEMP="$RUNNER_TEMP" SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \
+            bash tests/installer/wireguard-kernel-peer-proof.sh "$RUNNER_TEMP/wg-kernel-peer.test"
+
   firewall4-sdk:
     name: Firewall4 overlay SDK (${{ matrix.profile }})
     if: github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'codex/openwrt-fw4-')
@@ -83,7 +122,7 @@ jobs:
           retention-days: 7
   zapret-namespace:
     name: Zapret namespace qualification
-    if: github.event_name != 'workflow_dispatch' || !startsWith(github.ref_name, 'codex/openwrt-fw4-')
+    if: github.event_name != 'workflow_dispatch' || (!startsWith(github.ref_name, 'codex/openwrt-fw4-') && github.ref_name != 'codex/test-wireguard-kernel-peer')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
