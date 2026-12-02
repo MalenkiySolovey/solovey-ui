@@ -292,24 +292,10 @@ func (t *ZapretOwnedTable) observeOwner(expectedFlags, expectedPort uint32) (uin
 	if expectedFlags&nftTableFlagOwner != 0 && expectedPort == 0 {
 		return 0, errors.New("missing live netlink owner for the Zapret table")
 	}
-	request, err := zapretNFTMessage(unix.NFT_MSG_GETTABLE, 0,
-		zapretNftString(unix.NFTA_TABLE_NAME, t.name))
+	attrs, err := t.readTable()
 	if err != nil {
 		return 0, err
 	}
-	replies, err := t.conn.Execute(request)
-	if err != nil {
-		return 0, fmt.Errorf("observe Zapret kernel table ownership: %w", err)
-	}
-	if len(replies) != 1 || replies[0].Header.Type != zapretNFTType(unix.NFT_MSG_NEWTABLE) ||
-		len(replies[0].Data) < 4 || replies[0].Data[0] != unix.NFPROTO_INET {
-		return 0, errors.New("unexpected Zapret table inventory response")
-	}
-	attrs, err := netlink.NewAttributeDecoder(replies[0].Data[4:])
-	if err != nil {
-		return 0, err
-	}
-	attrs.ByteOrder = binary.BigEndian
 	var flags, owner, use uint32
 	var handle uint64
 	var name string
@@ -335,6 +321,22 @@ func (t *ZapretOwnedTable) observeOwner(expectedFlags, expectedPort uint32) (uin
 		return 0, errors.New("table for Zapret has no exact live owner and plan identity")
 	}
 	return handle, nil
+}
+
+func (t *ZapretOwnedTable) readTable() (*netlink.AttributeDecoder, error) {
+	request, err := zapretNFTMessage(unix.NFT_MSG_GETTABLE, 0,
+		zapretNftString(unix.NFTA_TABLE_NAME, t.name))
+	if err != nil {
+		return nil, err
+	}
+	replies, err := t.conn.Execute(request)
+	if err != nil {
+		return nil, fmt.Errorf("observe Zapret kernel table ownership: %w", err)
+	}
+	if len(replies) != 1 {
+		return nil, errors.New("unexpected Zapret table inventory response")
+	}
+	return zapretNFTAttributes(replies[0], unix.NFT_MSG_NEWTABLE, unix.NFPROTO_INET)
 }
 
 func expectZapretBatchACKs(conn *netlink.Conn, requests []netlink.Message) error {

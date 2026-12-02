@@ -118,6 +118,62 @@ func (d *PersistentZapretDeny) Checkpoint() ZapretDenyCheckpoint { return d.chec
 
 func (d *PersistentZapretDeny) Close() error { return d.table.Close() }
 
+// DiscardUncommittedZapretDeny cleans up a create whose ACK or subsequent
+// checkpoint was lost. The caller must hold a durable, never-leased intent
+// for this broker-generated nonce. This is not a path to reclaim an owner.
+func DiscardUncommittedZapretDeny(ctx context.Context, namespace uint64, bootID, nonce string, tun *planner.ZapretTUNScope, replies bool) error {
+	comment, chains, _, err := persistentZapretDenyDraft(bootID, nonce, tun, replies)
+	if err != nil {
+		return err
+	}
+	table, err := openPersistentDenyWitness(ctx, namespace)
+	if err != nil {
+		return err
+	}
+	defer table.Close()
+	table.comment, table.chains = comment, chains
+	generation, err := zapretNFTGeneration(table.conn)
+	if err != nil {
+		return err
+	}
+	handle, err := table.observeOwner(nftTableFlagPersist, 0)
+	if errors.Is(err, unix.ENOENT) {
+		return ctx.Err()
+	}
+	if err != nil {
+		return fmt.Errorf("uncommitted Zapret deny does not match the create intent: %w", err)
+	}
+	// The exact stamped orphan was observed with no live owner. Delete that
+	// handle only, fenced by the generation observed before reading the stamp.
+	return removePersistentDenyHandle(ctx, table, generation, handle)
+}
+
+// PersistentZapretDenyAbsent distinguishes a confirmed absent table from a
+// failed inventory query. It does not authorize any existing table by name.
+func PersistentZapretDenyAbsent(ctx context.Context, namespace uint64) (bool, error) {
+	table, err := openPersistentDenyWitness(ctx, namespace)
+	if err != nil {
+		return false, err
+	}
+	defer table.Close()
+	if _, err = table.readTable(); errors.Is(err, unix.ENOENT) {
+		return true, ctx.Err()
+	}
+	return false, err
+}
+
+func openPersistentDenyWitness(ctx context.Context, namespace uint64) (*ZapretOwnedTable, error) {
+	conn, err := netlink.Dial(unix.NETLINK_NETFILTER, nil)
+	if err != nil {
+		return nil, err
+	}
+	table := &ZapretOwnedTable{conn: conn, name: planner.ZapretDenyTable}
+	if err := errors.Join(checkZapretTableNamespace(conn, namespace), table.setDeadline(ctx)); err != nil {
+		return nil, errors.Join(err, table.Close())
+	}
+	return table, nil
+}
+
 func (d *PersistentZapretDeny) Verify(ctx context.Context) error {
 	t := d.table
 	t.mu.Lock()
@@ -159,16 +215,24 @@ func (d *PersistentZapretDeny) Retire(ctx context.Context) error {
 	if err := d.verifyLocked(ctx); err != nil {
 		return err
 	}
-	remove, err := zapretNFTMessage(unix.NFT_MSG_DELTABLE, netlink.Acknowledge,
-		netlink.Attribute{Type: nftTableHandle, Data: binary.BigEndian.AppendUint64(nil, d.checkpoint.Handle)})
-	if err != nil {
-		return err
-	}
-	if _, err := mutatePersistentZapretDeny(ctx, t, generation, remove); err != nil {
+	if err := removePersistentDenyHandle(ctx, t, generation, d.checkpoint.Handle); err != nil {
 		return fmt.Errorf("retire persistent Zapret deny: %w", err)
 	}
 	t.handle = 0
 	return nil
+}
+
+func removePersistentDenyHandle(ctx context.Context, table *ZapretOwnedTable, generation uint32, handle uint64) error {
+	if handle == 0 {
+		return errors.New("persistent Zapret deny retirement requires an observed table handle")
+	}
+	remove, err := zapretNFTMessage(unix.NFT_MSG_DELTABLE, netlink.Acknowledge,
+		netlink.Attribute{Type: nftTableHandle, Data: binary.BigEndian.AppendUint64(nil, handle)})
+	if err != nil {
+		return err
+	}
+	_, err = mutatePersistentZapretDeny(ctx, table, generation, remove)
+	return err
 }
 
 func mutatePersistentZapretDeny(ctx context.Context, t *ZapretOwnedTable, generation uint32, op netlink.Message) (uint32, error) {
