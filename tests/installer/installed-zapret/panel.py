@@ -62,6 +62,8 @@ else:
             row_id, = conn.execute("SELECT id FROM outbounds WHERE tag = 'proof-a'").fetchone()
         payload = {"id": row_id, "type": "direct", "tag": "proof-a", "zapret":
                    {"outboundRef": "proof-a", "enabled": operation != "off", "strategyRef": "proof-strategy"}}
+        if pathlib.Path("/mnt/solovey-proof/wireguard.sh").is_file():
+            payload["bind_interface"] = "zep-out"
         obj, action = "outbounds", "edit"
     result = request("save", {"object": obj, "action": action, "data": json.dumps(payload)}, csrf())
 

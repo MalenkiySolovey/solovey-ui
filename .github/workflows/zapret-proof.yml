@@ -51,6 +51,16 @@ on:
         description: Qualify the installed engine and broker upgrade on both cores
         type: boolean
         default: false
+      installed_wireguard:
+        description: Exercise only the installed named Direct outer detour to an isolated WireGuard peer
+        type: boolean
+        default: false
+      installed_product_commit:
+        description: Exact accepted Product commit for the WireGuard witness
+        type: string
+      installed_product_tree:
+        description: Exact Product tree for the WireGuard witness
+        type: string
       installed_userspace:
         description: Distribution userspace for the isolated installed test (runner kernel)
         type: choice
@@ -264,13 +274,22 @@ jobs:
           - {provider: sing-box, suffix: ''}
           - {provider: shtorm-extended, suffix: '-shtorm-extended'}
     env:
-      PRODUCT_COMMIT: 57d1b341e35ed31e4e97a4fcf242c9d4721485bd
-      PRODUCT_TREE: e1d8e617906b470321aea2c1f5392dcd06993718
+      PRODUCT_COMMIT: ${{ inputs.installed_wireguard && inputs.installed_product_commit || '57d1b341e35ed31e4e97a4fcf242c9d4721485bd' }}
+      PRODUCT_TREE: ${{ inputs.installed_wireguard && inputs.installed_product_tree || 'e1d8e617906b470321aea2c1f5392dcd06993718' }}
       ROLLBACK_COMMIT: e79bf3542a1b540144f0fca2d6e763bf03c62558
       PROVIDER: ${{ matrix.provider }}
       PACKAGE: solovey-ui${{ matrix.suffix }}-linux-amd64
       INSTALLED_USERSPACE: ${{ inputs.installed_userspace }}
+      INSTALLED_WIREGUARD: ${{ inputs.installed_wireguard }}
     steps:
+      - name: Verify the WireGuard witness source inputs
+        if: inputs.installed_wireguard
+        shell: bash
+        env:
+          REQUESTED_COMMIT: ${{ inputs.installed_product_commit }}
+          REQUESTED_TREE: ${{ inputs.installed_product_tree }}
+        run: |
+          [[ "$INSTALLED_USERSPACE" == ubuntu-24.04 && "$REQUESTED_COMMIT" =~ ^[a-f0-9]{40}$ && "$REQUESTED_TREE" =~ ^[a-f0-9]{40}$ ]]
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -280,6 +299,7 @@ jobs:
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        if: '!inputs.installed_wireguard'
         with:
           ref: ${{ env.ROLLBACK_COMMIT }}
           path: previous
@@ -294,6 +314,7 @@ jobs:
         with:
           node-version-file: candidate/.node-version
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        if: '!inputs.installed_wireguard'
         with:
           name: ${{ env.PACKAGE }}
           path: ${{ runner.temp }}/rollback-package

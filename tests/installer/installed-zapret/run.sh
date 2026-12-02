@@ -10,13 +10,23 @@ evidence="$RUNNER_TEMP/installed-engine-evidence"
 mkdir -p "$evidence" "$stage/next/product" "$stage/old"
 test "$(git -C candidate rev-parse HEAD)" = "$PRODUCT_COMMIT"
 test "$(git -C candidate rev-parse HEAD^{tree})" = "$PRODUCT_TREE"
-test "$(git -C previous rev-parse HEAD)" = "$ROLLBACK_COMMIT"
+wireguard=${INSTALLED_WIREGUARD:-false}
+[[ "$wireguard" == false || "$wireguard" == true ]]
+if [[ "$wireguard" == true ]]; then
+  ROLLBACK_COMMIT=not-applicable
+else
+  test "$(git -C previous rev-parse HEAD)" = "$ROLLBACK_COMMIT"
+fi
 printf 'commit=%s\ntree=%s\nrollback=%s\nprovider=%s\n' "$PRODUCT_COMMIT" "$PRODUCT_TREE" "$ROLLBACK_COMMIT" "$PROVIDER" | tee "$evidence/sources.txt"
 
 sudo apt-get update
 sudo apt-get install --no-install-recommends -y debootstrap systemd-container ubuntu-keyring nftables iproute2 ethtool libcap-dev libnetfilter-queue-dev libnfnetlink-dev libmnl-dev liblua5.4-dev zlib1g-dev
 for module in nfnetlink_queue nft_queue nft_socket; do sudo modprobe "$module"; done
 guest_packages=systemd,systemd-sysv,dbus,python3,curl,openssh-server,iproute2,nftables,procps,ca-certificates,liblua5.4-0,libnetfilter-queue1,libnfnetlink0,libmnl0,libcap2,ethtool
+if [[ "$wireguard" == true ]]; then
+  sudo modprobe wireguard
+  guest_packages+=,wireguard-tools
+fi
 case "$INSTALLED_USERSPACE" in
   ubuntu-24.04)
     sudo debootstrap --components=main,universe --variant=minbase --include="$guest_packages" noble "$guest" http://archive.ubuntu.com/ubuntu
@@ -45,16 +55,20 @@ sudo systemd-firstboot --root="$guest" --hostname=solovey-engine-proof --force
 test "$(cat "$guest/etc/hostname")" = solovey-engine-proof
 sudo chroot "$guest" dpkg --audit
 
-(
-  cd "$RUNNER_TEMP/rollback-package"
-  sha256sum --check --strict "$PACKAGE.tar.gz.sha256" | tee "$evidence/rollback-archive.txt"
-  tar -xzf "$PACKAGE.tar.gz" -C "$stage/old"
-)
-mv "$stage/old/solovey-ui" "$stage/old/product"
-grep -qxF "commit=$ROLLBACK_COMMIT" "$stage/old/product/BUILD_INFO.txt"
-grep -qxF "core_provider=$PROVIDER" "$stage/old/product/BUILD_INFO.txt"
+inputs=(candidate)
+if [[ "$wireguard" == false ]]; then
+  (
+    cd "$RUNNER_TEMP/rollback-package"
+    sha256sum --check --strict "$PACKAGE.tar.gz.sha256" | tee "$evidence/rollback-archive.txt"
+    tar -xzf "$PACKAGE.tar.gz" -C "$stage/old"
+  )
+  mv "$stage/old/solovey-ui" "$stage/old/product"
+  grep -qxF "commit=$ROLLBACK_COMMIT" "$stage/old/product/BUILD_INFO.txt"
+  grep -qxF "core_provider=$PROVIDER" "$stage/old/product/BUILD_INFO.txt"
+  inputs=(previous candidate)
+fi
 
-for input in previous candidate; do
+for input in "${inputs[@]}"; do
   (
     side=old
     [[ "$input" != candidate ]] || side=next
@@ -97,6 +111,9 @@ sudo install -d -m 0755 "$guest/mnt/solovey-proof" "$guest/var/log/journal" "$gu
 sudo cp -a "$stage/old" "$stage/next" "$guest/mnt/solovey-proof/"
 sudo install -m 0755 "$stage/seed-db" "$guest/mnt/solovey-proof/"
 sudo install -m 0644 "$fixture/"{guest.sh,network.sh,panel.py,wire.py} "$guest/mnt/solovey-proof/"
+if [[ "$wireguard" == true ]]; then
+  sudo install -m 0644 "$fixture/"{wireguard.sh,wireguard.py} "$guest/mnt/solovey-proof/"
+fi
 sudo install -m 0644 "$fixture/proof.service" "$guest/etc/systemd/system/solovey-engine-proof.service"
 sudo ln -s ../solovey-engine-proof.service "$guest/etc/systemd/system/multi-user.target.wants/solovey-engine-proof.service"
 printf '%s\n' "$PROVIDER" | sudo tee "$guest/mnt/solovey-proof/provider" >/dev/null
@@ -108,6 +125,10 @@ sudo journalctl --root="$guest" --no-pager -o cat -u solovey-engine-proof.servic
 cat "$evidence/proof.log"
 test "$result" -eq 0
 grep -Fxq "INSTALLED_ENGINE_RESULT=$PROVIDER:0" "$evidence/proof.log"
+if [[ "$wireguard" == true ]]; then
+  grep -Fxq 'INSTALLED_WIREGUARD_NAMED_DIRECT=PASS' "$evidence/proof.log"
+  exit 0
+fi
 for marker in PREVIOUS_INSTALLED_PAIR INSTALLED_ENGINE_UPGRADE INSTALLED_RECOVERY_AND_OFF INSTALLED_ENGINE_AND_PROFILE_ROLLBACK; do
   grep -Fxq "${marker}=PASS" "$evidence/proof.log"
 done

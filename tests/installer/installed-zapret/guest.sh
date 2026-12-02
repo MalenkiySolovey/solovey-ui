@@ -93,6 +93,10 @@ verify_running() {
 grep -E '^(NAME|VERSION)=' /etc/os-release
 uname -r
 systemctl --version | sed -n '1p'
+if [[ -r "$root/wireguard.sh" ]]; then
+  source "$root/wireguard.sh"
+  exit 0
+fi
 install_engine old
 install_panel old
 systemctl start solovey-privileged-broker.service
