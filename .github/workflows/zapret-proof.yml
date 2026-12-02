@@ -79,13 +79,14 @@ jobs:
           HASHES
           unzip -j -q candidate.zip "$pkg-r4.apk" packages.adb public-key.pem -d candidate
           printf 'af732f72afd1ebf8943c373621a66866649984edf4876343a47844efba3a28ce  candidate/%s-r4.apk\n' "$pkg" | sha256sum -c -
+          set -x
           sudo tar -C rootfs -xzf rootfs.tar.gz
           test ! -e rootfs/offline-proof
           sudo install -d rootfs/offline-proof
           sudo cp -a stock candidate rootfs/offline-proof/
           sudo unshare --net --mount --fork --kill-child --propagation private \
             bash -s -- "$temp/rootfs" "$(readlink /proc/self/ns/net)" <<'FIXTURE'
-          set -euo pipefail
+          set -euxo pipefail
           root=$1
           test "$(readlink /proc/self/ns/net)" != "$2"
           test "$(ip -o link show | wc -l)" -eq 1
@@ -98,8 +99,8 @@ jobs:
           package_version=2025.03.17~b6e51575
           stock=/offline-proof/stock
           candidate=/offline-proof/candidate
-          check_installed() { apk info -v firewall4 | grep -F "firewall4-$package_version-$1"; }
-          other_packages() { apk info -v | grep -v '^firewall4-' | LC_ALL=C sort; }
+          check_installed() { apk list --installed firewall4 | grep -F "firewall4-$package_version-$1"; }
+          other_packages() { apk list --installed | grep -v '^firewall4-' | LC_ALL=C sort; }
           stock_files() { sha256sum -- "$root/etc/config/firewall" "$root/etc/init.d/firewall" "$root/sbin/fw4"; }
           check_installed r2
           baseline=$(stock_files)
