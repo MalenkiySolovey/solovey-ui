@@ -29,8 +29,8 @@ const (
 	zapretBindingFDs = 2 + zapretSocketWorkers*(1+1+2)
 	// Two table owners, FD-store transfer, retained peer and child pidfds,
 	// trace pipe, lifetime socketpair (including its transient duplicate),
-	// and transient netlink/journal/proc operations.
-	zapretBatchFDs = 2 + 2 + 2 + 2 + 3 + 4
+	// the procd firewall4 lifecycle lock, and transient netlink/journal/proc operations.
+	zapretBatchFDs = 2 + 2 + 2 + 2 + 3 + 1 + 4
 	// A prepared device, handoff listener and stream, and peer/recheck pidfds.
 	zapretTUNFDs = 1 + 1 + 1 + 2
 )
@@ -92,7 +92,14 @@ func (z *installedZapret) checkBatchBudget(ctx context.Context, input zapretacti
 	if err != nil {
 		return err
 	}
-	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, tunScope, replies, hasDeny, verifyActive)
+	fw4, err := z.layout.lockFW4(ctx, tunScope)
+	if err != nil {
+		return err
+	}
+	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, tunScope, replies, hasDeny, fw4 != nil, verifyActive)
+	if fw4 != nil {
+		_ = fw4.Close()
+	}
 	if err != nil {
 		return err
 	}

@@ -375,8 +375,8 @@ func rootOwnedZapretAsset(info os.FileInfo) bool {
 	return ok && stat.Uid == 0 && info.Mode()&(os.ModeSetuid|os.ModeSetgid|0o022) == 0
 }
 
-func observeInstalledZapretNetwork(ctx context.Context, interfaceName string, ipv6 bool, tun *planner.ZapretTUNScope, replies, hasDeny bool, verifyActive func(context.Context) error) (planner.ZapretEgress, []uint16, error) {
-	if err := checkZapretForeignHooks(ctx, tun, replies, hasDeny, verifyActive); err != nil {
+func observeInstalledZapretNetwork(ctx context.Context, interfaceName string, ipv6 bool, tun *planner.ZapretTUNScope, replies, hasDeny, fw4 bool, verifyActive func(context.Context) error) (planner.ZapretEgress, []uint16, error) {
+	if err := checkZapretForeignHooks(ctx, tun, replies, hasDeny, fw4, verifyActive); err != nil {
 		return planner.ZapretEgress{}, nil, err
 	}
 	iface, err := net.InterfaceByName(interfaceName)
@@ -424,7 +424,7 @@ func installedZapretFacts(request zapretactivation.Request, egress *planner.Zapr
 var errZapretReplyHook = errors.New("a foreign INPUT hook occupies the Circular reply guard; move that chain before the Zapret approval hooks")
 var errZapretForeignHooks = errors.New("foreign packet hooks conflict with the Zapret profile")
 
-func checkZapretForeignHooks(ctx context.Context, tun *planner.ZapretTUNScope, replies, hasDeny bool, verifyActive func(context.Context) error) error {
+func checkZapretForeignHooks(ctx context.Context, tun *planner.ZapretTUNScope, replies, hasDeny, fw4 bool, verifyActive func(context.Context) error) error {
 	for _, path := range []string{"/proc/net/ip_tables_names", "/proc/net/ip6_tables_names"} {
 		data, err := os.ReadFile(path)
 		if err != nil && !errors.Is(err, os.ErrNotExist) || len(strings.TrimSpace(string(data))) != 0 {
@@ -435,13 +435,19 @@ func checkZapretForeignHooks(ctx context.Context, tun *planner.ZapretTUNScope, r
 	if err != nil {
 		return err
 	}
-	return checkZapretHookInventory(ctx, chains, tun, replies, hasDeny, verifyActive)
+	return checkZapretHookInventory(ctx, chains, tun, replies, hasDeny, fw4, verifyActive)
 }
 
-func checkZapretHookInventory(ctx context.Context, chains []*nftables.Chain, tun *planner.ZapretTUNScope, replies, hasDeny bool, verifyActive func(context.Context) error) error {
+func checkZapretHookInventory(ctx context.Context, chains []*nftables.Chain, tun *planner.ZapretTUNScope, replies, hasDeny, fw4 bool, verifyActive func(context.Context) error) error {
+	if fw4 && (tun != nil || !verifiedZapretFW4Hooks(chains)) {
+		return fmt.Errorf("%w: no active, verified firewall4 coexistence policy", errZapretForeignHooks)
+	}
 	var sawActive bool
 	for _, chain := range chains {
 		if chain.Hooknum == nil {
+			continue
+		}
+		if fw4 && zapretFW4Chain(chain) {
 			continue
 		}
 		// Netdev egress and inet input both have hook number 1.

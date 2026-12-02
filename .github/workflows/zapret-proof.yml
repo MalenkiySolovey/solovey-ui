@@ -26,6 +26,8 @@ on:
       - 'tests/installer/zapret-socket-runtime.sh'
       - 'deploy/systemd/solovey-ui-native-hardened.service'
       - 'deploy/systemd/solovey-privileged-broker.service'
+      - 'deploy/openwrt/overlays/firewall4/**'
+      - 'tests/installer/firewall4-*-proof.sh'
       - 'scripts/generate-component-imports.mjs'
       - 'scripts/component-source-inputs.mjs'
       - 'internal/entities/outbounds/**'
@@ -44,8 +46,44 @@ env:
   GOFLAGS: -mod=readonly
 
 jobs:
+  firewall4-sdk:
+    name: Firewall4 overlay SDK (${{ matrix.profile }})
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'codex/openwrt-fw4-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [x86-64, rockchip-armv8]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: .node-version
+      - name: Prepare SDK executor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bison build-essential file flex gawk gettext libncurses-dev libssl-dev python3 rsync unzip zstd
+      - name: Verify the firewall4 APK and coexistence boundary
+        shell: bash
+        env:
+          TARGET_PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/firewall4-evidence"
+          bash tests/installer/firewall4-sdk-proof.sh "$TARGET_PROFILE" "$RUNNER_TEMP/firewall4-evidence" 2>&1 | tee "$RUNNER_TEMP/firewall4-evidence/build.log"
+      - name: Retain test-signed APK and evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: firewall4-coexistence-${{ matrix.profile }}
+          path: ${{ runner.temp }}/firewall4-evidence/
+          if-no-files-found: warn
+          retention-days: 7
   zapret-namespace:
     name: Zapret namespace qualification
+    if: github.event_name != 'workflow_dispatch' || !startsWith(github.ref_name, 'codex/openwrt-fw4-')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -86,7 +124,7 @@ jobs:
           test "$GITHUB_ACTIONS" = true
           go test -c -tags zapretproof -o "$RUNNER_TEMP/zapret-retained-owner.test" ./network/nftables
           go test -c -tags zapretproof -o "$RUNNER_TEMP/zapret-retained-journal.test" ./internal/ops/privilegedbroker
-          "$RUNNER_TEMP/zapret-retained-journal.test" -test.run '^TestInstalledZapret(Procd|DoesNotTrustFirewallTableName)' -test.v -test.timeout=20s
+          "$RUNNER_TEMP/zapret-retained-journal.test" -test.run '^TestInstalledZapret(Procd|DoesNotTrustFirewallTableName|FW4)' -test.v -test.timeout=20s
           uname -r
           prove() {
             sudo unshare --net -- env SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \

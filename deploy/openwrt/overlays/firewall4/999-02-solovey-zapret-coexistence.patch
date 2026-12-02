@@ -1,0 +1,301 @@
+diff --git a/root/sbin/fw4 b/root/sbin/fw4
+index d9ac8a1..cf686db 100755
+--- a/root/sbin/fw4
++++ b/root/sbin/fw4
+@@ -5,6 +5,8 @@ set -o pipefail
+ MAIN=/usr/share/firewall4/main.uc
+ LOCK=/var/run/fw4.lock
+ STATE=/var/run/fw4.state
++CONTRACT=/etc/solovey-ui/fw4-coexistence
++MARKER=solovey_zapret_fw4_v1
+ VERBOSE=
+ 
+ [ -e /dev/stdin ] && STDIN=/dev/stdin || STDIN=/proc/self/fd/0
+@@ -16,9 +18,37 @@ die() {
+ 	exit 1
+ }
+ 
++coexistence_requested() {
++	[ -e "$CONTRACT" ] || [ -L "$CONTRACT" ]
++}
++
++verify_contract() {
++	[ -f "$CONTRACT" ] && [ "$(cat "$CONTRACT")" = solovey-zapret-fw4/v1 ] ||
++		die "Invalid Solovey firewall4 coexistence configuration."
++}
++
++guarded_start() (
++	replace=
++	case "$1" in
++		start|restart) replace=1 ;;
++		reload)
++			nft list chain inet fw4 "$MARKER" >/dev/null 2>&1 ||
++				die "Activate the verified firewall4 policy with fw4 restart before using reload."
++			;;
++	esac
++	temp=$(mktemp -d "${STATE}.XXXXXX") || die "Unable to stage firewall4 policy."
++	trap 'rm -f "$temp/rules" "$temp/state"; rmdir "$temp"' EXIT
++	ACTION=solovey-stage FW4_STATE_OUT="$temp/state" FW4_REPLACE="$replace" \
++		utpl -S "$MAIN" >"$temp/rules" && [ -s "$temp/state" ] ||
++		die "Rejected firewall4 policy; previous rules and state were retained."
++	nft $VERBOSE -f "$temp/rules" ||
++		die "Unable to apply verified firewall4 policy; previous rules and state were retained."
++	mv -f "$temp/state" "$STATE" || die "Applied verified policy, but unable to publish firewall4 state."
++)
++
+ start() {
+ 	{
+-		flock -x 1000
++		flock -x 1000 || die "Unable to take firewall4 lock."
+ 
+ 		case "$1" in
+ 			start)
+@@ -26,14 +56,34 @@ start() {
+ 			;;
+ 			reload)
+ 				[ ! -f $STATE ] && die "The fw4 firewall does not appear to be loaded."
+-
+-				# Delete state to force reloading ubus state
+-				rm -f $STATE
+ 			;;
+ 		esac
+ 
++		if coexistence_requested; then
++			verify_contract
++			guarded_start "$1"
++			return $?
++		fi
++
++		# Do not fall back to an unverified policy while the broker can still
++		# have marked sockets. The broker holds this lock through deny setup.
++		local tables
++		tables=$(nft list tables) || die "Unable to inventory firewall4 tables."
++		if printf '%s\n' "$tables" | grep -Fxq 'table inet solovey_zapret_deny'; then
++			die "Turn Zapret OFF and retire its retained deny before disabling firewall4 coexistence."
++		fi
++
++		case "$1" in
++			reload) rm -f "$STATE" ;; # Refresh ubus state.
++			restart)
++				QUIET=1 ACTION=print utpl -S "$MAIN" | nft $VERBOSE -c -f "$STDIN" ||
++					die "The rendered ruleset contains errors, not doing firewall restart."
++				stop_locked
++				;;
++		esac
++
+ 		ACTION=start \
+-			utpl -S $MAIN | nft $VERBOSE -f $STDIN
++			utpl -S $MAIN | nft $VERBOSE -f $STDIN || return $?
+ 
+ 		ACTION=includes \
+ 			utpl -S $MAIN
+@@ -41,17 +91,23 @@ start() {
+ }
+ 
+ print() {
+-	ACTION=print \
+-		utpl -S $MAIN
++	if coexistence_requested; then
++		verify_contract
++		ACTION=solovey-print utpl -S "$MAIN"
++	else
++		ACTION=print utpl -S "$MAIN"
++	fi
++}
++
++stop_locked() {
++	nft delete table inet fw4
++	rm -f "$STATE"
+ }
+ 
+ stop() {
+ 	{
+-		flock -x 1000
+-
+-		nft delete table inet fw4
+-		rm -f $STATE
+-
++		flock -x 1000 || die "Unable to take firewall4 lock."
++		stop_locked
+ 	} 1000>$LOCK
+ }
+ 
+@@ -95,7 +151,7 @@ while [ -n "$1" ]; do
+ done
+ 
+ case "$1" in
+-	start|reload)
++	start|reload|restart)
+ 		start "$1"
+ 	;;
+ 	stop)
+@@ -104,11 +160,6 @@ case "$1" in
+ 	flush)
+ 		flush
+ 	;;
+-	restart)
+-		QUIET=1 print | nft ${VERBOSE} -c -f $STDIN || die "The rendered ruleset contains errors, not doing firewall restart."
+-		stop || rm -f $STATE
+-		start
+-	;;
+ 	check)
+ 		if [ -n "$QUIET" ]; then
+ 			exec 1>/dev/null
+diff --git a/root/usr/share/firewall4/main.uc b/root/usr/share/firewall4/main.uc
+index 36df85f..941bf85 100644
+--- a/root/usr/share/firewall4/main.uc
++++ b/root/usr/share/firewall4/main.uc
+@@ -1,6 +1,7 @@
+ {%
+ 
+ let fw4 = require("fw4");
++let fs = require("fs");
+ 
+ function read_state() {
+ 	let state = fw4.read_state();
+@@ -55,7 +56,55 @@ function reload_sets() {
+ function render_ruleset(use_statefile) {
+ 	fw4.load(use_statefile);
+ 
+-	include("templates/ruleset.uc", { fw4, type, exists, length, include });
++	include("templates/ruleset.uc", { fw4, type, exists, length, include, solovey_coexistence: false });
++}
++
++function coexistence_error(reason) {
++	warn(`Solovey firewall4 coexistence: ${reason}\n`);
++	exit(1);
++}
++
++function check_comment_include(path) {
++	let info = fs.stat(path);
++	let text = info?.type == 'file' && info.size <= 64 * 1024 ? fs.readfile(path) : null;
++	if (text == null || length(text) > 64 * 1024)
++		coexistence_error(`cannot verify nftables include '${path}'`);
++	for (let line in split(text, '\n'))
++		if (!match(line, /^[ \t]*(#[^\r\n]*)?\r?$/))
++			coexistence_error(`executable nftables include '${path}' is not supported; use UCI rules or typed ipsets`);
++}
++
++function render_coexistence(stage) {
++	// Use one fresh UCI/ubus snapshot. No state or rules are published by
++	// this renderer; fw4 installs this exact output only after success.
++	fw4.load(false);
++	if (fw4.default_option('flow_offloading') || fw4.default_option('flow_offloading_hw'))
++		coexistence_error('flow offloading is not qualified for this profile');
++
++	for (let rule in fw4.state.rules) {
++		let mark = rule.set_xmark;
++		if (!mark)
++			continue;
++		if ((mark.mask | mark.mark) & 0x3fffffff)
++			coexistence_error(`MARK rule '${rule.name || rule.chain}' writes bits reserved by the Solovey Network Planner`);
++	}
++
++	for (let inc in fw4.state.includes) {
++		if (inc.type != 'nftables')
++			coexistence_error(`shell include '${inc.path}' cannot be verified before apply`);
++		check_comment_include(inc.path);
++	}
++	for (let path in fs.glob('/etc/nftables.d/*.nft'))
++		check_comment_include(path);
++
++	// Do not let nft reopen anything we checked (or execute a later include).
++	// Typed UCI/ubus rules and setfile entries keep the stock render path.
++	fw4.state.includes = [];
++	if (stage && getenv('FW4_REPLACE') == '1')
++		print('destroy table inet fw4\n');
++	include('templates/ruleset.uc', { fw4, type, exists, length, include, solovey_coexistence: true });
++	if (stage && !fw4.write_state(getenv('FW4_STATE_OUT')))
++		coexistence_error('unable to stage firewall4 state');
+ }
+ 
+ function lookup_network(net) {
+@@ -142,6 +191,12 @@ case "start":
+ case "print":
+ 	return render_ruleset(false);
+ 
++case "solovey-print":
++	return render_coexistence(false);
++
++case "solovey-stage":
++	return render_coexistence(true);
++
+ case "reload-sets":
+ 	return reload_sets();
+ 
+diff --git a/root/usr/share/firewall4/templates/mangle-rule.uc b/root/usr/share/firewall4/templates/mangle-rule.uc
+index 90637bb..0197424 100644
+--- a/root/usr/share/firewall4/templates/mangle-rule.uc
++++ b/root/usr/share/firewall4/templates/mangle-rule.uc
+@@ -77,7 +77,7 @@
+ 					? 'mark or ' + fw4.hex(rule.set_xmark.mark)
+ 					: (rule.set_xmark.mask == 0)
+ 						? 'mark xor ' + fw4.hex(rule.set_xmark.mark)
+-						: 'mark and ' + fw4.hex(~r.set_xmark.mask & 0xFFFFFFFF) + ' xor ' + fw4.hex(r.set_xmark.mark)
++					: 'mark and ' + fw4.hex(~rule.set_xmark.mask & 0xFFFFFFFF) + ' xor ' + fw4.hex(rule.set_xmark.mark)
+ 	}} {%+
+    elif (rule.target == "dscp"): -%}
+ 	{{ fw4.ipproto(rule.family) }} dscp set {{ fw4.hex(rule.set_dscp.dscp) }} {%+
+diff --git a/root/usr/share/firewall4/templates/ruleset.uc b/root/usr/share/firewall4/templates/ruleset.uc
+index 2bec4d9..3fd9f4d 100644
+--- a/root/usr/share/firewall4/templates/ruleset.uc
++++ b/root/usr/share/firewall4/templates/ruleset.uc
+@@ -101,7 +101,12 @@ table inet fw4 {
+ 	# User includes
+ 	#
+ 
++{% if (solovey_coexistence): %}
++	chain solovey_zapret_fw4_v1 {
++	}
++{% else %}
+ 	include "/etc/nftables.d/*.nft"
++{% endif %}
+ {% fw4.includes('table-prepend') %}
+ 
+ 
+diff --git a/root/usr/share/ucode/fw4.uc b/root/usr/share/ucode/fw4.uc
+index 690deb0..01ba59d 100644
+--- a/root/usr/share/ucode/fw4.uc
++++ b/root/usr/share/ucode/fw4.uc
+@@ -823,24 +823,23 @@ return {
+ 		}
+ 
+ 
+-		if (use_statefile) {
+-			let fd = fs.open(STATEFILE, "w");
+-
+-			if (fd) {
+-				fd.write({
+-					zones: this.state.zones,
+-					ipsets: this.state.ipsets,
+-					networks: this.state.networks,
+-					ubus_rules: this.state.ubus_rules,
+-					includes: this.state.includes
+-				});
+-
+-				fd.close();
+-			}
+-			else {
+-				warn(`Unable to write '${STATEFILE}': ${fs.error()}\n`);
+-			}
+-		}
++		if (use_statefile && !this.write_state(STATEFILE))
++			warn(`Unable to write '${STATEFILE}': ${fs.error()}\n`);
++	},
++
++	write_state: function(path) {
++		let fd = fs.open(path, "w");
++		if (!fd)
++			return false;
++		let text = sprintf("%J", {
++			zones: this.state.zones,
++			ipsets: this.state.ipsets,
++			networks: this.state.networks,
++			ubus_rules: this.state.ubus_rules,
++			includes: this.state.includes
++		});
++		let written = fd.write(text);
++		return fd.close() && written == length(text);
+ 	},
+ 
+ 	warn: function(fmt, ...args) {
