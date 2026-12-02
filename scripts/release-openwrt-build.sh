@@ -29,6 +29,7 @@ git -C "$work/cronet" fetch --depth=1 origin "$cronet_commit"
 git -C "$work/cronet" checkout --detach FETCH_HEAD
 [[ "$(git -C "$work/cronet" rev-parse HEAD)" == "$cronet_commit" ]]
 git -C "$work/cronet" submodule update --init --recursive --depth=1
+bash "$(dirname -- "${BASH_SOURCE[0]}")/cronet-openwrt-sysroot.sh" "$work/cronet" "$OPENWRT_GOARCH"
 export PATH="$work/go/go/bin:$PATH"
 (
   cd "$work/cronet"

@@ -449,6 +449,17 @@ jobs:
       matrix: ${{ fromJSON(needs.release-preflight.outputs.linux-matrix) }}
     runs-on: ubuntu-latest
     steps:
+      - name: Check out native toolchain execution owner
+        if: matrix.naive && matrix.compiler != 'bootlin'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Retain native toolchain execution adapter
+        if: matrix.naive && matrix.compiler != 'bootlin'
+        run: cp scripts/cronet-openwrt-sysroot.sh "$RUNNER_TEMP/"
+
       - name: Check out repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -504,14 +515,17 @@ jobs:
 
       - name: Build cronet library and set toolchain environment
         if: matrix.naive && matrix.compiler != 'bootlin'
+        env:
+          CRONET_TARGET_ARCH: ${{ matrix.arch }}
         run: |
-          set -e
+          set -euo pipefail
+          bash "$RUNNER_TEMP/cronet-openwrt-sysroot.sh" "$HOME/cronet-go" "$CRONET_TARGET_ARCH"
           cd ~/cronet-go
-          go run ./cmd/build-naive --target=linux/${{ matrix.arch }} --libc=musl download-toolchain
-          go run ./cmd/build-naive --target=linux/${{ matrix.arch }} --libc=musl env | while IFS= read -r line; do
+          go run ./cmd/build-naive --target="linux/$CRONET_TARGET_ARCH" --libc=musl download-toolchain
+          go run ./cmd/build-naive --target="linux/$CRONET_TARGET_ARCH" --libc=musl env | while IFS= read -r line; do
             line="${line#export }"
             [[ -z "$line" ]] && continue
-            echo "$line" >> $GITHUB_ENV
+            echo "$line" >> "$GITHUB_ENV"
           done
 
       - name: Set Go build environment
@@ -948,7 +962,7 @@ jobs:
           ref: ${{ github.sha }}
       - name: Retain execution adapters
         run: |
-          cp scripts/release-openwrt.mjs scripts/release-openwrt-build.sh scripts/release-openwrt-references.mjs "$RUNNER_TEMP/"
+          cp scripts/release-openwrt.mjs scripts/release-openwrt-build.sh scripts/release-openwrt-references.mjs scripts/cronet-openwrt-sysroot.sh "$RUNNER_TEMP/"
           cp .github/build-inputs/OPENWRT_REFERENCE_LOCK.md "$RUNNER_TEMP/OPENWRT_REFERENCE_LOCK.md"
       - name: Check out immutable product source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
