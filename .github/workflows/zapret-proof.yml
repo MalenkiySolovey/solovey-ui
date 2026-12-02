@@ -122,6 +122,22 @@ jobs:
               exec "$1" -test.run "^TestZapretPersistentDenyOwner$" -test.v -test.timeout=20s
             ' _ "$RUNNER_TEMP/persistent-deny.test" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/persistent-deny.log"
           grep -q '^--- PASS: TestZapretPersistentDenyOwner' "$RUNNER_TEMP/persistent-deny.log"
+      - name: Verify journal recovery after ambiguous create and retirement in a disposable namespace
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          go test -c -tags zapretproof -o "$RUNNER_TEMP/persistent-deny-journal.test" ./internal/ops/privilegedbroker
+          sudo unshare --net -- env SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \
+            SOLOVEY_TEST_PERSISTENT_DENY=true bash -euc '
+              test "$(readlink /proc/self/ns/net)" != "$SOLOVEY_TEST_PARENT_NETNS"
+              test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+              ip link set lo up
+              test -z "$(ip route show)"
+              test -z "$(ip -6 route show default)"
+              exec "$1" -test.run "^TestZapretPersistentDenyJournal$" -test.v -test.timeout=30s
+            ' _ "$RUNNER_TEMP/persistent-deny-journal.test" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/persistent-deny-journal.log"
+          grep -q '^--- PASS: TestZapretPersistentDenyJournal' "$RUNNER_TEMP/persistent-deny-journal.log"
   engine-parent:
     name: Pinned engine lifetime with pre-exec credentials
     if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.engine_parent_only && !inputs.owner_recovery_only
