@@ -264,8 +264,8 @@ jobs:
           - {provider: sing-box, suffix: ''}
           - {provider: shtorm-extended, suffix: '-shtorm-extended'}
     env:
-      PRODUCT_COMMIT: 02538d9a95480f971f1ee852a0ac1f0dcd9bafc9
-      PRODUCT_TREE: ca4b4ca0bd351e8b6b4e334b9d2624b0cf2f28da
+      PRODUCT_COMMIT: 57d1b341e35ed31e4e97a4fcf242c9d4721485bd
+      PRODUCT_TREE: e1d8e617906b470321aea2c1f5392dcd06993718
       ROLLBACK_COMMIT: e79bf3542a1b540144f0fca2d6e763bf03c62558
       PROVIDER: ${{ matrix.provider }}
       PACKAGE: solovey-ui${{ matrix.suffix }}-linux-amd64
