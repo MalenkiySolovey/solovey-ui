@@ -137,6 +137,10 @@ func (s *ConfigService) startCoreLocked(force bool) error {
 }
 
 func (s *ConfigService) startCoreLockedContext(ctx context.Context, force bool) error {
+	return s.startCoreWithZapretBrokerLocked(ctx, force, s.runtime().zapretComponentStarted, invokePanelZapret)
+}
+
+func (s *ConfigService) startCoreWithZapretBrokerLocked(ctx context.Context, force bool, zapretReady func() bool, invoke zapretBrokerCall) error {
 	coreInstance := s.coreInstance()
 	if coreInstance == nil {
 		return common.NewError("core not initialized")
@@ -153,7 +157,7 @@ func (s *ConfigService) startCoreLockedContext(ctx context.Context, force bool) 
 		return nil
 	}
 
-	if err := runtime.retireZapretBatch(); err != nil {
+	if err := runtime.retireZapretBatchWith(invoke); err != nil {
 		runtime.markCoreStartFailed()
 		return err
 	}
@@ -162,14 +166,14 @@ func (s *ConfigService) startCoreLockedContext(ctx context.Context, force bool) 
 	defer func() {
 		if admitted != "" {
 			runtime.zapretBatch = admitted
-			if err := runtime.retireZapretBatch(); err != nil {
+			if err := runtime.retireZapretBatchWith(invoke); err != nil {
 				logger.Warning(err)
 			}
 		}
 	}()
 	var device *corebox.PreparedTUN
 	var marks corebox.PreparedRoutingMarks
-	rawConfig, bindings, err := s.buildCoreCandidate(ctx, runtime.installedZapretAdmitter(ctx, &admitted, &device, &marks))
+	rawConfig, bindings, err := s.buildCoreCandidate(ctx, installedZapretAdmitter(ctx, zapretReady, invoke, &admitted, &device, &marks))
 	if err != nil {
 		if ctx.Err() == nil {
 			runtime.markCoreStartFailed()

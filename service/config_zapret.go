@@ -23,9 +23,16 @@ import (
 
 const zapretCatalogObject = "zapret-strategies"
 
-func (r *Runtime) installedZapretAdmitter(ctx context.Context, admitted *string, device **corebox.PreparedTUN, marks *corebox.PreparedRoutingMarks) outbounds.ZapretBatchAdmitter {
+type zapretBrokerCall func(context.Context, broker.Call, any) error
+
+func invokePanelZapret(ctx context.Context, call broker.Call, response any) error {
+	_, err := broker.NewClient(broker.RolePanel).Invoke(ctx, call, response)
+	return err
+}
+
+func installedZapretAdmitter(ctx context.Context, ready func() bool, invoke zapretBrokerCall, admitted *string, device **corebox.PreparedTUN, marks *corebox.PreparedRoutingMarks) outbounds.ZapretBatchAdmitter {
 	return func(input zapretactivation.Validation) ([]zapretactivation.Grant, error) {
-		if *admitted != "" || !r.zapretComponentStarted() {
+		if *admitted != "" || !ready() {
 			return nil, outbounds.ErrZapretPacketPathUnqualified
 		}
 		packed, err := zapretactivation.PackSelectedLists(input)
@@ -40,9 +47,8 @@ func (r *Runtime) installedZapretAdmitter(ctx context.Context, admitted *string,
 		*admitted = hex.EncodeToString(token[:])
 		target := zapretactivation.BatchRequest{BatchID: *admitted, Validation: packed}
 		var grant zapretactivation.BatchGrant
-		client := broker.NewClient(broker.RolePanel)
-		if _, err := client.Invoke(ctx, broker.Call{Verb: broker.VerbZapretAcquire, OperationID: "zapret-core-start", Payload: target, Timeout: 10 * time.Second}, &grant); err != nil {
-			return nil, errors.Join(outbounds.ErrZapretPacketPathUnqualified, err)
+		if err := invoke(ctx, broker.Call{Verb: broker.VerbZapretAcquire, OperationID: "zapret-core-start", Payload: target, Timeout: 10 * time.Second}, &grant); err != nil {
+			return nil, handleZapretBrokerFailure(err, admitted)
 		}
 		if grant.BatchID != *admitted || (input.TUN == nil) != (grant.TUN == nil) {
 			return nil, outbounds.ErrZapretPacketPathUnqualified
@@ -79,11 +85,14 @@ func (r *Runtime) installedZapretAdmitter(ctx context.Context, admitted *string,
 // The Core lifecycle lock also serializes the receipt. Keep it until the
 // broker confirms retirement so an OFF save cannot report cleanup prematurely.
 func (r *Runtime) retireZapretBatch() error {
+	return r.retireZapretBatchWith(invokePanelZapret)
+}
+
+func (r *Runtime) retireZapretBatchWith(invoke zapretBrokerCall) error {
 	if r.zapretBatch == "" {
 		return nil
 	}
-	client := broker.NewClient(broker.RolePanel)
-	_, err := client.Invoke(context.Background(), broker.Call{Verb: broker.VerbZapretRelease, OperationID: "zapret-core-stop", Payload: zapretactivation.Retirement{BatchID: r.zapretBatch}, Timeout: 5 * time.Second}, nil)
+	err := invoke(context.Background(), broker.Call{Verb: broker.VerbZapretRelease, OperationID: "zapret-core-stop", Payload: zapretactivation.Retirement{BatchID: r.zapretBatch}, Timeout: 5 * time.Second}, nil)
 	if err != nil {
 		return fmt.Errorf("could not confirm retirement of the Zapret generation: %w", err)
 	}
@@ -147,13 +156,25 @@ func validateInstalledZapret(tx *gorm.DB) error {
 	if err != nil {
 		return errors.Join(outbounds.ErrZapretPacketPathUnqualified, err)
 	}
-	client := broker.NewClient(broker.RolePanel)
-	_, err = client.Invoke(tx.Statement.Context, broker.Call{Verb: broker.VerbZapretValidate, OperationID: "zapret-preflight",
+	err = invokePanelZapret(tx.Statement.Context, broker.Call{Verb: broker.VerbZapretValidate, OperationID: "zapret-preflight",
 		Payload: input, Timeout: 5 * time.Second}, nil)
 	if err != nil {
-		return errors.Join(outbounds.ErrZapretPacketPathUnqualified, err)
+		return handleZapretBrokerFailure(err, nil)
 	}
 	return nil
+}
+
+func handleZapretBrokerFailure(err error, pendingAcquire *string) error {
+	var rejection *broker.PublicError
+	if errors.As(err, &rejection) && rejection.Code == broker.CodeUnsupported {
+		// The broker did not dispatch this request. Other errors may leave an
+		// active grant or retained deny, so the caller must still retire them.
+		if pendingAcquire != nil {
+			*pendingAcquire = ""
+		}
+		err = broker.Failure(broker.CodeUnsupported, "this deployment has no Zapret packet-path adapter that can retain denial across broker and firewall restarts")
+	}
+	return errors.Join(outbounds.ErrZapretPacketPathUnqualified, err)
 }
 
 // ComponentHost cannot remove a dependency while an enabled outbound still
