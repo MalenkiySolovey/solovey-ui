@@ -4,7 +4,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=solovey-zapret-engine
 PKG_VERSION:=$(patsubst v%,%,$(SOLOVEY_ZAPRET_TAG))
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 PKG_SOURCE:=zapret2-$(SOLOVEY_ZAPRET_COMMIT).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/bol-van/zapret2/tar.gz
 PKG_SOURCE_URL_FILE:=$(SOLOVEY_ZAPRET_COMMIT)
@@ -31,14 +31,14 @@ define Package/solovey-zapret-engine/description
 endef
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -std=c99 -Wall -Wextra -Werror -fPIC \
+	$(TARGET_CC) $(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -std=c99 -Wall -Wextra -Werror -fPIC -pthread \
 		-c $(SOLOVEY_ZAPRET_INPUT)/packaging/nfqueue-policy.c \
 		-o $(PKG_BUILD_DIR)/nfq2/solovey-nfqueue-policy.o
 	$(MAKE) -C $(PKG_BUILD_DIR)/nfq2 $(TARGET_CONFIGURE_OPTS) \
 		LUA_JIT=0 LUA_VER=5.4 LUA_CFLAGS="-I$(STAGING_DIR)/usr/include/lua5.4" LUA_LIB=-llua5.4 \
 		CFLAGS="$(TARGET_CPPFLAGS) $(TARGET_CFLAGS) -std=gnu99 -ffunction-sections -fdata-sections" \
 		LDFLAGS="$(TARGET_LDFLAGS) -Wl,--gc-sections -pie -Wl,--wrap=nfq_set_queue_flags" \
-		LIBS=solovey-nfqueue-policy.o STRIPP=
+		LIBS="solovey-nfqueue-policy.o -pthread" STRIPP=
 endef
 
 ENGINE_ROOT:=/usr/lib/solovey-zapret-engine

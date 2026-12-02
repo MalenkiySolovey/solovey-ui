@@ -95,7 +95,9 @@ sdk_make package/solovey-zapret-engine/compile
 sdk_make package/index
 
 apk="$sdk/staging_dir/host/bin/apk"
-package_version="${engine_tag#v}-r1"
+package_release=$(sed -n 's/^PKG_RELEASE:=\([0-9][0-9]*\)$/\1/p' deploy/openwrt/package/solovey-zapret-engine/Makefile)
+[[ $package_release =~ ^[0-9]+$ ]]
+package_version="${engine_tag#v}-r$package_release"
 mapfile -t packages < <(find "$sdk/bin" -type f -name "solovey-zapret-engine-$package_version.apk" -print)
 test "${#packages[@]}" -eq 1
 package=${packages[0]}
@@ -123,6 +125,7 @@ cmp "$package" "$fetched"
 "$apk" --no-network --allow-untrusted extract --destination "$work/rootfs" --no-chown "$fetched"
 root="$work/rootfs/usr/lib/solovey-zapret-engine"
 readelf -hlWd "$root/nfqws2" > "$evidence/engine-elf.txt"
+readelf -W -n "$root/nfqws2" | tee "$evidence/engine-elf-notes.txt" | grep -E '[[:space:]]Solovey[[:space:]]+0x00000004[[:space:]]'
 rg -F -- "$OPENWRT_ELF_MACHINE_PATTERN" "$evidence/engine-elf.txt"
 rg -F 'ld-musl-' "$evidence/engine-elf.txt"
 rg -F 'liblua5.4.so' "$evidence/engine-elf.txt"
