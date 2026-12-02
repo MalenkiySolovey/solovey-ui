@@ -47,6 +47,10 @@ on:
         description: Build and inspect the pinned engine APK without installing it
         type: boolean
         default: false
+      installed_engine_only:
+        description: Qualify the installed engine and broker upgrade on both cores
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,7 +63,7 @@ env:
 jobs:
   firewall4-sdk:
     name: Scoped firewall4 SDK (${{ matrix.profile }})
-    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && !inputs.owner_recovery_only && !inputs.engine_parent_only && !inputs.engine_apk_only
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && !inputs.owner_recovery_only && !inputs.engine_parent_only && !inputs.engine_apk_only && !inputs.installed_engine_only
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -236,6 +240,65 @@ jobs:
           name: solovey-zapret-engine-${{ matrix.profile }}
           path: ${{ runner.temp }}/engine-apk-evidence/
           if-no-files-found: error
+          retention-days: 7
+
+  installed-engine:
+    name: Installed Ubuntu engine lifecycle (${{ matrix.provider }})
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.installed_engine_only && !inputs.owner_recovery_only && !inputs.engine_parent_only && !inputs.engine_apk_only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {provider: sing-box, suffix: ''}
+          - {provider: shtorm-extended, suffix: '-shtorm-extended'}
+    env:
+      PRODUCT_COMMIT: 2f56b3c1d4f87e0f8db464e23e1c43dbe1ff011f
+      PRODUCT_TREE: f89cb0d515be91c25f3821446bf59bd63f4f1603
+      ROLLBACK_COMMIT: e79bf3542a1b540144f0fca2d6e763bf03c62558
+      PROVIDER: ${{ matrix.provider }}
+      PACKAGE: solovey-ui${{ matrix.suffix }}-linux-amd64
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.PRODUCT_COMMIT }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.ROLLBACK_COMMIT }}
+          path: previous
+          persist-credentials: false
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c
+        with:
+          go-version-file: candidate/go.mod
+          cache-dependency-path: |
+            candidate/go.sum
+            candidate/go.extended.sum
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: candidate/.node-version
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ runner.temp }}/rollback-package
+          run-id: 46795327801
+          github-token: ${{ github.token }}
+      - name: Prepare exact inputs and boot an isolated Ubuntu installation
+        shell: bash
+        run: bash tests/installer/installed-zapret/run.sh
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: installed-engine-${{ matrix.provider }}
+          path: ${{ runner.temp }}/installed-engine-evidence/
           retention-days: 7
 
   zapret-namespace:

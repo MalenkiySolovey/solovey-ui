@@ -1,0 +1,10 @@
+[Unit]
+Description=Disposable installed Zapret engine regression
+After=local-fs.target systemd-journald.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /mnt/solovey-proof/guest.sh
+StandardOutput=journal+console
+StandardError=journal+console
+TimeoutStartSec=600
