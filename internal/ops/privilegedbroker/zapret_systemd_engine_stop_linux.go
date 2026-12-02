@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"runtime"
 	"syscall"
 	"time"
 
@@ -42,6 +43,43 @@ type installedZapretEngine struct {
 	waitErr error // published by closing done
 }
 
+func launchZapretEngineProcess(cmd *exec.Cmd, retireLists func() error) (*installedZapretEngine, error) {
+	type launchResult struct {
+		engine *installedZapretEngine
+		err    error
+	}
+	started := make(chan launchResult, 1)
+	go func() {
+		// Linux ties the parent-death signal to the creating OS thread. Set
+		// credentials before arming it and keep that thread alive until Wait.
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+		pidfd := -1
+		cmd.SysProcAttr = &syscall.SysProcAttr{
+			Credential:  &syscall.Credential{Uid: zapretEngineUID, Gid: zapretEngineUID},
+			AmbientCaps: []uintptr{unix.CAP_NET_ADMIN, unix.CAP_NET_RAW},
+			Pdeathsig:   syscall.SIGKILL,
+			PidFD:       &pidfd,
+		}
+		if err := cmd.Start(); err != nil {
+			started <- launchResult{err: errors.Join(err, retireLists())}
+			return
+		}
+		engine := &installedZapretEngine{process: cmd.Process, done: make(chan struct{})}
+		if pidfd >= 0 {
+			engine.pidfd = os.NewFile(uintptr(pidfd), "nfqws2")
+		}
+		started <- launchResult{engine: engine}
+		engine.waitErr = cmd.Wait()
+		if err := retireLists(); err != nil {
+			fmt.Fprintln(os.Stderr, "installed Zapret list retirement:", err)
+		}
+		close(engine.done)
+	}()
+	result := <-started
+	return result.engine, result.err
+}
+
 func (e *installedZapretEngine) stop() error {
 	if e.pidfd != nil {
 		defer e.pidfd.Close()
@@ -53,8 +91,7 @@ func (e *installedZapretEngine) stop() error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	// The broker can signal the engine before it drops root. After the drop,
-	// use the engine's own UID with the existing SETUID/SETGID permissions.
+	// A broker without CAP_KILL uses the engine's own UID and the pidfd.
 	if err := e.process.Kill(); errors.Is(err, unix.EPERM) && e.pidfd != nil {
 		stop := exec.Command("/proc/self/exe", zapretStopMode)
 		stop.SysProcAttr = &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: zapretEngineUID, Gid: zapretEngineUID}}
