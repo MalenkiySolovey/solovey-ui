@@ -205,7 +205,7 @@ func TestZapretPersistentDenyJournal(t *testing.T) {
 		}
 		var markErr error
 		if err := raw.Control(func(fd uintptr) {
-			markErr = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_MARK, planner.ZapretSocketMarkBit|1)
+			markErr = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_MARK, int(planner.ZapretSocketMarkBit|1))
 		}); err != nil || markErr != nil {
 			t.Fatal(errors.Join(err, markErr))
 		}
