@@ -130,7 +130,7 @@ type ErrorCode string
 const (
 	CodeInvalidRequest   ErrorCode = "invalid_request"
 	CodeUnauthorized     ErrorCode = "unauthorized_peer"
-	CodeUnsupported      ErrorCode = "unsupported_verb"
+	CodeUnsupported      ErrorCode = "unsupported_verb" // No handler was dispatched.
 	CodeCapability       ErrorCode = "capability_unavailable"
 	CodeDeadline         ErrorCode = "deadline_exceeded"
 	CodeIdempotency      ErrorCode = "idempotency_conflict"
@@ -500,7 +500,7 @@ func walkJSON(decoder *json.Decoder, depth int, count *int) error {
 
 func publicFailure(err error) (ErrorCode, string) {
 	var public *PublicError
-	if errors.As(err, &public) && public.Code != "" {
+	if errors.As(err, &public) && public.Code != "" && public.Code != CodeUnsupported {
 		return public.Code, strings.TrimSpace(public.Safe)
 	}
 	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {

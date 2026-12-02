@@ -42,7 +42,7 @@ func (r *Runtime) installedZapretAdmitter(ctx context.Context, admitted *string,
 		var grant zapretactivation.BatchGrant
 		client := broker.NewClient(broker.RolePanel)
 		if _, err := client.Invoke(ctx, broker.Call{Verb: broker.VerbZapretAcquire, OperationID: "zapret-core-start", Payload: target, Timeout: 10 * time.Second}, &grant); err != nil {
-			return nil, errors.Join(outbounds.ErrZapretPacketPathUnqualified, err)
+			return nil, handleZapretBrokerFailure(err, admitted)
 		}
 		if grant.BatchID != *admitted || (input.TUN == nil) != (grant.TUN == nil) {
 			return nil, outbounds.ErrZapretPacketPathUnqualified
@@ -151,9 +151,22 @@ func validateInstalledZapret(tx *gorm.DB) error {
 	_, err = client.Invoke(tx.Statement.Context, broker.Call{Verb: broker.VerbZapretValidate, OperationID: "zapret-preflight",
 		Payload: input, Timeout: 5 * time.Second}, nil)
 	if err != nil {
-		return errors.Join(outbounds.ErrZapretPacketPathUnqualified, err)
+		return handleZapretBrokerFailure(err, nil)
 	}
 	return nil
+}
+
+func handleZapretBrokerFailure(err error, pendingAcquire *string) error {
+	var rejection *broker.PublicError
+	if errors.As(err, &rejection) && rejection.Code == broker.CodeUnsupported {
+		// The broker did not dispatch this request. Other errors may leave an
+		// active grant or retained deny, so the caller must still retire them.
+		if pendingAcquire != nil {
+			*pendingAcquire = ""
+		}
+		err = broker.Failure(broker.CodeUnsupported, "this deployment has no Zapret packet-path adapter that can retain denial across broker and firewall restarts")
+	}
+	return errors.Join(outbounds.ErrZapretPacketPathUnqualified, err)
 }
 
 // ComponentHost cannot remove a dependency while an enabled outbound still

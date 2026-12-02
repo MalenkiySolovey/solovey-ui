@@ -65,6 +65,29 @@ func TestStrictProtocolRejectsMalformedAndUnboundedFrames(t *testing.T) {
 	}
 }
 
+func TestUnsupportedBrokerResponseGuaranteesNoDispatch(t *testing.T) {
+	now := time.Unix(1_900_000_000, 0).UTC()
+	request := brokerReadRequest(t, now, VerbZapretAcquire)
+	registry := NewRegistry()
+	server := &Server{Registry: registry, BootID: request.BootID, Now: func() time.Time { return now }}
+	peer := PeerIdentity{Revision: Digest([]byte("panel"))}
+	if response := server.Handle(t.Context(), request, peer); response.OK || response.Code != CodeUnsupported {
+		t.Fatalf("unregistered operation must give a definite no-dispatch response: %+v", response)
+	}
+	var dispatched bool
+	if err := registry.Register(request.Verb, Definition{Role: RolePanel, LocalPathAuthority: true,
+		Handler: func(context.Context, Request, PeerIdentity) (any, error) {
+			dispatched = true
+			return nil, Failure(CodeUnsupported, "handler cannot assert it wasn't dispatched")
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if response := server.Handle(t.Context(), request, peer); !dispatched || response.OK || response.Code != CodeInternal {
+		t.Fatalf("dispatched operation must not return the pre-dispatch code: dispatched=%v response=%+v", dispatched, response)
+	}
+}
+
 func TestRequestAuthorityValidationIsFailClosed(t *testing.T) {
 	now := time.Unix(1_900_000_000, 0).UTC()
 	definition := Definition{Role: RolePanel, Mutation: true, Handler: func(context.Context, Request, PeerIdentity) (any, error) { return nil, nil }}
