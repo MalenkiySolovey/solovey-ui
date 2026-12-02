@@ -45,18 +45,34 @@ export function componentSourceProperties(source) {
     frontendSourceSHA256: source.frontendSHA256 }).map(([name, value]) => ({ name: `solovey:${name}`, value }))
 }
 
+// Reviewed standalone component LICENSE bytes, not licenses of upstream inputs.
+const standaloneComponentLicenses = new Map([
+  ['3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986', 'GPL-3.0-only'],
+])
+
 export function componentModuleDisclosure(download, source) {
   assert.equal(download.Path, source.module)
   assert.equal(download.Version, source.version)
   assert.equal(download.Sum, source.moduleChecksum)
   assert.equal(download.GoModSum, source.goModChecksum)
+  for (const name of ['LICENSE', 'NOTICE', 'SOURCE_PROVENANCE.json'])
+    assert.ok(Object.hasOwn(source.files, name) && /^[a-f0-9]{64}$/.test(source.files[name]), `missing pinned ${name}: ${source.id}`)
   verifyModuleSource(download.Dir, source)
   const provenance = json(path.join(download.Dir, 'SOURCE_PROVENANCE.json'))
   assert.equal(provenance.schema, 'solovey.component.source-provenance/v1')
   assert.equal(provenance.component, source.id)
-  assert.equal(provenance.licenseSHA256, source.files.LICENSE)
-  assert.match(provenance.originalLicense, /^[A-Za-z0-9.+-]+$/)
-  return { license: provenance.originalLicense, properties: componentSourceProperties(source) }
+  let license
+  if (Object.hasOwn(provenance, 'originalLicense') || Object.hasOwn(provenance, 'licenseSHA256')) {
+    assert.equal(provenance.licenseSHA256, source.files.LICENSE, `component license digest differs: ${source.id}`)
+    assert.match(provenance.originalLicense, /^[A-Za-z0-9.+-]+$/, `invalid declared component license: ${source.id}`)
+    license = provenance.originalLicense
+  } else {
+    assert.ok(Array.isArray(provenance.sourceOwners) && provenance.sourceOwners.includes(source.module),
+      `missing standalone component source owner: ${source.id}`)
+    license = standaloneComponentLicenses.get(source.files.LICENSE)
+    assert.ok(license, `unrecognized standalone component LICENSE: ${source.id}`)
+  }
+  return { license, properties: componentSourceProperties(source) }
 }
 
 export function verifyComponentInventory(provenance, bom, inventory, expected) {
