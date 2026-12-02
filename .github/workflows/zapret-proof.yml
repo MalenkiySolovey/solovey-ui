@@ -142,6 +142,7 @@ jobs:
               exec "$1" -test.run "^TestZapretPersistentDenyJournal$" -test.v -test.timeout=30s
             ' _ "$RUNNER_TEMP/persistent-deny-journal.test" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/persistent-deny-journal.log"
           grep -q '^--- PASS: TestZapretPersistentDenyJournal' "$RUNNER_TEMP/persistent-deny-journal.log"
+          grep -q 'PERSISTENT_DENY_NATURAL_TCP_DRAIN=PASS' "$RUNNER_TEMP/persistent-deny-journal.log"
   engine-parent:
     name: Pinned engine lifetime without cross-UID signal privilege
     if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.engine_parent_only && !inputs.owner_recovery_only
