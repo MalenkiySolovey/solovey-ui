@@ -76,6 +76,11 @@ install -m 0644 "$sdk/public-key.pem" "$work/apk-root/etc/apk/keys/public-key.pe
   --repositories-file /dev/null --repository "file://$index" --no-cache fetch --output "$work/fetched" firewall4
 fetched="$work/fetched/$(basename "$package")"
 cmp "$package" "$fetched"
+"$apk" --root "$work/apk-root" --keys-dir etc/apk/keys --no-network verify "$fetched"
+
+# Keep the verified package even when a later, distinct runtime check fails.
+cp "$package" "$index" "$work/apk-root/etc/apk/keys/public-key.pem" "$evidence/"
+(cd "$evidence" && sha256sum -- ./*.apk ./packages.adb ./public-key.pem > SHA256SUMS)
 
 # The SDK removes its ipkg staging directory. Inspect the exact APK whose
 # bytes were authenticated by the signed index above; extract runs no scripts.
@@ -90,9 +95,11 @@ test "$stop_command" = 'fw4 stop'
 identity=$(bash "$product/$overlay/render-identity.sh" "$work/rootfs")
 expected=$(awk -F '"' '$1 ~ /^[[:space:]]*zapretFW4OpenWrtDigest[[:space:]]*=/ { print $2 }' \
   internal/ops/privilegedbroker/zapret_fw4_linux.go)
+printf 'fw4_renderer_sha256=%s\nfw4_expected_renderer_sha256=%s\n' "$identity" "$expected" | tee -a "$evidence/inputs.txt"
 test -n "$expected"
 test "$identity" = "$expected"
-printf 'fw4_renderer_sha256=%s\n' "$identity" >> "$evidence/inputs.txt"
+install -m 0644 "$init" "$evidence/firewall.init"
+(cd "$evidence" && sha256sum -- ./firewall.init >> SHA256SUMS)
 
 if [[ $profile == x86-64 ]]; then
   # Verify the vendor patch composition, not a vendor SDK or kernel ABI.
@@ -107,9 +114,10 @@ if [[ $profile == x86-64 ]]; then
   vendor_identity=$(bash "$product/$overlay/render-identity.sh" "$work/vendor-source/root")
   vendor_expected=$(awk -F '"' '$1 ~ /^[[:space:]]*zapretFW4FriendlyDigest[[:space:]]*=/ { print $2 }' \
     internal/ops/privilegedbroker/zapret_fw4_linux.go)
+  printf 'friendlywrt_source=%s\nfriendlywrt_renderer_sha256=%s\nfriendlywrt_expected_renderer_sha256=%s\n' \
+    "$vendor_commit" "$vendor_identity" "$vendor_expected" | tee -a "$evidence/inputs.txt"
   test -n "$vendor_expected"
   test "$vendor_identity" = "$vendor_expected"
-  printf 'friendlywrt_source=%s\nfriendlywrt_renderer_sha256=%s\n' "$vendor_commit" "$vendor_identity" >> "$evidence/inputs.txt"
 
   x86='https://downloads.openwrt.org/releases/25.12.5/targets/x86/64/openwrt-25.12.5-x86-64-rootfs.tar.gz'
   download "$x86" "$work/stock-rootfs.tar.gz" 2dae4250b1b742062ed5787adcdc9dd6d26c7f69f94ced46548eb512d5957e8a
@@ -123,7 +131,4 @@ if [[ $profile == x86-64 ]]; then
     env SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" SOLOVEY_FW4_REQUIRE_PERSIST=true \
     bash "$product/tests/installer/firewall4-coexistence-proof.sh" "$work/fixture"
 fi
-install -m 0644 "$init" "$evidence/firewall.init"
-cp "$package" "$index" "$work/apk-root/etc/apk/keys/public-key.pem" "$evidence/"
-(cd "$evidence" && sha256sum -- ./*.apk ./packages.adb ./public-key.pem ./firewall.init > SHA256SUMS)
 echo FIREWALL4_APK_SDK_QUALIFICATION=PASS

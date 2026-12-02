@@ -23,7 +23,8 @@ const (
 )
 
 // The order and bytes are verified by the platform overlay qualification.
-// The standard and FriendlyWrt variants differ in the vendor templates.
+// Use package bytes, not a checkout that may convert line endings. The
+// standard and FriendlyWrt variants differ in the vendor templates.
 var zapretFW4Files = []string{
 	"/etc/init.d/firewall",
 	"/sbin/fw4",
@@ -34,8 +35,8 @@ var zapretFW4Files = []string{
 // Only accept exact package-owned renderers, not an nft table with a
 // convincing name or a root-owned file claiming an unknown package is safe.
 const (
-	zapretFW4OpenWrtDigest  = "65dbf95103d59e58f4e9bdb9b0d2e09dbb923133ad29c689107f4f819a615cb6"
-	zapretFW4FriendlyDigest = "f9d256043caffd3ea2a3f0a283b60aa9dce91c5edc0db28e0d19c15002a3bada"
+	zapretFW4OpenWrtDigest  = "db732934f2230791ed835e91ad1b78506ecdcdbd861c29ad6d96940feb5c7d90"
+	zapretFW4FriendlyDigest = "29cff01050551e2fa7e409fa81ef7dc72a08f659534cd8206d1e94ffcd224630"
 )
 
 func verifyZapretFW4(get func(string, int64) ([]byte, error), list func(string) ([]os.DirEntry, error)) bool {
