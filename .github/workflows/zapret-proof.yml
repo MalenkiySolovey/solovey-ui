@@ -34,6 +34,11 @@ on:
       - 'go.extended.mod'
       - 'go.extended.sum'
   workflow_dispatch:
+    inputs:
+      owner_recovery_only:
+        description: Test only nftables owner recovery in a disposable network namespace
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,7 +51,7 @@ env:
 jobs:
   firewall4-sdk:
     name: Scoped firewall4 SDK (${{ matrix.profile }})
-    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk'
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && !inputs.owner_recovery_only
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -79,6 +84,29 @@ jobs:
           path: ${{ runner.temp }}/firewall4-evidence/
           if-no-files-found: warn
           retention-days: 7
+  owner-recovery:
+    name: Isolated persistent nftables owner recovery
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.owner_recovery_only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Verify a fenced reclaim of the same table without releasing denial
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://downloads.openwrt.org/releases/25.12.5/targets/x86/64
+          root="$RUNNER_TEMP/owner-openwrt-root"
+          mkdir -m 0700 "$root"
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 30 \
+            "$base/openwrt-25.12.5-x86-64-generic-targz-rootfs.tar.gz" -o "$RUNNER_TEMP/owner-rootfs.tar.gz"
+          printf '%s  %s\n' 4f191a9684949b15db02bb1ccdacaa8192ffb4598ce92e70b5337ca50df7912a "$RUNNER_TEMP/owner-rootfs.tar.gz" | sha256sum --check --strict -
+          tar -xzf "$RUNNER_TEMP/owner-rootfs.tar.gz" --no-same-owner --exclude=./dev -C "$root"
+          uname -r
+          sudo unshare --net -- timeout --kill-after=2s 25s python3 -I tests/installer/nft-persistent-owner-proof.py \
+            "$(readlink /proc/self/ns/net)" "$root"
   zapret-namespace:
     name: Zapret namespace qualification
     if: github.event_name != 'workflow_dispatch' || github.ref_name != 'codex/test-scoped-firewall4-sdk'
