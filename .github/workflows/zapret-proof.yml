@@ -39,6 +39,10 @@ on:
         description: Test only nftables owner recovery in a disposable network namespace
         type: boolean
         default: false
+      engine_parent_only:
+        description: Test only the pinned engine's process lifetime in disposable namespaces
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,7 +55,7 @@ env:
 jobs:
   firewall4-sdk:
     name: Scoped firewall4 SDK (${{ matrix.profile }})
-    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && !inputs.owner_recovery_only
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && !inputs.owner_recovery_only && !inputs.engine_parent_only
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -107,6 +111,59 @@ jobs:
           uname -r
           sudo unshare --net -- timeout --kill-after=2s 25s python3 -I tests/installer/nft-persistent-owner-proof.py \
             "$(readlink /proc/self/ns/net)" "$root"
+  engine-parent:
+    name: Pinned engine lifetime with pre-exec credentials
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.engine_parent_only && !inputs.owner_recovery_only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: .node-version
+      - name: Build the pinned engine with the component's producer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          git show -s --format='%H %T'
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libnetfilter-queue-dev libnfnetlink-dev libmnl-dev liblua5.4-dev zlib1g-dev
+          node scripts/component-source-inputs.mjs prepare
+          bash .component-sources/zapret/scripts/build-nfqws2.sh "$RUNNER_TEMP/engine-parent-input"
+          go test -c -o "$RUNNER_TEMP/engine-parent-test" ./internal/ops/privilegedbroker
+      - name: Kill only the fixture parent and verify engine and queue exit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          uname -r
+          sudo modprobe nfnetlink_queue
+          engine=$(sudo mktemp -d /usr/local/lib/solovey-engine-process-proof.XXXXXXXX)
+          trap 'sudo rm -f -- "$engine/nfqws2" "$engine/source.json" "$engine/lua/zapret-lib.lua" "$engine/lua/zapret-antidpi.lua"; sudo rmdir -- "$engine/lua" "$engine"' EXIT
+          sudo chmod 0755 "$engine"
+          sudo install -d -m 0755 "$engine/lua"
+          input="$RUNNER_TEMP/engine-parent-input"
+          (cd "$input" && sha256sum --check --strict SHA256SUMS)
+          sudo install -m 0755 "$input/nfqws2" "$engine/nfqws2"
+          sudo install -m 0644 "$input/source.json" "$engine/source.json"
+          sudo install -m 0644 "$input/lua/"{zapret-lib.lua,zapret-antidpi.lua} "$engine/lua/"
+          sudo unshare --mount --propagation private --net --pid --fork --mount-proc -- env \
+            SOLOVEY_TEST_ENGINE_ROOT="$engine" SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \
+            bash -euc '
+              test "$(readlink /proc/self/ns/net)" != "$SOLOVEY_TEST_PARENT_NETNS"
+              ip link set lo up
+              test -z "$(ip route show)"
+              test -z "$(ip -6 route show default)"
+              exec "$1" -test.run "^TestZapretEngineParentSignalWithCredentials$" -test.v -test.timeout=20s
+            ' _ "$RUNNER_TEMP/engine-parent-test" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/engine-parent.log"
+          grep -q '^--- PASS: TestZapretEngineParentSignalWithCredentials' "$RUNNER_TEMP/engine-parent.log"
+
   zapret-namespace:
     name: Zapret namespace qualification
     if: github.event_name != 'workflow_dispatch' || github.ref_name != 'codex/test-scoped-firewall4-sdk'

@@ -1,0 +1,135 @@
+//go:build linux && !minimal
+
+package privilegedbroker
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+
+	"golang.org/x/sys/unix"
+)
+
+func TestZapretEngineParentSignalWithCredentials(t *testing.T) {
+	const childEnv = "SOLOVEY_TEST_ENGINE_PARENT_CHILD"
+	const queue = "23841"
+	root := os.Getenv("SOLOVEY_TEST_ENGINE_ROOT")
+	outerNamespace := os.Getenv("SOLOVEY_TEST_PARENT_NETNS")
+	if root == "" || outerNamespace == "" {
+		t.Skip("needs the pinned engine in isolated PID and network namespaces")
+	}
+	selfNamespace, err := os.Readlink("/proc/self/ns/net")
+	interfaces, ifaceErr := net.Interfaces()
+	if err != nil || selfNamespace == outerNamespace || ifaceErr != nil || len(interfaces) != 1 || interfaces[0].Flags&net.FlagLoopback == 0 || os.Geteuid() != 0 {
+		t.Fatal("engine lifetime fixture requires root and loopback-only isolation")
+	}
+	engine := filepath.Join(root, "nfqws2")
+	if os.Getenv(childEnv) == "1" {
+		// Keep the thread that created the engine alive until its child exits.
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+		command := exec.Command(engine, "--qnum="+queue, "--filter-l3=ipv4", "--filter-tcp=18080",
+			"--lua-init=@"+filepath.Join(root, "lua/zapret-lib.lua"), "--lua-init=@"+filepath.Join(root, "lua/zapret-antidpi.lua"))
+		command.Dir, command.Env = root, []string{"LANG=C", "LC_ALL=C"}
+		command.Stdout, command.Stderr = os.Stderr, os.Stderr
+		command.SysProcAttr = &syscall.SysProcAttr{
+			Credential:  &syscall.Credential{Uid: zapretEngineUID, Gid: zapretEngineUID},
+			AmbientCaps: []uintptr{unix.CAP_NET_ADMIN, unix.CAP_NET_RAW},
+			Pdeathsig:   syscall.SIGKILL,
+		}
+		if err := command.Start(); err != nil {
+			t.Fatal(err)
+		}
+		fmt.Printf("ENGINE_PID=%d\n", command.Process.Pid)
+		t.Fatalf("engine exited before the parent: %v", command.Wait())
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	parent := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestZapretEngineParentSignalWithCredentials$")
+	parent.Env, parent.Stderr = append(os.Environ(), childEnv+"=1"), os.Stderr
+	stdout, err := parent.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := parent.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if parent.ProcessState == nil {
+			_ = parent.Process.Kill()
+			_ = parent.Wait()
+		}
+	})
+	scanner := bufio.NewScanner(stdout)
+	if !scanner.Scan() || !strings.HasPrefix(scanner.Text(), "ENGINE_PID=") {
+		t.Fatalf("fixture parent did not start nfqws2: %q %v", scanner.Text(), scanner.Err())
+	}
+	pid, err := strconv.Atoi(strings.TrimPrefix(scanner.Text(), "ENGINE_PID="))
+	if err != nil || pid <= 1 {
+		t.Fatalf("unexpected engine PID %d: %v", pid, err)
+	}
+	fd, err := unix.PidfdOpen(pid, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer unix.Close(fd)
+	queuePresent := func() bool {
+		data, err := os.ReadFile("/proc/net/netfilter/nfnetlink_queue")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range strings.Split(string(data), "\n") {
+			if fields := strings.Fields(line); len(fields) != 0 && fields[0] == queue {
+				return true
+			}
+		}
+		return false
+	}
+	for deadline := time.Now().Add(3 * time.Second); !queuePresent(); {
+		if time.Now().After(deadline) {
+			t.Fatal("the pinned engine did not bind the test queue")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	actualEngine, err := os.Readlink(fmt.Sprintf("/proc/%d/exe", pid))
+	if err != nil || actualEngine != engine {
+		t.Fatalf("queue appeared without the expected live executable: %q %v", actualEngine, err)
+	}
+	status, err := os.ReadFile(fmt.Sprintf("/proc/%d/status", pid))
+	if err != nil {
+		t.Fatal(err)
+	}
+	facts := map[string]string{}
+	for _, line := range strings.Split(string(status), "\n") {
+		if key, value, ok := strings.Cut(line, ":"); ok {
+			facts[key] = strings.Join(strings.Fields(value), " ")
+		}
+	}
+	id := strings.TrimSpace(strings.Repeat(strconv.Itoa(zapretEngineUID)+" ", 4))
+	networkCaps := fmt.Sprintf("%016x", 1<<unix.CAP_NET_ADMIN|1<<unix.CAP_NET_RAW)
+	if facts["Uid"] != id || facts["Gid"] != id || facts["Groups"] != "" || facts["CapEff"] != networkCaps || facts["CapPrm"] != networkCaps || facts["NoNewPrivs"] != "1" {
+		t.Fatalf("unexpected live engine credentials: uid=%q gid=%q groups=%q effective=%q permitted=%q no-new-privs=%q",
+			facts["Uid"], facts["Gid"], facts["Groups"], facts["CapEff"], facts["CapPrm"], facts["NoNewPrivs"])
+	}
+	if err := parent.Process.Kill(); err != nil {
+		t.Fatal(err)
+	}
+	if err := parent.Wait(); err == nil || parent.ProcessState.Sys().(syscall.WaitStatus).Signal() != syscall.SIGKILL {
+		t.Fatalf("expected abrupt parent exit: %v", err)
+	}
+	poll := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
+	if n, err := unix.Poll(poll, 3000); n != 1 || err != nil || poll[0].Revents&unix.POLLIN == 0 || queuePresent() {
+		t.Fatalf("engine or queue survived parent exit: pidfd=%+v n=%d err=%v", poll[0], n, err)
+	}
+	t.Logf("ENGINE_PARENT_EXIT=PASS uid=%d capabilities=%s queue=%s unbound", zapretEngineUID, networkCaps, queue)
+}
