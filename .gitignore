@@ -62,6 +62,7 @@ verify-*.txt
 !/docs/operations-api.yaml
 !/docs/component-packaging.md
 !/docs/native-installer-transaction.md
+!/docs/openwrt-sysupgrade.md
 !/docs/release-policy.md
 !/docs/build-reliability.md
 !/docs/sing-box-tracker-revalidation.md
