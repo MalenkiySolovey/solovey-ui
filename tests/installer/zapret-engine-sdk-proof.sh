@@ -11,9 +11,9 @@ source scripts/openwrt-package-process.sh
 openwrt_target_profile_load "$profile"
 work=$(mktemp -d "$RUNNER_TEMP/zapret-engine-sdk.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-mkdir -m 0700 "$work/home" "$work/config" "$work/cache" "$work/tmp"
+mkdir -m 0700 "$work/home" "$work/config" "$work/cache" "$work/tmp" "$work/extracted"
 sdk_archive="$work/$OPENWRT_SDK_FILENAME"
-sdk="$work/$OPENWRT_SDK_TOPLEVEL"
+sdk="$work/extracted/$OPENWRT_SDK_TOPLEVEL"
 engine_input="$product/.component-sources/zapret"
 feed_commit=5caa62e0bc9f7fb9b0c12a23267bceb7724214dd
 
@@ -46,8 +46,8 @@ archive_paths() {
 
 download "$OPENWRT_SDK_DOWNLOAD" "$sdk_archive" "$OPENWRT_SDK_SHA256"
 tar --zstd -tf "$sdk_archive" | node scripts/openwrt-sdk-archive.mjs validate-list --expected-top "$OPENWRT_SDK_TOPLEVEL"
-tar --zstd -xf "$sdk_archive" -C "$work" --no-same-owner
-node scripts/openwrt-sdk-archive.mjs verify-extracted --root "$sdk" --expected-top "$OPENWRT_SDK_TOPLEVEL" \
+tar --zstd -xf "$sdk_archive" -C "$work/extracted" --no-same-owner
+node scripts/openwrt-sdk-archive.mjs verify-extracted --root "$work/extracted" --expected-top "$OPENWRT_SDK_TOPLEVEL" \
   --archive-filename "$OPENWRT_SDK_FILENAME" --archive-sha256 "$OPENWRT_SDK_SHA256" --out "$evidence/SDK_EXTRACTED_AUTHORITY.json"
 
 base_paths=(package/libs/libcap package/libs/libmnl package/libs/libnfnetlink package/libs/zlib)
