@@ -125,9 +125,22 @@ report a packet verdict or prove that an action changed traffic. No packet
 contents, destinations or debug output are logged. This is off by default and
 adds no work when there is no active engine.
 
-The systemd retained deny table is not a procd activation contract, and the
-current guard rejects fw4's foreign output and postrouting hooks.
-OpenWrt/FriendlyWrt are not covered by the systemd profile.
+The systemd profile does not apply to OpenWrt or FriendlyWrt. The standalone
+broker uses the existing procd manifest to attest the main Panel process.
+Its separate, explicitly provisioned `native-linux-procd-nft-nfqueue/v1`
+profile pins the package engine under `/usr/lib/solovey-zapret-engine`.
+The broker journals the persistent deny's boot, namespace, kernel handle
+and rule digest before it grants any socket. The standalone profile does
+not destroy TCP sockets: OFF keeps denial in place until the marked TCP
+inventory has drained. An installation without the profile does not start
+an engine.
+
+Stock fw4 output and postrouting hooks are still rejected: the standalone
+registration does not authorize foreign rewriting of the reserved packet
+marks or claim that the retained table survives stock firewall teardown.
+Trusted firewall reload behavior and installed platform qualification are
+required before supported deployment. TUN forwarding and offload are not
+admitted by the standalone profile.
 
 ## Optional scoped TUN ingress
 
@@ -297,4 +310,4 @@ does not make the corresponding Core feature unavailable.
 | Hosts, fakeip, local, resolved, DHCP, mDNS, native VPN DNS and Extended fallback | No independent Zapret switch. Hosts/fakeip have no remote socket; local/resolved use resolver-specific ownership; DHCP/mDNS use interface discovery; VPN DNS uses its endpoint. Extended fallback delegates to the already configured DNS transports and does not open a distinct resolver socket. |
 | TUN stacks, auto-route, auto-redirect, DNS mode | The prepared gVisor, system and mixed stacks use one operator-approved family and ingress scope. System and mixed use the reserved local TCP addresses. Automatic routes, redirects and system DNS require separate Host authority. |
 | Native options and Lua | The Component owns typed profiles, source review and managed dependencies. Combined TCP/UDP profiles retain one name, order and list scope; passive L7 selection and `pass` retain native selectors without transforming traffic. Native `--import` can inherit filters, compatible HTTP transforms and managed Lua callbacks from earlier named `--template` profiles. Nested imports preserve the effective filter scope, action order, payload and outgoing range for each action. An unused template contributes no engine profile or list bytes. Conflicting transforms require an explicit edit. A native filter can reference several managed lists in the same slot. Circular requires its complete return-path action sequence. Selected administrator source and compatible libraries execute through the [managed callback contract](#managed-lua-execution) after Host delegation. Unrestricted native helpers are not exposed to managed scripts: the pinned engine retains network authority after dropping its UID. |
-| OpenWrt and FriendlyWrt | Stock OpenWrt `25.12.5` removes retained denial on firewall teardown; pinned procd has no equivalent systemd FD store. FriendlyWrt parity and authorized physical signoff remain pending. |
+| OpenWrt and FriendlyWrt | The standalone broker can recover its journaled persistent deny without a systemd FD store. Stock firewall teardown and unqualified output/postrouting hooks prevent supported activation. A matching kernel, engine and trusted firewall lifecycle must be verified on the installation. |

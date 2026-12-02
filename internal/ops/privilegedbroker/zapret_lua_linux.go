@@ -23,7 +23,7 @@ var errZapretManagedLuaStart = errors.New("unable to initialize the selected Zap
 
 // With interception off, nfqws2 loads the selected native lists and Lua
 // initializers, but never joins an NFQUEUE or replaces the running generation.
-func checkZapretEngineInputs(ctx context.Context, command ZapretEngineCommand) (failure error) {
+func checkZapretEngineInputs(ctx context.Context, layout installedZapretLayout, command ZapretEngineCommand) (failure error) {
 	if command.Lua == "" && len(command.ListFiles) == 0 {
 		return nil
 	}
@@ -37,8 +37,8 @@ func checkZapretEngineInputs(ctx context.Context, command ZapretEngineCommand) (
 	args := make([]string, 0, len(command.Args)+2)
 	args = append(args, "--intercept=0", fmt.Sprintf("--uid=%d:%d", zapretEngineUID, zapretEngineUID))
 	args = append(args, command.Args...)
-	cmd := exec.CommandContext(ctx, zapretEnginePath, args...)
-	cmd.Dir = zapretEngineRoot
+	cmd := exec.CommandContext(ctx, layout.enginePath(), args...)
+	cmd.Dir = layout.engineRoot
 	cmd.Env = []string{"LANG=C", "LC_ALL=C"}
 	reason := errZapretListStart
 	if command.Lua != "" {
