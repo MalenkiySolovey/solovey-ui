@@ -70,7 +70,7 @@ func CreateZapretOwnedBatchForIngress(ctx context.Context, plans []planner.Zapre
 	if err != nil {
 		return nil, err
 	}
-	return createZapretTable(ctx, draft.namespace, planner.ZapretInstalledTable, draft.chains, draft.comment, draft.messages)
+	return createZapretTable(ctx, draft.namespace, planner.ZapretInstalledTable, draft.chains, draft.comment, nftTableFlagOwner, draft.messages)
 }
 
 type zapretTableDraft struct {
@@ -146,7 +146,7 @@ func buildZapretBatch(plans []planner.ZapretPlan, tun *planner.ZapretTUNForward)
 	return zapretTableDraft{scope.Egress().NamespaceCookie, chains, comment, batch}, nil
 }
 
-func createZapretTable(ctx context.Context, namespace uint64, name string, chains uint32, comment []byte, batch []netlink.Message) (_ *ZapretOwnedTable, failure error) {
+func createZapretTable(ctx context.Context, namespace uint64, name string, chains uint32, comment []byte, flags uint32, batch []netlink.Message) (_ *ZapretOwnedTable, failure error) {
 	conn, err := netlink.Dial(unix.NETLINK_NETFILTER, nil)
 	if err != nil {
 		return nil, fmt.Errorf("open Zapret ruleset owner port: %w", err)
@@ -175,7 +175,7 @@ func createZapretTable(ctx context.Context, namespace uint64, name string, chain
 	if err := expectZapretBatchACKs(conn, sent[1:len(sent)-1]); err != nil {
 		return nil, fmt.Errorf("apply owner-bound Zapret table (requires nftables table-owner support): %w", err)
 	}
-	if t.handle, err = t.observe(); err != nil {
+	if t.handle, err = t.observeOwner(flags, t.port); err != nil {
 		return nil, err
 	}
 	if err := ctx.Err(); err != nil {
@@ -285,24 +285,17 @@ func (t *ZapretOwnedTable) setDeadline(ctx context.Context) error {
 }
 
 func (t *ZapretOwnedTable) observe() (uint64, error) {
-	request, err := zapretNFTMessage(unix.NFT_MSG_GETTABLE, 0,
-		zapretNftString(unix.NFTA_TABLE_NAME, t.name))
+	return t.observeOwner(nftTableFlagOwner, t.port)
+}
+
+func (t *ZapretOwnedTable) observeOwner(expectedFlags, expectedPort uint32) (uint64, error) {
+	if expectedFlags&nftTableFlagOwner != 0 && expectedPort == 0 {
+		return 0, errors.New("missing live netlink owner for the Zapret table")
+	}
+	attrs, err := t.readTable()
 	if err != nil {
 		return 0, err
 	}
-	replies, err := t.conn.Execute(request)
-	if err != nil {
-		return 0, fmt.Errorf("observe Zapret kernel table ownership: %w", err)
-	}
-	if len(replies) != 1 || replies[0].Header.Type != zapretNFTType(unix.NFT_MSG_NEWTABLE) ||
-		len(replies[0].Data) < 4 || replies[0].Data[0] != unix.NFPROTO_INET {
-		return 0, errors.New("unexpected Zapret table inventory response")
-	}
-	attrs, err := netlink.NewAttributeDecoder(replies[0].Data[4:])
-	if err != nil {
-		return 0, err
-	}
-	attrs.ByteOrder = binary.BigEndian
 	var flags, owner, use uint32
 	var handle uint64
 	var name string
@@ -323,13 +316,27 @@ func (t *ZapretOwnedTable) observe() (uint64, error) {
 			owner = attrs.Uint32()
 		}
 	}
-	// This port cannot be used to modify a successful create. A different
-	// port cannot edit any owned chains or rules, regardless of their names.
-	if attrs.Err() != nil || name != t.name || flags != nftTableFlagOwner ||
-		owner == 0 || owner != t.port || handle == 0 || use != t.chains || !bytes.Equal(comment, t.comment) {
+	if attrs.Err() != nil || name != t.name || flags != expectedFlags ||
+		owner != expectedPort || handle == 0 || use != t.chains || !bytes.Equal(comment, t.comment) {
 		return 0, errors.New("table for Zapret has no exact live owner and plan identity")
 	}
 	return handle, nil
+}
+
+func (t *ZapretOwnedTable) readTable() (*netlink.AttributeDecoder, error) {
+	request, err := zapretNFTMessage(unix.NFT_MSG_GETTABLE, 0,
+		zapretNftString(unix.NFTA_TABLE_NAME, t.name))
+	if err != nil {
+		return nil, err
+	}
+	replies, err := t.conn.Execute(request)
+	if err != nil {
+		return nil, fmt.Errorf("observe Zapret kernel table ownership: %w", err)
+	}
+	if len(replies) != 1 {
+		return nil, errors.New("unexpected Zapret table inventory response")
+	}
+	return zapretNFTAttributes(replies[0], unix.NFT_MSG_NEWTABLE, unix.NFPROTO_INET)
 }
 
 func expectZapretBatchACKs(conn *netlink.Conn, requests []netlink.Message) error {
@@ -509,9 +516,13 @@ type zapretBatch struct {
 }
 
 func newZapretBatch(name string, comment []byte) (*zapretBatch, error) {
+	return newZapretBatchWithFlags(name, comment, nftTableFlagOwner)
+}
+
+func newZapretBatchWithFlags(name string, comment []byte, flags uint32) (*zapretBatch, error) {
 	b := &zapretBatch{name: name, messages: []netlink.Message{zapretBatchBoundary(unix.NFNL_MSG_BATCH_BEGIN)}}
 	err := b.add(unix.NFT_MSG_NEWTABLE, netlink.Excl, zapretNftString(unix.NFTA_TABLE_NAME, name),
-		zapretNftUint32(unix.NFTA_TABLE_FLAGS, nftTableFlagOwner), netlink.Attribute{Type: nftTableUserData, Data: comment})
+		zapretNftUint32(unix.NFTA_TABLE_FLAGS, flags), netlink.Attribute{Type: nftTableUserData, Data: comment})
 	return b, err
 }
 

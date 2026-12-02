@@ -79,6 +79,30 @@ jobs:
           fi
           go test -count=1 -run '^TestComponentImportsStayBehindCompositionPackages$' ./internal/components/architecture
           go test -count=1 -run '^TestPreservationExecutableContainsInstalledDurableOwners$' ./cmd/solovey-openwrt-lifecycle ./cmd/solovey-openwrt-preservation
+      - name: Verify retained nftables ownership and journal recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          go test -c -tags zapretproof -o "$RUNNER_TEMP/zapret-retained-owner.test" ./network/nftables
+          go test -c -tags zapretproof -o "$RUNNER_TEMP/zapret-retained-journal.test" ./internal/ops/privilegedbroker
+          "$RUNNER_TEMP/zapret-retained-journal.test" -test.run '^TestInstalledZapret(Procd|DoesNotTrustFirewallTableName)' -test.v -test.timeout=20s
+          uname -r
+          prove() {
+            sudo unshare --net -- env SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \
+              SOLOVEY_TEST_PERSISTENT_DENY=true bash -euc '
+                test "$(readlink /proc/self/ns/net)" != "$SOLOVEY_TEST_PARENT_NETNS"
+                test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+                ip link set lo up
+                test -z "$(ip route show)"
+                test -z "$(ip -6 route show default)"
+                exec "$1" -test.run "^$2$" -test.v -test.timeout=30s
+              ' _ "$1" "$2" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/$2.log"
+            grep -Fq -- "--- PASS: $2 " "$RUNNER_TEMP/$2.log"
+          }
+          prove "$RUNNER_TEMP/zapret-retained-owner.test" TestZapretPersistentDenyOwner
+          prove "$RUNNER_TEMP/zapret-retained-journal.test" TestZapretPersistentDenyJournal
+          grep -Fq 'PERSISTENT_DENY_NATURAL_TCP_DRAIN=PASS' "$RUNNER_TEMP/TestZapretPersistentDenyJournal.log"
       - name: Build the exact component engine and namespace fixture
         id: zapret-engine
         shell: bash

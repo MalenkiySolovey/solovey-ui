@@ -29,6 +29,7 @@ type ZapretSocketGrant struct {
 	PeerRevision string
 	Expires      time.Time
 	outer        zapretactivation.OuterSocket
+	procd        bool
 }
 
 // zapretSocketFence must hold the current-generation fence until admit returns.
@@ -123,7 +124,7 @@ func (s *Server) serveZapretSocket(ctx context.Context, conn *net.UnixConn, gran
 	defer attestor.ClosePeer(peer)
 	event.PeerRevision = peer.Revision
 	if peer.BootID != s.BootID || peer.ManifestRevision != lease.Revision || peer.Revision != grant.PeerRevision ||
-		peer.UID == 0 || peer.CapabilitiesOnly || peer.Supervisor != "systemd" || peer.CgroupPolicy != CgroupRequired {
+		!zapretPanelPeer(peer, grant.procd) {
 		return
 	}
 	event.Phase = AuditPhaseRequestReceive

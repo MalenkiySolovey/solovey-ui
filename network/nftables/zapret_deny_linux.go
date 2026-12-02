@@ -22,8 +22,16 @@ func CreateZapretDenyTable(ctx context.Context, namespace uint64, bootID string)
 
 func CreateZapretDenyTableForIngress(ctx context.Context, namespace uint64, bootID string, tun *planner.ZapretTUNScope, replies bool) (*ZapretOwnedTable, error) {
 	comment, chains := zapretDenyShape(bootID, tun, replies)
+	batch, err := buildZapretDeny(comment, nftTableFlagOwner, tun, replies)
+	if err != nil {
+		return nil, err
+	}
+	return createZapretTable(ctx, namespace, planner.ZapretDenyTable, chains, comment, nftTableFlagOwner, batch.finish())
+}
+
+func buildZapretDeny(comment []byte, flags uint32, tun *planner.ZapretTUNScope, replies bool) (*zapretBatch, error) {
 	const chain = "deny_unadmitted"
-	batch, err := newZapretBatch(planner.ZapretDenyTable, comment)
+	batch, err := newZapretBatchWithFlags(planner.ZapretDenyTable, comment, flags)
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +67,7 @@ func CreateZapretDenyTableForIngress(ctx context.Context, namespace uint64, boot
 			return nil, err
 		}
 	}
-	return createZapretTable(ctx, namespace, planner.ZapretDenyTable, chains, comment, batch.finish())
+	return batch, nil
 }
 
 func zapretDenyShape(bootID string, tun *planner.ZapretTUNScope, replies bool) ([]byte, uint32) {

@@ -5,8 +5,6 @@ package privilegedbroker
 import (
 	"context"
 	"errors"
-	"regexp"
-	"time"
 
 	"github.com/MalenkiySolovey/solovey-ui/network/nftables"
 	"github.com/MalenkiySolovey/solovey-ui/network/planner"
@@ -18,8 +16,6 @@ const (
 	zapretPathRetire   Verb = "zapret.egress.retire"
 	zapretPathResource      = "zapret-native-egress"
 )
-
-var zapretKernelBootID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
 
 type zapretPathState string
 
@@ -136,34 +132,8 @@ func (j *FileJournal) RetireZapretUnleased(ctx context.Context, path *nftables.Z
 		CompletionPolicy{ReleasesVerb: zapretPathCommit})
 }
 
-// Use one complete row per transition so an interrupted write does not
-// leave an active mutation that blocks unrelated broker operations.
 func (j *FileJournal) writeZapretPathRecordLocked(ctx context.Context, value any, verb Verb, prefix, generation, peerRevision string, policy CompletionPolicy) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	sequence := j.fences[zapretPathResource] + 1
-	if sequence == 0 || j.sequence+1 == 0 || len(j.unresolved) != 0 {
-		return Failure(CodeRecoveryRequired, "broker journal has unresolved or exhausted mutation authority")
-	}
-	idempotency := prefix + generation
-	if _, exists := j.replays[idempotency]; exists {
-		return Failure(CodeRecoveryRequired, "cannot reuse a Zapret egress receipt")
-	}
-	payload, digest, err := MarshalPayload(value)
-	if err != nil {
-		return err
-	}
-	now := time.Now().UTC()
-	request := Request{ProtocolVersion: ProtocolVersion, CapabilityRevision: CapabilityRevision, BootID: j.bootID,
-		Role: RolePanel, Verb: verb, RequestID: generation, OperationID: zapretPathResource,
-		IdempotencyKey: idempotency, Fence: Fence{Resource: zapretPathResource, Sequence: sequence, Token: generation},
-		DeadlineAt: now.Add(30 * time.Second).UnixMilli(), Payload: payload, PayloadDigest: digest}
-	receipt := j.newMutationReceiptLocked(request, peerRevision, now)
-	response := successResponse(request)
-	response.Payload, response.PayloadDigest = payload, digest
-	_, err = j.commitLocked(request, receipt, response, policy, now)
-	return err
+	return j.writeLocalZapretRecordLocked(ctx, zapretPathResource, value, verb, prefix, generation, peerRevision, policy)
 }
 
 func (j *FileJournal) checkZapretPath(grant ZapretSocketGrant) error {

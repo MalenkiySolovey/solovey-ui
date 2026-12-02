@@ -17,11 +17,11 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// Admission has stopped before this runs. The systemd profile gives marked
+// Admission has stopped before this runs. The broker gives marked
 // sockets only to the attested Panel process. Its descriptor table includes
 // sockets still between protect_path and connect. The kernel TCP inventory
 // below also includes sockets that outlived their final userspace descriptor.
-func proveZapretDrain(ctx context.Context, peer PeerIdentity) error {
+func proveZapretDrain(ctx context.Context, peer PeerIdentity, destroyOrphans bool) error {
 	if err := peerAlive(peer); err != nil {
 		return fmt.Errorf("cannot prove the retiring Panel socket inventory: %w", err)
 	}
@@ -61,7 +61,7 @@ func proveZapretDrain(ctx context.Context, peer PeerIdentity) error {
 	if err := peerAlive(peer); err != nil {
 		return fmt.Errorf("the retiring Panel identity changed during the socket inventory: %w", err)
 	}
-	return retireZapretTCPInKernel(ctx, peer.UID)
+	return inspectZapretTCPDrain(ctx, peer.UID, destroyOrphans)
 }
 
 const (
@@ -73,14 +73,16 @@ const (
 	tcpClose            = 7
 )
 
-// An orphaned TCP socket can keep retransmitting after the Core has closed
-// its descriptor. Abort only orphans bearing the exclusively reserved bit
-// and the exact kernel cookie, while the deny still holds.
-func retireZapretTCPInKernel(ctx context.Context, ownerUID uint32) error {
-	if err := retireZapretTCPFamily(ctx, unix.AF_INET, ownerUID); err != nil {
+var errZapretTCPStillDraining = errors.New("marked Zapret TCP sockets may still transmit; waiting for kernel drain")
+
+// Kernels with INET_DIAG but without SOCK_DESTROY can prove natural drain.
+// A nonempty or interrupted inventory is never proof that deny can retire.
+// When available, abort only orphans with the exact reserved mark and cookie.
+func inspectZapretTCPDrain(ctx context.Context, ownerUID uint32, destroyOrphans bool) error {
+	if err := retireZapretTCPFamily(ctx, unix.AF_INET, ownerUID, destroyOrphans); err != nil {
 		return err
 	}
-	err := retireZapretTCPFamily(ctx, unix.AF_INET6, ownerUID)
+	err := retireZapretTCPFamily(ctx, unix.AF_INET6, ownerUID, destroyOrphans)
 	if errors.Is(err, unix.EAFNOSUPPORT) {
 		// Skip the inventory only if the kernel cannot create IPv6 sockets.
 		fd, probeErr := unix.Socket(unix.AF_INET6, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, unix.IPPROTO_TCP)
@@ -94,7 +96,7 @@ func retireZapretTCPInKernel(ctx context.Context, ownerUID uint32) error {
 	return err
 }
 
-func retireZapretTCPFamily(ctx context.Context, family byte, ownerUID uint32) error {
+func retireZapretTCPFamily(ctx context.Context, family byte, ownerUID uint32, destroyOrphans bool) error {
 	conn, err := socket.Socket(unix.AF_NETLINK, unix.SOCK_RAW, unix.NETLINK_SOCK_DIAG, "zapret-drain", nil)
 	if err != nil {
 		return err
@@ -119,6 +121,9 @@ func retireZapretTCPFamily(ctx context.Context, family byte, ownerUID uint32) er
 	replies, err := zapretSockDiag(ctx, conn, sockDiagByFamily, netlink.Dump, 1, dump)
 	if err != nil {
 		return fmt.Errorf("list draining Zapret sockets: %w", err)
+	}
+	if !destroyOrphans && len(replies) != 0 {
+		return errZapretTCPStillDraining
 	}
 	for _, entry := range replies {
 		id, err := retiredZapretTCPID(entry, family, ownerUID)
