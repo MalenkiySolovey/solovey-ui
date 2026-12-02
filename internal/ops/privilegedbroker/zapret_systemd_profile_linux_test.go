@@ -45,7 +45,7 @@ func TestInstalledZapretReplyHookOrdering(t *testing.T) {
 			Name: name, Hooknum: nftables.ChainHookInput, Priority: nftables.ChainPriorityRef(nftables.ChainPriority(priority))}
 	}
 	check := func(replies, hasDeny bool, verify func(context.Context) error, chains ...*nftables.Chain) error {
-		return checkZapretHookInventory(t.Context(), chains, nil, replies, hasDeny, verify)
+		return checkZapretHookInventory(t.Context(), chains, nil, replies, hasDeny, false, verify)
 	}
 	early := input("ordinary", "filter", 0)
 	late := input("foreign", "overlap", packetfilter.ZapretReplyPrecheckPriority)
@@ -82,7 +82,7 @@ func TestInstalledZapretKernelTUNReservesOnlyApprovalHooks(t *testing.T) {
 			Name: name, Hooknum: nftables.ChainHookInput, Priority: nftables.ChainPriorityRef(nftables.ChainPriority(priority))}
 	}
 	check := func(hasDeny bool, verify func(context.Context) error, chains ...*nftables.Chain) error {
-		return checkZapretHookInventory(t.Context(), chains, scope, false, hasDeny, verify)
+		return checkZapretHookInventory(t.Context(), chains, scope, false, hasDeny, false, verify)
 	}
 	if err := check(false, nil, input("foreign", "early", -152), input("foreign", "late", -148)); err != nil {
 		t.Fatalf("unrelated INPUT hooks rejected: %v", err)

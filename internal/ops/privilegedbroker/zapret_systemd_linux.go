@@ -445,11 +445,18 @@ func (z *installedZapret) prepare(ctx context.Context, batch zapretactivation.Ba
 	}
 	replies := selected.needsReturn()
 	tunScope := profile.tunScope(batch.TUN)
+	fw4, err := z.layout.lockFW4(ctx, tunScope)
+	if err != nil {
+		return nil, err
+	}
+	if fw4 != nil {
+		defer fw4.Close()
+	}
 	hadDeny, err := z.hasRetainedDeny(ctx, peer)
 	if err != nil {
 		return nil, err
 	}
-	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, tunScope, replies, hadDeny, nil)
+	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, tunScope, replies, hadDeny, fw4 != nil, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -546,7 +553,7 @@ func (z *installedZapret) prepare(ctx context.Context, batch zapretactivation.Ba
 		}
 	}
 	if replies || tunScope != nil && tunScope.LocalTCP.IsValid() {
-		if err := checkZapretForeignHooks(ctx, tunScope, replies, true, table.Verify); err != nil {
+		if err := checkZapretForeignHooks(ctx, tunScope, replies, true, fw4 != nil, table.Verify); err != nil {
 			return nil, err
 		}
 	}

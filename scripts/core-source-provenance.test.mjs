@@ -6,9 +6,12 @@ import path from 'node:path'
 import test from 'node:test'
 import { patchSeriesIdentity, verifyGitSeries, verifySeriesMetadata } from './core-source-provenance.mjs'
 
-test('Panel contains metadata without editable engine patch payloads', () => {
+test('Product contains only the owned firewall4 package patches, never Core patch payloads', () => {
   const files=execFileSync('git',['ls-files','-z','--','*.patch'],{encoding:'utf8'}).split('\0').filter(Boolean)
-  assert.deepEqual(files.filter(file=>fs.existsSync(file)),[])
+  assert.deepEqual(files.filter(file=>fs.existsSync(file)),[
+    'deploy/openwrt/overlays/firewall4/900-scope-firewall-service-stop.patch',
+    'deploy/openwrt/overlays/firewall4/999-02-solovey-zapret-coexistence.patch',
+  ])
   const root=new URL('../deploy/dependencies/',import.meta.url)
   const sources=['sing-box-ssm','sing-quic','sing-anytls'].map(name=>JSON.parse(fs.readFileSync(new URL(`${name}-integration.json`,root),'utf8')))
   sources.push(...JSON.parse(fs.readFileSync(new URL('sing-box-extended-integration.json',root),'utf8')).sources)

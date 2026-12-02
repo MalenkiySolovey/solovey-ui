@@ -101,7 +101,7 @@ func TestInstalledZapretDoesNotTrustFirewallTableName(t *testing.T) {
 	} {
 		chain := &nftables.Chain{Table: &nftables.Table{Name: "fw4", Family: nftables.TableFamilyINet},
 			Name: name, Hooknum: hook, Priority: nftables.ChainPriorityFilter}
-		if err := checkZapretHookInventory(t.Context(), []*nftables.Chain{chain}, nil, false, false, nil); !errors.Is(err, errZapretForeignHooks) {
+		if err := checkZapretHookInventory(t.Context(), []*nftables.Chain{chain}, nil, false, false, false, nil); !errors.Is(err, errZapretForeignHooks) {
 			t.Errorf("unqualified fw4 %s hook was not refused: %v", name, err)
 		}
 	}

@@ -2823,6 +2823,12 @@
       "digest": "16c182afa6d90a16c4a3ff4fd3c4a13963b8b32de48acbe229712a72691f2bf9"
     },
     {
+      "rule": "worker-lifetime",
+      "path": "internal/ops/privilegedbroker/zapret_fw4_linux.go",
+      "symbol": "lockZapretFW4",
+      "digest": "03b44e2341636d3246d57b865957b3ddac70c6730c9bbeb681ec1ec06c9842c1"
+    },
+    {
       "rule": "direct-policy",
       "path": "internal/singbox/config/dns_zapret.go",
       "symbol": "validateEncryptedDNSDetours",

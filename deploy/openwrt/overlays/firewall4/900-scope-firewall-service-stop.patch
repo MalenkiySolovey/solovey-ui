@@ -1,0 +1,22 @@
+From: Solovey platform qualification
+Subject: [PATCH] firewall4: scope service stop to the fw4 table
+
+The service stop path calls the administrator's ruleset-wide flush command.
+That removes tables maintained by other services and prevents those services
+from retaining their own policy across a firewall stop/start cycle.
+
+Use the existing scoped stop command for service lifecycle operations. This
+matches the table teardown already used by fw4 restart. The explicit flush
+command remains available for an administrator-requested full cleanup.
+
+--- a/root/etc/init.d/firewall
++++ b/root/etc/init.d/firewall
+@@ -18,7 +18,7 @@ start_service() {
+ }
+ 
+ stop_service() {
+-	fw4 flush
++	fw4 stop
+ }
+ 
+ reload_service() {

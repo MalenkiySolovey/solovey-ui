@@ -482,6 +482,16 @@ and stops and joins the child if the handshake fails. The readiness ticker
 and the one-shot stop helper are unchanged. No new broker worker, listener,
 or timer is introduced. Only the reaper budget entry moves.
 
+## OpenWrt firewall4 lock
+
+`lockZapretFW4` uses a 20 ms retry ticker during the existing broker request.
+The broker's operation deadline bounds `flock` retries, and every exit stops
+the ticker. Verification failure closes the file; successful inspection
+releases it after the network observation or at the end of preparation.
+The lock serializes inspection and retained-deny setup with firewall4 reload.
+This admits one exact timer site. No worker, listener, or persistent process
+is added, and systemd requests do not take this lock.
+
 ## BlockCheck history storage
 
 `migrateCatalogRows` retains the two reviewed catalog operations under the
