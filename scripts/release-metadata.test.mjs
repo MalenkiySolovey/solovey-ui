@@ -5,7 +5,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { coreSourceProperties, componentSourceProperties, inspectDisclosureArchive, mergeProviderModuleGraphs, verifyProviderInventory, verifyComponentInventory, verifyBackendInventory, verifyCompositionInventory, verifyDisclosedFiles, verifyArchivedProduct } from './release-metadata.mjs'
+import { coreSourceProperties, componentModuleDisclosure, componentSourceProperties, inspectDisclosureArchive, mergeProviderModuleGraphs, verifyProviderInventory, verifyComponentInventory, verifyBackendInventory, verifyCompositionInventory, verifyDisclosedFiles, verifyArchivedProduct } from './release-metadata.mjs'
+import { digest, frontendDigest, regularSourceTree } from './component-source-inputs.mjs'
 import { compositionDigest, compositionSchema } from './release-composition.mjs'
 import { resolveProviderSource } from './core-provider-build.mjs'
 
@@ -141,6 +142,71 @@ test('disclosure verification requires both exact graphs, source content sums an
     const value = structuredClone(fixture); mutate(value)
     assert.throws(() => verifyProviderInventory(value.provenance, value.bom, fixture.inventory))
   }
+})
+
+function componentDisclosureFixture(t, id, makeProvenance, license = fs.readFileSync(new URL('../LICENSE', import.meta.url))) {
+  const temp = fs.realpathSync(os.tmpdir())
+  const root = fs.mkdtempSync(path.join(temp, 'component-disclosure-'))
+  t.after(() => {
+    assert.equal(path.dirname(fs.realpathSync(root)), temp)
+    assert.ok(path.basename(root).startsWith('component-disclosure-'))
+    fs.rmSync(root, { recursive: true, force: true })
+  })
+  const download = { ...source(`github.com/MalenkiySolovey/solovey-component-${id}`, 'v0.1.0'), Dir: root }
+  const provenance = { schema: 'solovey.component.source-provenance/v1', component: id,
+    ...makeProvenance(download.Path, digest(license)) }
+  const contents = { 'LICENSE': license, 'NOTICE': 'MIT attribution for a separate input\n',
+    'component.json': JSON.stringify({ id }), 'SOURCE_PROVENANCE.json': JSON.stringify(provenance),
+    'go.mod': `module ${download.Path}\n`, 'go.sum': '' }
+  const files = Object.fromEntries(Object.entries(contents).map(([name, value]) => {
+    fs.writeFileSync(path.join(root, name), value)
+    return [name, digest(value)]
+  }))
+  const pin = { id, module: download.Path, version: download.Version, moduleChecksum: download.Sum,
+    goModChecksum: download.GoModSum, sourceCommit: '1'.repeat(40), sourceTree: regularSourceTree(root),
+    manifestSHA256: files['component.json'], frontendSHA256: frontendDigest(files), files }
+  return { download, pin }
+}
+
+test('component disclosure accepts explicit provenance and distinct standalone owner shapes', t => {
+  const cases = [
+    ['telegram', (_, hash) => ({ originalLicense: 'GPL-3.0-only', licenseSHA256: hash })],
+    ['blockcheck', owner => ({ sourceOwners: [owner], defaults: { license: 'MIT' } })],
+    ['zapret', owner => ({ sourceOwners: [`${owner}/strategy`, owner], upstream: 'upstream/zapret2.json' })],
+  ]
+  for (const [id, makeProvenance] of cases) {
+    const { download, pin } = componentDisclosureFixture(t, id, makeProvenance)
+    assert.deepEqual(componentModuleDisclosure(download, pin), { license: 'GPL-3.0-only', properties: componentSourceProperties(pin) })
+  }
+})
+
+test('component disclosure fails closed on partial evidence, foreign ownership or unknown root license', t => {
+  const cases = [
+    [owner => ({ sourceOwners: [owner], originalLicense: 'GPL-3.0-only' }), /license digest differs/],
+    [(owner, hash) => ({ sourceOwners: [owner], licenseSHA256: hash }), /invalid declared component license/],
+    [(_, hash) => ({ originalLicense: 'https://example.invalid', licenseSHA256: hash }), /invalid declared component license/],
+    [() => ({ sourceOwners: ['example.invalid/other'], defaults: { license: 'MIT' } }), /missing standalone component source owner/],
+    [owner => ({ sourceOwners: [owner], upstream: { license: 'MIT' } }), /unrecognized standalone component LICENSE/, 'Unreviewed license\n'],
+    [owner => ({ sourceOwners: [owner], component: 'different-component' }), /different-component/],
+  ]
+  for (const [makeProvenance, error, license] of cases) {
+    const { download, pin } = componentDisclosureFixture(t, 'blockcheck', makeProvenance, license)
+    assert.throws(() => componentModuleDisclosure(download, pin), error)
+  }
+})
+
+test('standalone component license does not bypass module identity, content or original notices', t => {
+  const { download, pin } = componentDisclosureFixture(t, 'blockcheck', owner => ({ sourceOwners: [owner] }))
+  for (const [key, value] of Object.entries({ Path: 'example.invalid/other', Version: 'v9.9.9', Sum: sum('other ZIP'), GoModSum: sum('other go.mod') }))
+    assert.throws(() => componentModuleDisclosure({ ...download, [key]: value }, pin))
+  assert.throws(() => componentModuleDisclosure(download, { ...pin, sourceTree: '0'.repeat(40) }), /Git source tree mismatch/)
+  for (const name of ['LICENSE', 'NOTICE', 'SOURCE_PROVENANCE.json']) {
+    const files = { ...pin.files }
+    delete files[name]
+    assert.throws(() => componentModuleDisclosure(download, { ...pin, files }), /missing pinned/)
+  }
+  fs.appendFileSync(path.join(download.Dir, 'NOTICE'), 'Substituted attribution\n')
+  assert.throws(() => componentModuleDisclosure(download, pin), /component source drift: NOTICE/)
 })
 
 test('component provenance rejects a substituted pin, missing source or altered frontend identity', () => {
