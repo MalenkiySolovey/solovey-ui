@@ -34,7 +34,7 @@ type zapretDenyRecord struct {
 
 func newZapretDenyRecord(bootID string, namespace uint64, tun *planner.ZapretTUNScope, replies bool) zapretDenyRecord {
 	var nonce [32]byte
-	rand.Read(nonce[:])
+	_, _ = rand.Read(nonce[:]) // Read fills nonce completely or terminates the process.
 	r := zapretDenyRecord{ZapretDenyCheckpoint: nftables.ZapretDenyCheckpoint{
 		BootID: bootID, Namespace: namespace, Generation: hex.EncodeToString(nonce[:]),
 	}, State: zapretDenyCreating, Replies: replies}
