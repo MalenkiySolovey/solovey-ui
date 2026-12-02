@@ -65,15 +65,16 @@ grep -F 'nftables-json' "$evidence/firewall4-info.txt"
 
 # SDK-generated keys are temporary qualification inputs, not trusted release keys.
 grep -qx 'CONFIG_SIGNED_PACKAGES=y' "$sdk/.config"
-# A signed package index does not imply that mkpkg signed this APK. Sign
-# the final qualification bytes before indexing and verify both signatures.
-"$apk" adbsign --reset-signatures --sign "$sdk/private-key.pem" "$package"
-make -C "$sdk" -j1 V=s package/index
-index="$(dirname "$package")/packages.adb"
 mkdir -m 0700 "$work/fetched"
 mkdir -p "$work/apk-root/etc/apk/keys"
 install -m 0644 "$sdk/public-key.pem" "$work/apk-root/etc/apk/keys/public-key.pem"
-# An absolute keys directory would make apk read the runner's trust store.
+# This unsigned input came from this run's pinned SDK build. Only the
+# signing operation may open it without trust. adbsign can report a per-file
+# error without a failed exit status, so verify before indexing as well.
+"$apk" --no-network --allow-untrusted adbsign --reset-signatures --sign "$sdk/private-key.pem" "$package"
+"$apk" --root "$work/apk-root" --keys-dir etc/apk/keys --no-network verify "$package"
+make -C "$sdk" -j1 V=s package/index
+index="$(dirname "$package")/packages.adb"
 "$apk" --root "$work/apk-root" --keys-dir etc/apk/keys --no-network verify "$index"
 "$apk" --root "$work/apk-root" --keys-dir etc/apk/keys --arch "$OPENWRT_PACKAGE_ARCH" --no-network \
   --repositories-file /dev/null --repository "file://$index" --no-cache fetch --output "$work/fetched" firewall4
