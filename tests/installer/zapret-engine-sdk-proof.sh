@@ -131,7 +131,9 @@ test "$(stat -c '%a' "$root/nfqws2")" = 755
 test -z "$(find "$work/rootfs" ! -type d ! -type f -print)"
 
 files=(LICENSE.upstream lua/zapret-antidpi.lua lua/zapret-auto.lua lua/zapret-lib.lua nfqueue-policy.c nfqws2 source.json)
-diff -u <(printf 'usr/lib/solovey-zapret-engine/%s\n' "${files[@]}") \
+list=lib/apk/packages/solovey-zapret-engine.list
+diff -u <(printf '/usr/lib/solovey-zapret-engine/%s\n' "${files[@]}") "$work/rootfs/$list"
+diff -u <(printf '%s\n' "$list"; printf 'usr/lib/solovey-zapret-engine/%s\n' "${files[@]}") \
   <(cd "$work/rootfs" && find . -type f -printf '%P\n' | LC_ALL=C sort)
 cmp "$root/source.json" "$engine_input/upstream/zapret2.json"
 cmp "$root/nfqueue-policy.c" "$engine_input/packaging/nfqueue-policy.c"
