@@ -38,7 +38,7 @@ type zapretMemoryLimits struct {
 	throttle zapretMemoryHeadroom
 }
 
-func checkZapretMemoryBudget(ctx context.Context, command ZapretEngineCommand, activePID int) error {
+func checkZapretMemoryBudget(ctx context.Context, layout installedZapretLayout, command ZapretEngineCommand, activePID int) error {
 	limits, err := observeZapretMemoryLimits(ctx)
 	if err != nil {
 		return err
@@ -46,7 +46,7 @@ func checkZapretMemoryBudget(ctx context.Context, command ZapretEngineCommand, a
 	// The active engine is still charged during preflight. Reserve an
 	// additional working set before risking a restart; for a cold start the
 	// pinned executable size is only a lower-bound proxy.
-	image, err := os.Stat(zapretEnginePath)
+	image, err := os.Stat(layout.enginePath())
 	if err != nil || image.Size() <= 0 {
 		return fmt.Errorf("%w: pinned engine image size is unavailable", errZapretMemoryEvidence)
 	}

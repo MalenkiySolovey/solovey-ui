@@ -28,8 +28,9 @@ const (
 	// can hold the peer stream, pidfd and up to two received descriptors.
 	zapretBindingFDs = 2 + zapretSocketWorkers*(1+1+2)
 	// Two table owners, FD-store transfer, retained peer and child pidfds,
-	// trace pipe, and transient netlink/journal/proc operations.
-	zapretBatchFDs = 2 + 2 + 2 + 2 + 4
+	// trace pipe, lifetime socketpair (including its transient duplicate),
+	// and transient netlink/journal/proc operations.
+	zapretBatchFDs = 2 + 2 + 2 + 2 + 3 + 4
 	// A prepared device, handoff listener and stream, and peer/recheck pidfds.
 	zapretTUNFDs = 1 + 1 + 1 + 2
 )
@@ -87,7 +88,11 @@ func (z *installedZapret) checkBatchBudget(ctx context.Context, input zapretacti
 	}
 	replies := selected.needsReturn()
 	tunScope := profile.tunScope(input.TUN)
-	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, tunScope, replies, z.deny.port != 0, verifyActive)
+	hasDeny, err := z.hasRetainedDeny(ctx, peer)
+	if err != nil {
+		return err
+	}
+	egress, occupied, err := observeInstalledZapretNetwork(ctx, profile.Interface, profile.IPv6, tunScope, replies, hasDeny, verifyActive)
 	if err != nil {
 		return err
 	}
@@ -110,11 +115,11 @@ func (z *installedZapret) checkBatchBudget(ctx context.Context, input zapretacti
 	}
 	// Queue selection may change after retirement. Charge the longest native
 	// uint16 spelling; the binary rules use fixed-width queue and mark fields.
-	command, err := compileInstalledZapret(plans, selected, math.MaxUint16, profile.ObserveNativeProfiles)
+	command, err := compileInstalledZapret(z.layout, plans, selected, math.MaxUint16, profile.ObserveNativeProfiles)
 	if err != nil {
 		return err
 	}
-	if err := checkZapretMemoryBudget(ctx, command, activePID); err != nil {
+	if err := checkZapretMemoryBudget(ctx, z.layout, command, activePID); err != nil {
 		return err
 	}
 	var tun *planner.ZapretTUNForward
@@ -129,10 +134,10 @@ func (z *installedZapret) checkBatchBudget(ctx context.Context, input zapretacti
 	if err := nftables.CheckZapretOwnedBatchBudget(ctx, plans, tun); err != nil {
 		return err
 	}
-	return checkZapretEngineInputs(ctx, command)
+	return checkZapretEngineInputs(ctx, z.layout, command)
 }
 
-func compileInstalledZapret(plans []planner.ZapretPlan, selected InstalledZapretStrategies, queue uint16, observe bool) (ZapretEngineCommand, error) {
+func compileInstalledZapret(layout installedZapretLayout, plans []planner.ZapretPlan, selected InstalledZapretStrategies, queue uint16, observe bool) (ZapretEngineCommand, error) {
 	marks := make([]uint32, len(plans))
 	replies := false
 	for i, plan := range plans {
@@ -144,7 +149,7 @@ func compileInstalledZapret(plans []planner.ZapretPlan, selected InstalledZapret
 		return ZapretEngineCommand{}, err
 	}
 	dir := zapretListDirPrefix + hex.EncodeToString(token[:])
-	command, err := selected.Compile(zapretEngineRoot, dir, queue, plans[0].LoopMark(), marks, observe, replies)
+	command, err := selected.Compile(layout.engineRoot, dir, queue, plans[0].LoopMark(), marks, observe, replies)
 	if len(command.ListFiles) != 0 {
 		command.listDir = dir
 	}

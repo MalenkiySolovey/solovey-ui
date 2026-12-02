@@ -16,7 +16,31 @@ printf 'commit=%s\ntree=%s\nrollback=%s\nprovider=%s\n' "$PRODUCT_COMMIT" "$PROD
 sudo apt-get update
 sudo apt-get install --no-install-recommends -y debootstrap systemd-container ubuntu-keyring nftables iproute2 ethtool libcap-dev libnetfilter-queue-dev libnfnetlink-dev libmnl-dev liblua5.4-dev zlib1g-dev
 for module in nfnetlink_queue nft_queue nft_socket; do sudo modprobe "$module"; done
-sudo debootstrap --components=main,universe --variant=minbase --include=systemd,systemd-sysv,dbus,python3,curl,openssh-server,iproute2,nftables,procps,ca-certificates,liblua5.4-0,libnetfilter-queue1,libnfnetlink0,libmnl0,libcap2,ethtool noble "$guest" http://archive.ubuntu.com/ubuntu
+guest_packages=systemd,systemd-sysv,dbus,python3,curl,openssh-server,iproute2,nftables,procps,ca-certificates,liblua5.4-0,libnetfilter-queue1,libnfnetlink0,libmnl0,libcap2,ethtool
+case "$INSTALLED_USERSPACE" in
+  ubuntu-24.04)
+    sudo debootstrap --components=main,universe --variant=minbase --include="$guest_packages" noble "$guest" http://archive.ubuntu.com/ubuntu
+    ;;
+  debian-13)
+    # Check the Debian trust anchors even if Noble's archive keyring predates them.
+    archive_fpr=04B54C3CDCA79751B16BC6B5225629DF75B188BD
+    release_fpr=41587F7DB8C774BCCF131416762F67A0B2C39DE4
+    install -d -m 0700 "$stage/keyring"
+    for key in archive-key-13 release-13; do
+      curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 "https://ftp-master.debian.org/keys/$key.asc" -o "$stage/$key.asc"
+      gpg --homedir "$stage/keyring" --batch --import "$stage/$key.asc"
+    done
+    gpg --homedir "$stage/keyring" --batch --output "$stage/debian-trixie.gpg" --export "$archive_fpr" "$release_fpr"
+    printf '%s\n' "$archive_fpr" "$release_fpr" | sort > "$stage/expected-keys"
+    gpg --batch --show-keys --with-colons "$stage/debian-trixie.gpg" | awk -F: '$1 == "pub" { primary=1; next } $1 == "fpr" && primary { print $10; primary=0 }' | sort | diff -u "$stage/expected-keys" -
+    sudo debootstrap --force-check-gpg --keyring="$stage/debian-trixie.gpg" --components=main --variant=minbase --include="$guest_packages" trixie "$guest" https://deb.debian.org/debian
+    sudo grep -qx 'ID=debian' "$guest/etc/os-release"
+    sudo grep -qx 'VERSION_ID="13"' "$guest/etc/os-release"
+    sudo cat "$guest/etc/debian_version" | tee "$evidence/debian-version.txt"
+    ;;
+  *) exit 2 ;;
+esac
+uname -r | tee "$evidence/runner-kernel.txt"
 sudo systemd-firstboot --root="$guest" --hostname=solovey-engine-proof --force
 test "$(cat "$guest/etc/hostname")" = solovey-engine-proof
 sudo chroot "$guest" dpkg --audit

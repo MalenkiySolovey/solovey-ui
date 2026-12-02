@@ -12,6 +12,7 @@ import (
 )
 
 func TestRetiredZapretTCPIDRequiresExactOrphan(t *testing.T) {
+	const panelUID = 950
 	for _, tc := range []struct {
 		name  string
 		uid   uint32
@@ -26,7 +27,9 @@ func TestRetiredZapretTCPIDRequiresExactOrphan(t *testing.T) {
 		{name: "foreign return-bit-only mark", mark: planner.ZapretReturnSocketBit | 4},
 		{name: "foreign routing mark", mark: 0x40000000 | 4},
 		{name: "packet proof bit cannot be a socket mark", mark: planner.ZapretSocketMarkBit | planner.ZapretSystemdFinal | 4},
-		{name: "owned by Panel", uid: 950, mark: planner.ZapretSocketMarkBit | 4},
+		{name: "verified orphan retains original Panel UID", uid: panelUID, mark: planner.ZapretSocketMarkBit | 4, ok: true},
+		{name: "orphan with a different original UID", uid: panelUID + 1, mark: planner.ZapretSocketMarkBit | 4},
+		{name: "owned by Panel", uid: panelUID, inode: 123, mark: planner.ZapretSocketMarkBit | 4},
 		{name: "root socket with an open descriptor", inode: 123, mark: planner.ZapretSocketMarkBit | 4},
 		{name: "unmarked control"},
 		{name: "no mark serial", mark: planner.ZapretSocketMarkBit},
@@ -46,7 +49,7 @@ func TestRetiredZapretTCPIDRequiresExactOrphan(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			id, err := retiredZapretTCPID(append(entry, attributes...), unix.AF_INET)
+			id, err := retiredZapretTCPID(append(entry, attributes...), unix.AF_INET, panelUID)
 			if tc.ok && (err != nil || len(id) != 48 || id[40] != 77) {
 				t.Fatalf("exact kernel identifier was discarded: %x %v", id, err)
 			}

@@ -182,6 +182,23 @@ func TestZapretPersistentDenyJournal(t *testing.T) {
 		}
 	})
 
+	t.Run("a deny table with no journal cannot be retired", func(t *testing.T) {
+		j := reopen(t, testJournalRoot(t))
+		nft := &knft.Conn{}
+		foreign := &knft.Table{Family: knft.TableFamilyINet, Name: planner.ZapretDenyTable}
+		nft.AddTable(foreign)
+		if err := nft.Flush(); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { nft.DelTable(foreign); _ = nft.Flush() })
+		if err := j.retirePersistentZapretDeny(t.Context(), namespace, peer, nil, drained); publicCode(err) != CodeRecoveryRequired {
+			t.Fatalf("retirement without journal authority: %v", err)
+		}
+		if absent, err := nftables.PersistentZapretDenyAbsent(t.Context(), namespace); err != nil || absent {
+			t.Fatalf("the unowned table was not preserved: absent=%t, %v", absent, err)
+		}
+	})
+
 	t.Run("natural drain retains the exact deny for orphaned TCP", func(t *testing.T) {
 		j := reopen(t, testJournalRoot(t))
 		listener, err := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
@@ -227,7 +244,7 @@ func TestZapretPersistentDenyJournal(t *testing.T) {
 
 		deny := open(t, j)
 		checkpoint := deny.Checkpoint()
-		drain := func(ctx context.Context) error { return inspectZapretTCPDrain(ctx, false) }
+		drain := func(ctx context.Context) error { return inspectZapretTCPDrain(ctx, 0, false) }
 		if _, err := client.Write([]byte{'b'}); err != nil {
 			t.Fatal(err)
 		}

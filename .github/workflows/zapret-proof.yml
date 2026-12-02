@@ -51,6 +51,11 @@ on:
         description: Qualify the installed engine and broker upgrade on both cores
         type: boolean
         default: false
+      installed_userspace:
+        description: Distribution userspace for the isolated installed test (runner kernel)
+        type: choice
+        default: ubuntu-24.04
+        options: [ubuntu-24.04, debian-13]
 
 permissions:
   contents: read
@@ -132,6 +137,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_ACTIONS" = true
           go test -c -tags zapretproof -o "$RUNNER_TEMP/persistent-deny-journal.test" ./internal/ops/privilegedbroker
+          "$RUNNER_TEMP/persistent-deny-journal.test" -test.run '^TestInstalledZapret(Procd|DoesNotTrustFirewallTableName)' -test.v -test.timeout=20s
           sudo unshare --net -- env SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \
             SOLOVEY_TEST_PERSISTENT_DENY=true bash -euc '
               test "$(readlink /proc/self/ns/net)" != "$SOLOVEY_TEST_PARENT_NETNS"
@@ -244,7 +250,7 @@ jobs:
           retention-days: 7
 
   installed-engine:
-    name: Installed Ubuntu engine lifecycle (${{ matrix.provider }})
+    name: Installed ${{ inputs.installed_userspace }} engine lifecycle (${{ matrix.provider }})
     if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.installed_engine_only && !inputs.owner_recovery_only && !inputs.engine_parent_only && !inputs.engine_apk_only
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -263,6 +269,7 @@ jobs:
       ROLLBACK_COMMIT: e79bf3542a1b540144f0fca2d6e763bf03c62558
       PROVIDER: ${{ matrix.provider }}
       PACKAGE: solovey-ui${{ matrix.suffix }}-linux-amd64
+      INSTALLED_USERSPACE: ${{ inputs.installed_userspace }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -292,13 +299,13 @@ jobs:
           path: ${{ runner.temp }}/rollback-package
           run-id: 46795327801
           github-token: ${{ github.token }}
-      - name: Prepare exact inputs and boot an isolated Ubuntu installation
+      - name: Prepare exact inputs and boot an isolated installation
         shell: bash
         run: bash tests/installer/installed-zapret/run.sh
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: installed-engine-${{ matrix.provider }}
+          name: installed-engine-${{ inputs.installed_userspace }}-${{ matrix.provider }}
           path: ${{ runner.temp }}/installed-engine-evidence/
           retention-days: 7
 

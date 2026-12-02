@@ -3,7 +3,9 @@
 package privilegedbroker
 
 import (
+	"bytes"
 	"context"
+	"debug/elf"
 	"errors"
 	"fmt"
 	"io"
@@ -22,6 +24,26 @@ const (
 	zapretStopMode  = "--internal-stop-zapret-engine"
 	zapretGuardEnv  = "SOLOVEY_NFQ_BROKER_GUARD_FD"
 )
+
+var errZapretEngineLifetime = errors.New("installed nfqws2 requires the matching Solovey engine package with broker lifetime support")
+
+// Check the already digest-verified executable without starting it. The real
+// handshake is still required: an ELF note alone cannot authorize admission.
+func hasZapretEngineLifetimeABI(image []byte) bool {
+	f, err := elf.NewFile(bytes.NewReader(image))
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	section := f.Section(".note.solovey.lifetime")
+	if section == nil || section.Type != elf.SHT_NOTE || section.Size != 24 {
+		return false
+	}
+	note, err := section.Data()
+	return err == nil && len(note) == 24 && f.ByteOrder.Uint32(note[0:4]) == 8 &&
+		f.ByteOrder.Uint32(note[4:8]) == 4 && f.ByteOrder.Uint32(note[8:12]) == 1 &&
+		string(note[12:20]) == "Solovey\x00" && f.ByteOrder.Uint32(note[20:24]) == 1
+}
 
 // RunZapretEngineStop is the broker's one-shot child mode. The broker invokes
 // it with the engine's credentials and a single inherited pidfd.

@@ -167,6 +167,13 @@ func (j *FileJournal) retirePersistentZapretDeny(ctx context.Context, namespace 
 	}
 	switch r.State {
 	case "":
+		absent, err := nftables.PersistentZapretDenyAbsent(ctx, namespace)
+		if err != nil {
+			return err
+		}
+		if !absent {
+			return Failure(CodeRecoveryRequired, "a Zapret deny table exists with no current journal authority")
+		}
 		return nil
 	case zapretDenyCreating:
 		if err := nftables.DiscardUncommittedZapretDeny(ctx, namespace, j.bootID, r.Generation, r.scope(), r.Replies); err != nil {

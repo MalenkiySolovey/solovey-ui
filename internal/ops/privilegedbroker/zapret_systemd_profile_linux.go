@@ -29,13 +29,36 @@ import (
 )
 
 const (
-	zapretProfilePath = "/etc/solovey-ui/zapret.json"
-	zapretEngineRoot  = "/usr/local/lib/solovey-ui/zapret-engine"
-	zapretEnginePath  = zapretEngineRoot + "/nfqws2"
-	zapretEngineRev   = "038c97e5819df10f8e8c22a2f1fffe57f2f7379b"
-	zapretAutoLuaSHA  = "23a9b99a776d868d92f4cc0ee5110f5c1f12fe746620d9c0337022dbc2f52df0"
-	zapretInventory   = "/usr/local/solovey-ui/components/installed.json"
+	zapretProfilePath        = "/etc/solovey-ui/zapret.json"
+	zapretEngineRoot         = "/usr/local/lib/solovey-ui/zapret-engine"
+	zapretEngineRev          = "038c97e5819df10f8e8c22a2f1fffe57f2f7379b"
+	zapretAutoLuaSHA         = "23a9b99a776d868d92f4cc0ee5110f5c1f12fe746620d9c0337022dbc2f52df0"
+	zapretInventory          = "/usr/local/solovey-ui/components/installed.json"
+	zapretPackageEngineRoot  = "/usr/lib/solovey-zapret-engine"
+	zapretPackageInventory   = "/usr/lib/solovey-ui/components/installed.json"
+	zapretProcdProfileSchema = "native-linux-procd-nft-nfqueue/v1"
 )
+
+type installedZapretLayout struct {
+	engineRoot    string
+	inventory     string
+	profileSchema string
+}
+
+func zapretInstallationLayout(transport TransportMode) (installedZapretLayout, bool) {
+	switch transport {
+	case SystemdActivated:
+		return installedZapretLayout{zapretEngineRoot, zapretInventory, planner.ZapretSystemdBackend}, true
+	case StandaloneOwned:
+		return installedZapretLayout{zapretPackageEngineRoot, zapretPackageInventory, zapretProcdProfileSchema}, true
+	default:
+		return installedZapretLayout{}, false
+	}
+}
+
+func (l installedZapretLayout) enginePath() string { return l.engineRoot + "/nfqws2" }
+
+func (l installedZapretLayout) procd() bool { return l.profileSchema == zapretProcdProfileSchema }
 
 // The component resolves and compiles the ordered profiles. The broker still
 // owns the trusted inputs, Planner allocation and engine executable.
@@ -188,12 +211,16 @@ func (p installedZapretProfile) verifyTUN(ctx context.Context, req *zapretactiva
 	return planner.CheckZapretEgressAdmission(ctx, ingress)
 }
 
-func readInstalledZapretProfile() (installedZapretProfile, error) {
-	mode, err := readZapretAsset("/etc/solovey-ui/deployment-profile", 256)
-	if err != nil || strings.TrimSpace(string(mode)) != "native-hardened" {
-		return installedZapretProfile{}, errors.New("the native-hardened systemd installation is required for Zapret")
+var errZapretProcdProfile = errors.New("an operator-pinned procd Zapret profile is missing or invalid")
+
+func readInstalledZapretProfile(layout installedZapretLayout) (installedZapretProfile, error) {
+	if layout.profileSchema == planner.ZapretSystemdBackend {
+		mode, err := readZapretAsset("/etc/solovey-ui/deployment-profile", 256)
+		if err != nil || strings.TrimSpace(string(mode)) != "native-hardened" {
+			return installedZapretProfile{}, errors.New("the native-hardened systemd installation is required for Zapret")
+		}
 	}
-	data, err := readZapretAsset(zapretInventory, installstate.MaxInstalledMetadataBytes)
+	data, err := readZapretAsset(layout.inventory, installstate.MaxInstalledMetadataBytes)
 	if err != nil {
 		return installedZapretProfile{}, fmt.Errorf("installed component inventory: %w", err)
 	}
@@ -210,8 +237,11 @@ func readInstalledZapretProfile() (installedZapretProfile, error) {
 	}
 	var profile installedZapretProfile
 	data, err = readZapretAsset(zapretProfilePath, 32<<10)
-	if err != nil || decodeStrict(data, &profile) != nil || profile.Schema != planner.ZapretSystemdBackend ||
+	if err != nil || decodeStrict(data, &profile) != nil || profile.Schema != layout.profileSchema ||
 		!digestPattern.MatchString(profile.EngineDigest) {
+		if layout.procd() {
+			return installedZapretProfile{}, errZapretProcdProfile
+		}
 		return installedZapretProfile{}, errors.New("the systemd Zapret profile is invalid or unavailable")
 	}
 	return profile, nil
@@ -265,28 +295,43 @@ func (p installedZapretProfile) selectStrategies(input zapretactivation.Validati
 	return result, nil
 }
 
-func (p installedZapretProfile) verifyEngine() error {
-	data, err := readZapretAsset(zapretEnginePath, 16<<20)
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != p.EngineDigest {
-		return errors.New("installed nfqws2 identity does not match the operator-pinned artifact")
+var errZapretEngineIdentity = errors.New("installed nfqws2 identity does not match the operator-pinned artifact")
+
+func (p installedZapretProfile) verifyEngine(layout installedZapretLayout) error {
+	data, err := readZapretAsset(layout.enginePath(), 16<<20)
+	if err != nil {
+		return errZapretEngineIdentity
 	}
-	data, err = readZapretAsset(zapretEngineRoot+"/source.json", 4096)
+	if err := verifyZapretEngineImage(data, p.EngineDigest); err != nil {
+		return err
+	}
+	data, err = readZapretAsset(layout.engineRoot+"/source.json", 4096)
 	var pin struct{ Commit, Engine string }
 	if err != nil || json.Unmarshal(data, &pin) != nil || pin.Commit != zapretEngineRev || pin.Engine != "nfqws2" {
 		return errors.New("installed nfqws2 does not declare the pinned upstream source")
 	}
 	for _, file := range []string{"zapret-lib.lua", "zapret-antidpi.lua"} {
-		if _, err := readZapretAsset(zapretEngineRoot+"/lua/"+file, 512<<10); err != nil {
+		if _, err := readZapretAsset(layout.engineRoot+"/lua/"+file, 512<<10); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
+func verifyZapretEngineImage(image []byte, pinnedDigest string) error {
+	if fmt.Sprintf("%x", sha256.Sum256(image)) != pinnedDigest {
+		return errZapretEngineIdentity
+	}
+	if !hasZapretEngineLifetimeABI(image) {
+		return errZapretEngineLifetime
+	}
+	return nil
+}
+
 var errZapretReplyAsset = errors.New("the Circular strategy requires the pinned zapret-auto.lua; install the matching Zapret2 engine package")
 
-func verifyZapretReplyAsset() error {
-	data, err := readZapretAsset(zapretEngineRoot+"/lua/zapret-auto.lua", 512<<10)
+func verifyZapretReplyAsset(layout installedZapretLayout) error {
+	data, err := readZapretAsset(layout.engineRoot+"/lua/zapret-auto.lua", 512<<10)
 	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != zapretAutoLuaSHA {
 		return errZapretReplyAsset
 	}
@@ -377,6 +422,7 @@ func installedZapretFacts(request zapretactivation.Request, egress *planner.Zapr
 }
 
 var errZapretReplyHook = errors.New("a foreign INPUT hook occupies the Circular reply guard; move that chain before the Zapret approval hooks")
+var errZapretForeignHooks = errors.New("foreign packet hooks conflict with the Zapret profile")
 
 func checkZapretForeignHooks(ctx context.Context, tun *planner.ZapretTUNScope, replies, hasDeny bool, verifyActive func(context.Context) error) error {
 	for _, path := range []string{"/proc/net/ip_tables_names", "/proc/net/ip6_tables_names"} {
@@ -446,7 +492,7 @@ func checkZapretHookInventory(ctx context.Context, chains []*nftables.Chain, tun
 				}
 			}
 		}
-		return errors.New("foreign packet hooks conflict with the Zapret profile")
+		return errZapretForeignHooks
 	}
 	// Only preflight on the current Panel can see its live batch. The
 	// immutable owner port must still match; a reserved table name alone
