@@ -14,7 +14,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/MalenkiySolovey/solovey-host/network/intent"
@@ -760,7 +759,6 @@ func makeZapretSocketRoot(gid uint32) error {
 }
 
 func startZapretEngine(ctx context.Context, plan planner.ZapretPlan, command ZapretEngineCommand, engineDigest string) (_ *installedZapretEngine, _ processevidence.Fact, failure error) {
-	credential := fmt.Sprintf("--uid=%d:%d", zapretEngineUID, zapretEngineUID)
 	// Match the admitted socket's egress for generated packets. A raw
 	// send via an alternate route can fail and make nfqws2 pass the original.
 	scope, err := plan.SocketScope()
@@ -771,7 +769,7 @@ func startZapretEngine(ctx context.Context, plan planner.ZapretPlan, command Zap
 	if scope.Egress().IPv6Gateway.IsValid() {
 		args = append(args, "--bind-fix6")
 	}
-	cmd := exec.Command(zapretEnginePath, append(args, credential)...)
+	cmd := exec.Command(zapretEnginePath, args...)
 	cmd.Dir = zapretEngineRoot
 	cmd.Env = []string{"LANG=C", "LC_ALL=C"}
 	if command.Lua != "" {
@@ -786,29 +784,20 @@ func startZapretEngine(ctx context.Context, plan planner.ZapretPlan, command Zap
 		cmd.Stdout = command.Trace
 		cmd.WaitDelay = 250 * time.Millisecond
 	}
-	pidfd := -1
-	cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL, PidFD: &pidfd}
 	cleanupLists, err := stageZapretLists(command)
 	if err != nil {
 		return nil, processevidence.Fact{}, err
 	}
-	if err := cmd.Start(); err != nil {
-		return nil, processevidence.Fact{}, errors.Join(err, cleanupLists())
+	engine, err := launchZapretEngineProcess(cmd, cleanupLists)
+	if err != nil {
+		return nil, processevidence.Fact{}, err
 	}
-	engine := &installedZapretEngine{process: cmd.Process, pidfd: os.NewFile(uintptr(pidfd), "nfqws2"), done: make(chan struct{})}
-	go func() {
-		engine.waitErr = cmd.Wait()
-		if err := cleanupLists(); err != nil {
-			fmt.Fprintln(os.Stderr, "installed Zapret list retirement:", err)
-		}
-		close(engine.done)
-	}()
 	defer func() {
 		if failure != nil {
 			failure = errors.Join(failure, engine.stop())
 		}
 	}()
-	if pidfd < 0 {
+	if engine.pidfd == nil {
 		return nil, processevidence.Fact{}, errors.New("the installed Zapret engine requires a pidfd")
 	}
 	ticker := time.NewTicker(35 * time.Millisecond)

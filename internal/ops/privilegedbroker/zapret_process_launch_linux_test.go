@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -35,23 +34,17 @@ func TestZapretEngineParentSignalWithCredentials(t *testing.T) {
 	}
 	engine := filepath.Join(root, "nfqws2")
 	if os.Getenv(childEnv) == "1" {
-		// Keep the thread that created the engine alive until its child exits.
-		runtime.LockOSThread()
-		defer runtime.UnlockOSThread()
 		command := exec.Command(engine, "--qnum="+queue, "--filter-l3=ipv4", "--filter-tcp=18080",
 			"--lua-init=@"+filepath.Join(root, "lua/zapret-lib.lua"), "--lua-init=@"+filepath.Join(root, "lua/zapret-antidpi.lua"))
 		command.Dir, command.Env = root, []string{"LANG=C", "LC_ALL=C"}
 		command.Stdout, command.Stderr = os.Stderr, os.Stderr
-		command.SysProcAttr = &syscall.SysProcAttr{
-			Credential:  &syscall.Credential{Uid: zapretEngineUID, Gid: zapretEngineUID},
-			AmbientCaps: []uintptr{unix.CAP_NET_ADMIN, unix.CAP_NET_RAW},
-			Pdeathsig:   syscall.SIGKILL,
-		}
-		if err := command.Start(); err != nil {
+		launched, err := launchZapretEngineProcess(command, func() error { return nil })
+		if err != nil {
 			t.Fatal(err)
 		}
-		fmt.Printf("ENGINE_PID=%d\n", command.Process.Pid)
-		t.Fatalf("engine exited before the parent: %v", command.Wait())
+		fmt.Printf("ENGINE_PID=%d\n", launched.process.Pid)
+		<-launched.done
+		t.Fatalf("engine exited before the parent: %v", launched.waitErr)
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
