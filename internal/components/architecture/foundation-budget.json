@@ -2818,9 +2818,9 @@
     },
     {
       "rule": "worker-lifetime",
-      "path": "internal/ops/privilegedbroker/zapret_systemd_linux.go",
-      "symbol": "startZapretEngine",
-      "digest": "91f24813f4f97cb87e13139ff316d5d172ebad3341bddb4659f5b3571eb85a90"
+      "path": "internal/ops/privilegedbroker/zapret_systemd_engine_stop_linux.go",
+      "symbol": "launchZapretEngineProcess",
+      "digest": "16c182afa6d90a16c4a3ff4fd3c4a13963b8b32de48acbe229712a72691f2bf9"
     },
     {
       "rule": "direct-policy",

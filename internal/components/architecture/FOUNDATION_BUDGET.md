@@ -473,13 +473,14 @@ are unchanged.
 
 ## Managed list retirement
 
-The existing broker reaper in `startZapretEngine` waits for the same engine
-process, removes only the generation's staged read-only list files, then
-closes `engine.done`. Startup failure before launch cleans up synchronously;
-after launch the existing retirement owner still stops and joins the reaper.
-The list directory and its entries belong to this generation under the
-broker's private temporary directory. No new worker, listener, or timer is
-introduced. Replace only the reviewed reaper digest.
+The single broker reaper moves to `launchZapretEngineProcess`. After waiting
+for the engine it closes the broker's lifetime socket, removes only this
+generation's staged read-only list files, then closes `engine.done`. Before
+launch, errors close both endpoints and clean up the list files synchronously.
+The engine alone inherits its endpoint. The broker waits for a bounded ACK
+and stops and joins the child if the handshake fails. The readiness ticker
+and the one-shot stop helper are unchanged. No new broker worker, listener,
+or timer is introduced. Only the reaper budget entry moves.
 
 ## BlockCheck history storage
 
