@@ -4,6 +4,7 @@ package privilegedbroker
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"fmt"
 	"net"
@@ -19,13 +20,13 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func TestZapretEngineParentSignalWithCredentials(t *testing.T) {
+func TestZapretEngineFollowsBrokerLifetime(t *testing.T) {
 	const childEnv = "SOLOVEY_TEST_ENGINE_PARENT_CHILD"
 	const queue = "23841"
 	root := os.Getenv("SOLOVEY_TEST_ENGINE_ROOT")
 	outerNamespace := os.Getenv("SOLOVEY_TEST_PARENT_NETNS")
 	if root == "" || outerNamespace == "" {
-		t.Skip("needs the pinned engine in isolated PID and network namespaces")
+		t.Skip("needs the pinned engine in an isolated network namespace")
 	}
 	selfNamespace, err := os.Readlink("/proc/self/ns/net")
 	interfaces, ifaceErr := net.Interfaces()
@@ -46,9 +47,17 @@ func TestZapretEngineParentSignalWithCredentials(t *testing.T) {
 		<-launched.done
 		t.Fatalf("engine exited before the parent: %v", launched.waitErr)
 	}
+	image, err := os.ReadFile(engine)
+	if err != nil || !hasZapretEngineLifetimeABI(image) {
+		t.Fatalf("installed engine lacks the lifetime ABI: %v", err)
+	}
+	withoutNote := bytes.Replace(image, []byte(".note.solovey.lifetime\x00"), []byte(".note.solovey.lifetim_\x00"), 1)
+	if hasZapretEngineLifetimeABI(withoutNote) {
+		t.Fatal("engine without the lifetime note passed the compatibility check")
+	}
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	parent := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestZapretEngineParentSignalWithCredentials$")
+	parent := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestZapretEngineFollowsBrokerLifetime$")
 	parent.Env, parent.Stderr = append(os.Environ(), childEnv+"=1"), os.Stderr
 	stdout, err := parent.StdoutPipe()
 	if err != nil {

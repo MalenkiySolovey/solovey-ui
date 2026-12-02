@@ -79,9 +79,6 @@ jobs:
           fi
           go test -count=1 -run '^TestComponentImportsStayBehindCompositionPackages$' ./internal/components/architecture
           go test -count=1 -run '^TestPreservationExecutableContainsInstalledDurableOwners$' ./cmd/solovey-openwrt-lifecycle ./cmd/solovey-openwrt-preservation
-      - name: Prove provider handoff and probe the installed broker BPF boundary
-        shell: bash
-        run: bash tests/installer/zapret-socket-runtime.sh | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build the exact component engine and namespace fixture
         id: zapret-engine
         shell: bash
@@ -141,19 +138,7 @@ jobs:
           sudo install -m 0644 "$RUNNER_TEMP/zapret-engine/lua/"{zapret-lib.lua,zapret-antidpi.lua,zapret-auto.lua} "$engine/lua/"
           sudo chmod 0755 "$engine"
           (cd -- "$engine" && sha256sum --check --strict SHA256SUMS)
-          sudo unshare --mount --propagation private --net --pid --fork --mount-proc -- env \
-            SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \
-            SOLOVEY_TEST_ENGINE_ROOT="$engine" bash -euc '
-              test "$(readlink /proc/self/ns/net)" != "$SOLOVEY_TEST_PARENT_NETNS"
-              ip link set lo up
-              test -z "$(ip route show)"
-              test -z "$(ip -6 route show default)"
-              # Match the installed broker: no-new-privileges and no CAP_KILL.
-              exec setpriv --no-new-privs --bounding-set=-kill -- \
-                "$1" -test.run "^TestZapretEngineParentSignalWithCredentials$" -test.v -test.timeout=20s
-            ' _ "$RUNNER_TEMP/zapret-installed-socket-test" | tee "$RUNNER_TEMP/zapret-engine-lifetime.log"
-          grep -q '^--- PASS: TestZapretEngineParentSignalWithCredentials' "$RUNNER_TEMP/zapret-engine-lifetime.log"
-          cat "$RUNNER_TEMP/zapret-engine-lifetime.log" >> "$GITHUB_STEP_SUMMARY"
+          bash tests/installer/zapret-socket-runtime.sh "$engine" | tee -a "$GITHUB_STEP_SUMMARY"
           exercise() {
             sudo unshare --mount --propagation private --net -- env \
               SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \

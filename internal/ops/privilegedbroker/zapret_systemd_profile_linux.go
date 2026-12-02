@@ -270,6 +270,9 @@ func (p installedZapretProfile) verifyEngine() error {
 	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != p.EngineDigest {
 		return errors.New("installed nfqws2 identity does not match the operator-pinned artifact")
 	}
+	if !hasZapretEngineLifetimeABI(data) {
+		return errZapretEngineLifetime
+	}
 	data, err = readZapretAsset(zapretEngineRoot+"/source.json", 4096)
 	var pin struct{ Commit, Engine string }
 	if err != nil || json.Unmarshal(data, &pin) != nil || pin.Commit != zapretEngineRev || pin.Engine != "nfqws2" {
