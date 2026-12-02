@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+trap 'printf "firewall4 SDK proof failed at line %s: %s\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 
 test "${GITHUB_ACTIONS:-}" = true
 profile=${1:?target profile}
@@ -64,12 +65,6 @@ grep -Fx "  version: $package_version" "$evidence/firewall4-info.txt"
 grep -Eq "^[[:space:]]+arch: $OPENWRT_PACKAGE_ARCH$" "$evidence/firewall4-info.txt"
 grep -F 'kmod-nft-core' "$evidence/firewall4-info.txt"
 grep -F 'nftables-json' "$evidence/firewall4-info.txt"
-mapfile -t staged < <(find "$sdk/build_dir" -type f -path "*/ipkg-$OPENWRT_PACKAGE_ARCH/firewall4/etc/init.d/firewall" -print)
-test "${#staged[@]}" -eq 1
-stop_command=$(sed -n '/^stop_service() {$/,/^}$/p' "${staged[0]}" | sed -n '2s/^[[:space:]]*//p')
-test "$stop_command" = 'fw4 stop'
-cp "$package" "$evidence/"
-(cd "$evidence" && sha256sum -- ./*.apk > SHA256SUMS)
 
 # SDK-generated keys are temporary qualification inputs, not trusted release keys.
 grep -qx 'CONFIG_SIGNED_PACKAGES=y' "$sdk/.config"
@@ -79,9 +74,22 @@ mkdir -m 0700 "$work/fetched"
 mkdir -p "$work/apk-root/etc/apk/keys"
 install -m 0644 "$sdk/public-key.pem" "$work/apk-root/etc/apk/keys/public-key.pem"
 "$apk" --root "$work/apk-root" --keys-dir /etc/apk/keys verify "$index"
-"$apk" --root "$work/apk-root" --keys-dir /etc/apk/keys --arch "$OPENWRT_PACKAGE_ARCH" \
+"$apk" --root "$work/apk-root" --keys-dir /etc/apk/keys --arch "$OPENWRT_PACKAGE_ARCH" --no-network \
   --repositories-file /dev/null --repository "file://$index" --no-cache fetch --output "$work/fetched" "firewall4=$package_version"
-cmp "$package" "$work/fetched/$(basename "$package")"
-cp "$index" "$work/apk-root/etc/apk/keys/public-key.pem" "$evidence/"
-(cd "$evidence" && sha256sum -- ./*.apk ./packages.adb ./public-key.pem > SHA256SUMS)
+fetched="$work/fetched/$(basename "$package")"
+cmp "$package" "$fetched"
+
+# The SDK removes its ipkg staging directory. Inspect the exact APK whose
+# bytes were authenticated by the signed index above; extract runs no scripts.
+mkdir -m 0700 "$work/rootfs"
+"$apk" --no-network --allow-untrusted extract --destination "$work/rootfs" --no-chown "$fetched"
+init="$work/rootfs/etc/init.d/firewall"
+test -f "$init"
+test -x "$init"
+test ! -L "$init"
+stop_command=$(sed -n '/^stop_service() {$/,/^}$/p' "$init" | sed '1d;$d;s/^[[:space:]]*//')
+test "$stop_command" = 'fw4 stop'
+install -m 0644 "$init" "$evidence/firewall.init"
+cp "$package" "$index" "$work/apk-root/etc/apk/keys/public-key.pem" "$evidence/"
+(cd "$evidence" && sha256sum -- ./*.apk ./packages.adb ./public-key.pem ./firewall.init > SHA256SUMS)
 echo FIREWALL4_APK_SDK_QUALIFICATION=PASS
