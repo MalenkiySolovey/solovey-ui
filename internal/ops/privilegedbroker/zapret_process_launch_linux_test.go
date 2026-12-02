@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -51,13 +52,26 @@ func TestZapretEngineFollowsBrokerLifetime(t *testing.T) {
 		t.Fatalf("engine exited before the parent: %v", launched.waitErr)
 	}
 	image, err := os.ReadFile(engine)
-	if err != nil || !hasZapretEngineLifetimeABI(image) {
-		t.Fatalf("installed engine lacks the lifetime ABI: %v", err)
+	if err != nil {
+		t.Fatal(err)
 	}
 	withoutNote := bytes.Replace(image, []byte(".note.solovey.lifetime\x00"), []byte(".note.solovey.lifetim_\x00"), 1)
-	if hasZapretEngineLifetimeABI(withoutNote) {
-		t.Fatal("engine without the lifetime note passed the compatibility check")
+	for _, c := range []struct {
+		name  string
+		image []byte
+		pin   string
+		want  error
+	}{
+		{"legacy ELF with legacy profile", withoutNote, Digest(withoutNote), errZapretEngineLifetime},
+		{"new ELF with legacy profile", image, Digest(withoutNote), errZapretEngineIdentity},
+		{"legacy ELF with new profile", withoutNote, Digest(image), errZapretEngineIdentity},
+		{"new ELF with new profile", image, Digest(image), nil},
+	} {
+		if err := verifyZapretEngineImage(c.image, c.pin); !errors.Is(err, c.want) {
+			t.Fatalf("%s: admission got %v, want %v", c.name, err, c.want)
+		}
 	}
+	t.Log("ENGINE_PROFILE_COMPATIBILITY=PASS (matching legacy digest refused; mixed digests refused; guarded digest accepted)")
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	parent := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestZapretEngineFollowsBrokerLifetime$")
