@@ -84,7 +84,7 @@ func testZapretRoutedStrategyWire(t *testing.T, fault string) {
 			t.Fatalf("%s %v: %v\n%s", executable, args, err, out)
 		}
 	}
-	const tx, rx = "r8b1tx", "r8b1rx"
+	const tx, rx = "zproof-tx", "zproof-rx"
 	const senderIP, gatewayIP, receiverIP = "192.0.2.1", "192.0.2.2", "198.51.100.2"
 	run("", "ip", "link", "add", tx, "type", "veth", "peer", "name", rx)
 	run("", "ip", "link", "set", rx, "netns", pid)
@@ -315,7 +315,7 @@ func testZapretRoutedStrategyWire(t *testing.T, fault string) {
 		})
 		return errors.Join(err, admission)
 	}}
-	request := []byte("GET /r8b1 HTTP/1.1\r\nHost: example.invalid\r\nConnection: close\r\n\r\n")
+	request := []byte("GET /selected-path HTTP/1.1\r\nHost: example.invalid\r\nConnection: close\r\n\r\n")
 	type stream struct {
 		sender, receiver net.Conn
 	}

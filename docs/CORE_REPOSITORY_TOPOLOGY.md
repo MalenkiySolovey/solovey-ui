@@ -39,7 +39,7 @@ source delta, with the underlying shared/different authority stated explicitly:
 
 | Case | Module / actual authority | Consumers and ownership |
 |---|---|---|
-| D, different authorities (B) | SagerNet/sing-box; shtorm-7/sing-box-extended | Separate engine copies and queues above; four Official and sixty-four Extended source commits |
+| D, different authorities (B) | SagerNet/sing-box; shtorm-7/sing-box-extended | Separate engine copies and queues above; the Product pins list the selected queues and exact source commits |
 | C | SagerNet/sing-openconnect | Extended endpoint/DNS integration consumes upstream directly at `v0.1.1-0.20260929151225-cbd68c45de58` (pristine commit `cbd68c45de5883a695c844273ed040b0332fd017`); no Solovey source delta, fork or patch queue |
 | C | SagerNet/sing-openvpn | Extended client endpoint/DNS integration consumes upstream directly at `v0.1.1-0.20260929151220-7c3045dbddce` (pristine commit `7c3045dbddce11779c93ede8e9e56ccbdc20d4ba`); no Solovey source delta, fork or patch queue |
 | D, shared authority (A) | SagerNet/sing-quic | One copy; one accepted Official source commit and two Extended source commits, independently pinned |
@@ -72,7 +72,7 @@ No independent core project or third provider is introduced.
 
 Canonical source documents and owned CI:
 
-- [Official baseline and four retained proven blockers](https://github.com/MalenkiySolovey/sing-box/blob/solovey/official-patches/docs/solovey/OFFICIAL_COPY_BASELINE.md)
+- [Official source baseline](https://github.com/MalenkiySolovey/sing-box/blob/solovey/official-patches/docs/solovey/OFFICIAL_COPY_BASELINE.md)
 - [Extended baseline](https://github.com/MalenkiySolovey/sing-box-extended/blob/solovey/extended-patches/docs/solovey/EXTENDED_COPY_BASELINE.md), [delta audit](https://github.com/MalenkiySolovey/sing-box-extended/blob/solovey/extended-patches/docs/solovey/CURRENT_MIXED_FORK_DELTA_AUDIT.md), [logical series](https://github.com/MalenkiySolovey/sing-box-extended/blob/solovey/extended-patches/docs/solovey/EXTENDED_PATCH_SERIES.md)
 - [Extended update procedure](https://github.com/MalenkiySolovey/sing-box-extended/blob/solovey/extended-patches/docs/solovey/UPSTREAM_REBASE_PROCEDURE.md) and [range-diff simulation](https://github.com/MalenkiySolovey/sing-box-extended/blob/solovey/extended-patches/docs/solovey/PATCH_SERIES_RANGE_DIFF.md)
 - [QUIC source and patch audit](https://github.com/MalenkiySolovey/sing-quic/blob/solovey/extended-patches/docs/solovey/SING_QUIC_SOURCE_AND_PATCH_AUDIT.md), [Official QUIC baseline](https://github.com/MalenkiySolovey/sing-quic/blob/solovey/official-patches/docs/solovey/SING_QUIC_OFFICIAL_BASELINE.md)
@@ -98,10 +98,9 @@ metadata and inconsistent pristine ancestry, linear queues or build trees.
 Core repositories qualify their source patches; Panel qualifies consumption.
 Documentation-only policy updates do not require another release build or test
 matrix. New providers do not justify copying their entire dependency graphs.
-The current Official module graph remains unchanged; its four accepted patches
-are separately reproduced engine blockers, documented as temporary exceptions.
+Review current Official source exceptions against its pinned patch series.
 
-The old Shtorm-derived R7 branches in `MalenkiySolovey/sing-box` remain preserved
+The older Shtorm-derived branches in `MalenkiySolovey/sing-box` remain preserved
 migration evidence. After the dedicated-copy pin passes Panel qualification,
 they are historical refs without build authority. Do not delete or rewrite them
 as part of this correction. Reconcile unfinished product work with the selected

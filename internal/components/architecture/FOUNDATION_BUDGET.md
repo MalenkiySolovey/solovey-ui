@@ -1,6 +1,6 @@
 # Foundation regression budget
 
-The R8B2 `validateEncryptedDNSDetours` entry is a read-only DNS-owner check:
+The `validateEncryptedDNSDetours` entry is a read-only DNS-owner check:
 the pinned Official dialer rejects an empty Direct at first use. Detect this
 before committing an edit that would retire the serving generation. A selected
 Zapret binding gets its nonempty dialer from actual broker admission at startup;
@@ -39,7 +39,9 @@ Extended/QUIC registration and an Official unavailable fact. Direct fallback
 selection, ownership and budget count remain unchanged; the old exact digest
 is retired without regenerating the legacy inventory.
 
-R1 source: `bb306959fe17f49bfcb201cb69eb39cf7f7e4030`. The external R1 evidence is under workspace `.artifacts/architecture-stabilization-r1/`: final report, ownership map, lifecycle audit and `09-ratchet/legacy-baseline.json` (source inventory digest `3a366e7ae6c1c04d919988807f07ca9e6b01ac564bd083e5b88d23bde6e01301`). R1's 627 lexical candidates remain advisory; they are not imported as 627 exceptions.
+The immutable baseline source is `bb306959fe17f49bfcb201cb69eb39cf7f7e4030`
+with inventory digest `3a366e7ae6c1c04d919988807f07ca9e6b01ac564bd083e5b88d23bde6e01301`.
+The 627 lexical candidates from that review are advisory, not budget exceptions.
 
 Run `go test ./internal/components/architecture` and, after `npm ci --prefix frontend`, `node --test scripts/audit/architecture-policy.test.mjs` plus `node scripts/audit/architecture-policy.mjs`. Existing Backend/profile/race CI runs the Go tests; CI Frontend runs the frontend guard.
 
@@ -52,7 +54,7 @@ The Go inventory parses every production Go file (including cronjob, all build t
 | OS exec | Only the six existing semantic execution owner packages allowed. Existing trusted executable mechanism test remains required. |
 | Root RPC | Named Request types in ops/Protection helper contracts cannot gain command/argv/shell/env/environment/serviceName fields. Read-only process facts and anonymous procd observation responses are not mutation requests. Existing typed operation schemas remain unchanged. |
 | Component model mutations | Exact mutation expressions in adapters importing canonical core models, GORM or SQLite require owner review; raw Table mutation chains are also covered. Existing owner-local repositories, Import destination writes, Remote Outbound materialization, Paid grant/store writes and contribution wiring are retained compatibility seams. This does not assert every matched method is foreign; owner-local SQL is legitimate. A new write must use an owner port, or document and test its ownership explicitly. |
-| Worker lifetime | Every goroutine launch and time ticker creation is frozen. Full launch/closure AST is bound. Existing scheduler, managed notifier/refresh, HTTP serving, cancellation/drain and owner recovery mechanisms are reviewed in R1's lifecycle audit. A new worker needs bounded/cancel/join owner evidence before admission. |
+| Worker lifetime | Every goroutine launch and time ticker creation is frozen. Full launch/closure AST is bound. The baseline review covers the existing scheduler, managed notifier/refresh, HTTP serving, cancellation/drain and owner recovery mechanisms. A new worker needs bounded/cancel/join owner evidence before admission. |
 | Shadow Node config | Reserved NodeRouting/NodeDNS/NodeInboundConfig/NodeOutboundConfig declarations rejected; existing site artifact/target metadata remains legitimate. This is a bounded schema guard, not a claim to infer arbitrary dataflow. |
 | Direct policy | New Go Direct literals/failover constants require policy review of the full containing declaration. Existing explicit selection/defaults/import mappings and unrelated Fallback exposure mode literals are permitted exact sites. Frontend TypeScript/Vue AST guards ||, ?? and conditional Direct fallbacks. Six inspected sites are retained: Failover omitted-final for SEC-2; the existing Rule editor outbound default; Inbound draft transport default (not an egress policy); RegionalPresetDrawer's visible Direct outbound selection; preset direction inversion and read projection of existing rule-set tags. These extra AST candidates are not automatically security findings. |
 
@@ -441,7 +443,7 @@ worker/ticker entries from `api/realtime/handler.go` to
 bounded ping context and connection close behavior are unchanged. No worker is
 added; the base, cardinality and every unrelated budget entry remain unchanged.
 
-## R8B1 installed Zapret
+## Installed Zapret worker lifetimes
 
 The broker resolver's Direct literal labels the one already selected outbound
 for the Component's strategy validator; it creates no outbound or fallback.
@@ -456,7 +458,7 @@ FD-store retirement poll stops at the broker operation's deadline. None of
 these workers starts without an enabled binding. This admits only the eight
 exact reviewed sites; the R1 baseline and unrelated entries are unchanged.
 
-## R8E active Panel ingress diagnostic
+## Active Panel ingress diagnostics
 
 One explicitly requested stream probe launches the existing Core ingress on an
 in-memory pipe. `PanelDiagnostic.dialStream` registers its worker under the
@@ -469,7 +471,7 @@ guard still rejects an unverified final egress or destination. Admit only the
 exact worker-lifetime digest for this site; the R1 base and all other entries
 are unchanged.
 
-## R8E managed list retirement
+## Managed list retirement
 
 The existing broker reaper in `startZapretEngine` waits for the same engine
 process, removes only the generation's staged read-only list files, then
@@ -479,7 +481,7 @@ The list directory and its entries belong to this generation under the
 broker's private temporary directory. No new worker, listener, or timer is
 introduced. Replace only the reviewed reaper digest.
 
-## R8E BlockCheck history storage
+## BlockCheck history storage
 
 `migrateCatalogRows` retains the two reviewed catalog operations under the
 same SQLite writer reservation. `migrateHistory` creates the two declared
@@ -497,7 +499,7 @@ BlockCheck execution owner bounds foreground writes to one active run.
 The budget records these eight exact history mutations and relocates the
 two catalog entries to match the extracted function.
 
-## R8E prepared routing marks
+## Prepared routing marks
 
 `NewBox` uses the admitted outbound's runtime-only handoff path to supply the
 provider's network defaults while it constructs that outbound. The constructor

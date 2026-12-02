@@ -8,17 +8,25 @@ Backend code registers itself from `init()` through `componenthost/registry`. Ma
 Frontend code should register UI contributions through `src/componentSystem` in `MalenkiySolovey/solovey-frontend` and named slots instead of making core import component views directly.
 
 Product prepares the accepted UI projection from `components/sources.lock.json`.
-There is no editable Product UI fallback for a locked pack. In particular,
+There is no editable Product UI fallback for a locked pack. Source-owner CI
+qualifies changes against the pinned Host or UI contracts. Product consumes the
+accepted input, builds the selected profiles and checks their integration. A
+source release does not install code into an existing in-process binary.
+
+In particular,
 `solovey-component-import-xui` owns source parsing, mapping and preview; Product
 binds them to the Backend database lifecycle and existing destination owners.
 `solovey-component-paid-subscriptions` owns commercial state transitions and
 customer bot behavior. Backend supplies the transaction and owns Client
 entitlements; Product binds both to the existing ComponentHost.
 
-Zapret is a headless source input: Full links its inert descriptor and Core
-does not link the component module. It is not shipped as an installed pack
-in this slice. An enabled Outbound binding is rejected by runtime preflight
-until a production packet-path adapter is qualified.
+Full can include the optional Zapret component; Core does not link it.
+The component owns strategy definitions, managed dependencies and its UI.
+Product binds those definitions to the existing Planner and privileged broker.
+Installation and activation are separate: an enabled binding requires an
+explicit Host delegation, the pinned engine and a qualified packet path.
+See [installed Zapret ownership](../docs/zapret-installed.md) for scope and
+platform requirements. Unselected outbounds retain their normal behavior.
 
 Panel Update is intrinsic. Frontend owns the maintenance UI, Backend owns the
 HTTP and authorization boundary, Host owns component management, and Product

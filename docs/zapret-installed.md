@@ -1,28 +1,30 @@
 # Installed Zapret ownership
 
-## Multi-Direct and DNS (R8B2 baseline)
+## Direct outbounds and encrypted DNS
 
-The qualified runtime is an installed Linux systemd Official/Full profile for
-IPv4/TCP. Explicit Directs share one queue and one pinned `nfqws2`.
+The initial installed Linux systemd Official/Full proof used IPv4/TCP.
+Explicit Directs share one queue and one pinned `nfqws2`.
 They can use the same strategy or different, mark-isolated strategies. The
 Panel and Core remain unprivileged. A shared engine failure denies all admitted
 bindings; ordinary outbounds and the management path are independent.
 
 Edit a Direct's binding in its Dial options and manage reusable profiles under
 Zapret. Installed managed strategies require explicit administrator delegation
-(`allowManagedStrategies` on the root-owned profile). The editor accepts the
-bounded TCP profile syntax and immutable built-in Lua asset references, not
-arbitrary scripts or host paths. Strategy catalog text and binding intent are
-portable; installed admission, socket grants and network resources are not.
+(`allowManagedStrategies` on the root-owned profile). The editor supports
+native profiles and managed dependencies, including compatible Lua callbacks
+under [separate Host delegation](#managed-lua-execution). Strategies do not
+accept arbitrary Host file paths. Catalog text and binding intent are portable;
+installed admission, socket grants and network resources are not.
 
 For DoH over HTTPS/TCP or DoT, select the bound Direct as **Transport via**.
 Keep certificate verification enabled and provide a nonrecursive bootstrap
 resolver for hostname endpoints. Configure the strategy for the destination TCP
 port. Before changing or removing a referenced Direct, update its DNS detours.
-DoH3, DoQ, IPv6 and Extended are separate from this R8B2 baseline. See the
-R8C admission requirements below.
+For UDP, QUIC, IPv6 and provider-specific cases, see
+[transport admission](#transport-admission) and the
+[compatibility inventory](#compatibility-inventory).
 
-## R8C transport admission
+## Transport admission
 
 The Linux systemd broker can stage ordered TCP and UDP profiles against a
 single queue and engine. It matches the configured destination ports separately
@@ -217,8 +219,8 @@ The architecture budget entries for the batch are reviewed individually:
 
 - `resolveZapretStrategies` uses the component's binding resolver for each
   pre-checked Direct. The Direct type is an assertion about the attached
-  outbound, not a routing default. R8C adds the resolver's family-specific
-  packet scope; the existing Network Planner still allocates the resources.
+  outbound, not a routing default. The resolver supplies family-specific
+  packet scope; the existing Network Planner allocates the resources.
   The blob-aware resolver adds only an aggregate capability requirement from
   the already-verified definitions. The root-owned broker profile authorizes
   that requirement, without changing Direct selection or packet scope.
@@ -238,7 +240,7 @@ The architecture budget entries for the batch are reviewed individually:
   listener or the engine cancels the batch. Closing the admission table and
   joining the listeners precede engine retirement. PID 1 retains the deny
   table until the broker can prove all previously marked sockets have drained.
-  The R8C worker and watcher use the existing peer liveness check on a
+  The worker and watcher use the existing peer liveness check on a
   duplicated close-on-exec pidfd. The batch owns the duplicate and closes it
   only after the watcher and listeners have exited; preparation failure
   closes it before returning. An interrupted poll is retried with the same
@@ -251,7 +253,7 @@ The architecture budget entries for the batch are reviewed individually:
   reports its result before closing `done`. Failed preparation and normal
   retirement use the same bounded pidfd-backed stop path.
 
-## R8D and R8E compatibility inventory
+## Compatibility inventory
 
 This inventory uses Product's `core/registry/{outbound,endpoint,dns}.go`
 declarations and the actual pinned option/constructor sources: Official

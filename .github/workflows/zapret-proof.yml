@@ -133,7 +133,7 @@ jobs:
           mkdir -m 0700 "$mountpoint"
           # nfqws2 loads Lua after dropping its UID. The runner's home is not
           # a traverseable installed-artifact root for that user.
-          engine="$(sudo mktemp -d /usr/local/lib/solovey-zapret-r8b1.XXXXXXXX)"
+          engine="$(sudo mktemp -d /usr/local/lib/solovey-zapret-proof.XXXXXXXX)"
           trap 'sudo rm -f -- "$engine/nfqws2" "$engine/LICENSE.upstream" "$engine/source.json" "$engine/nfqueue-policy.c" "$engine/SHA256SUMS" "$engine/lua/"{zapret-lib.lua,zapret-antidpi.lua,zapret-auto.lua}; sudo rmdir -- "$engine/lua" "$engine"' EXIT
           sudo install -d -m 0755 "$engine/lua"
           sudo install -m 0755 "$RUNNER_TEMP/zapret-engine/nfqws2" "$engine/nfqws2"

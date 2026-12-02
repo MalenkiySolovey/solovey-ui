@@ -1,9 +1,11 @@
 # Local Network Planner
 
-`Compile` is a pure, bounded coordination contract over owner intent and fresh
-operation-local facts. It allocates only the existing managed coexistence table.
-It does not interpret protection, Routing or DNS policy, probe a host, execute a
-command, persist desired state or provide a second transaction/broker.
+The Host module owns the shared intent and planning contracts. This package
+implements the local Planner used by the Product: `Compile` coordinates the
+managed protection table, and `CompileZapret` coordinates the owned packet path
+from a typed binding and fresh host facts. Neither interprets Routing or DNS
+policy, probes a host, executes a command or persists desired state. The existing
+broker uses the platform adapter to materialize an accepted plan.
 
 Identity binds Local HostRef, semantic owner, ResourceRef, desired/input revision,
 canonical resource/effective endpoint revisions, observed-input and adapter
@@ -22,6 +24,6 @@ repair. A managed-looking name never proves ownership, and foreign allocations
 cannot be adopted or cleaned up. Repairs and rollback must use the same existing
 Change/resource fence and authenticate the current owned before-image.
 
-Durable desired authority, operations, recovery checkpoints, Jobs and Health
-remain with the current owners and R3 contracts. This package adds no database
-schema, global reconciler, global LKG store or generic resource administration.
+Desired state, operations, recovery checkpoints, Jobs and Health remain with
+their respective owners. The Planner has no database schema, global reconciler,
+global last-known-good store or generic resource administration.
