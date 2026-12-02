@@ -1,0 +1,41 @@
+diff --git a/package/network/config/firewall4/Makefile b/package/network/config/firewall4/Makefile
+index 6ae34ea89afb376a36ced7c0008487dd30049fb8..330dd80a30d060d710530f46343af709fbe4f71f 100644
+--- a/package/network/config/firewall4/Makefile
++++ b/package/network/config/firewall4/Makefile
+@@ -5,7 +5,7 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=firewall4
+-PKG_RELEASE:=2
++PKG_RELEASE:=3
+ 
+ PKG_SOURCE_PROTO:=git
+ PKG_SOURCE_URL=$(PROJECT_GIT)/project/firewall4.git
+diff --git a/package/network/config/firewall4/patches/900-scope-firewall-service-stop.patch b/package/network/config/firewall4/patches/900-scope-firewall-service-stop.patch
+new file mode 100644
+index 0000000000000000000000000000000000000000..756308b5dc64b19b8ca9d2fd38afc8fd2b53f894
+--- /dev/null
++++ b/package/network/config/firewall4/patches/900-scope-firewall-service-stop.patch
+@@ -0,0 +1,22 @@
++From: Solovey platform qualification
++Subject: [PATCH] firewall4: scope service stop to the fw4 table
++
++The service stop path calls the administrator's ruleset-wide flush command.
++That removes tables maintained by other services and prevents those services
++from retaining their own policy across a firewall stop/start cycle.
++
++Use the existing scoped stop command for service lifecycle operations. This
++matches the table teardown already used by fw4 restart. The explicit flush
++command remains available for an administrator-requested full cleanup.
++
++--- a/root/etc/init.d/firewall
+++++ b/root/etc/init.d/firewall
++@@ -18,7 +18,7 @@ start_service() {
++ }
++ 
++ stop_service() {
++-	fw4 flush
+++	fw4 stop
++ }
++ 
++ reload_service() {

@@ -44,8 +44,44 @@ env:
   GOFLAGS: -mod=readonly
 
 jobs:
+  firewall4-sdk:
+    name: Scoped firewall4 SDK (${{ matrix.profile }})
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [x86-64, rockchip-armv8]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: .node-version
+      - name: Prepare native SDK executor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bison build-essential file flex gawk gettext libncurses-dev libssl-dev python3 rsync unzip zstd
+      - name: Build and inspect the scoped firewall4 package
+        shell: bash
+        env:
+          TARGET_PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/firewall4-evidence"
+          bash tests/installer/firewall4-sdk-proof.sh "$TARGET_PROFILE" "$RUNNER_TEMP/firewall4-evidence" 2>&1 | tee "$RUNNER_TEMP/firewall4-evidence/build.log"
+      - name: Retain SDK result and diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scoped-firewall4-${{ matrix.profile }}
+          path: ${{ runner.temp }}/firewall4-evidence/
+          if-no-files-found: warn
+          retention-days: 7
   zapret-namespace:
     name: Zapret namespace qualification
+    if: github.event_name != 'workflow_dispatch' || github.ref_name != 'codex/test-scoped-firewall4-sdk'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
