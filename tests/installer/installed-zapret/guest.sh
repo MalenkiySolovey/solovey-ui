@@ -10,7 +10,7 @@ state=/var/tmp/solovey-engine-proof
 provider=$(< "$root/provider")
 [[ "$provider" == sing-box || "$provider" == shtorm-extended ]]
 trap 'rc=$?; printf "INSTALLED_ENGINE_RESULT=%s:%d\n" "$provider" "$rc"; systemctl --no-block exit "$rc"' EXIT
-trap 'printf "PROOF_FAILED_LINE=%d COMMAND=%s\n" "$LINENO" "$BASH_COMMAND"; journalctl -u solovey-privileged-broker -u solovey-ui -n 40 --no-pager; nft list tables; cat /proc/net/netfilter/nfnetlink_queue; tail -n 20 "$state/receiver.log" "$state/open.log" 2>/dev/null || :' ERR
+trap 'printf "PROOF_FAILED_LINE=%d COMMAND=%s\n" "$LINENO" "$BASH_COMMAND"; journalctl -u solovey-privileged-broker -u solovey-ui -u ssh.service -u ssh.socket -n 40 --no-pager; nft list tables; cat /proc/net/netfilter/nfnetlink_queue; tail -n 20 "$state/receiver.log" "$state/open.log" 2>/dev/null || :' ERR
 install -m 0700 -d "$state"
 engine=/usr/local/lib/solovey-ui/zapret-engine
 profile=/etc/solovey-ui/zapret.json
@@ -95,7 +95,12 @@ uname -r
 systemctl --version | sed -n '1p'
 install_engine old
 install_panel old
-systemctl start solovey-privileged-broker.service ssh.socket
+systemctl start solovey-privileged-broker.service
+if grep -qx 'ID=debian' /etc/os-release; then
+  systemctl start ssh.service
+else
+  systemctl start ssh.socket
+fi
 ready panel_ready http://127.0.0.1:2095/
 ready runuser -u solovey-ui -- "$root/seed-db" db-ready "$db"
 systemctl stop solovey-ui.service
