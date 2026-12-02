@@ -79,7 +79,7 @@ test('every product checkout and reusable build is bound to resolved product sou
   for (const [name, job] of Object.entries(release.jobs)) {
     if (name === 'release-preflight' || name === 'renew-main') continue
     assert.ok([job.needs].flat().includes('release-preflight'), name)
-    if (['resume-candidate', 'build-openwrt', 'verify-openwrt', 'publish-linux', 'component-profile-checks'].includes(name)) {
+    if (['resume-candidate', 'build-linux', 'build-openwrt', 'verify-openwrt', 'publish-linux', 'component-profile-checks'].includes(name)) {
       assert.deepEqual(checkouts(job).map(step => step.with.ref), ['${{ github.sha }}', productRef])
       continue
     }
@@ -218,6 +218,20 @@ test('canonical OpenWrt packages and FriendlyWrt bytes are mandatory even during
   assert.ok(verify.steps.some(step => step.run?.includes('cp deploy/friendlywrt/deployment-storage.json')))
   assert.ok(release.jobs['publish-linux'].if.includes("needs.verify-openwrt.result == 'success'"))
   assert.ok(release.jobs['build-docker'].needs.includes('verify-openwrt'))
+})
+
+test('native Linux and canonical APK builds use the same verified Cronet sysroot input', () => {
+  const steps = release.jobs['build-linux'].steps
+  const keepAdapter = steps.findIndex(step => step.name === 'Retain native toolchain execution adapter')
+  assert.ok(keepAdapter >= 0 && keepAdapter < steps.findIndex(step => step.name === 'Check out repository'))
+  assert.match(steps[keepAdapter].run, /scripts\/cronet-openwrt-sysroot\.sh/)
+  const linux = steps.find(step => step.name === 'Build cronet library and set toolchain environment')
+  assert.equal(linux.if, "matrix.naive && matrix.compiler != 'bootlin'")
+  assert.match(linux.run, /\$RUNNER_TEMP\/cronet-openwrt-sysroot\.sh[^\n]+\n[\s\S]*download-toolchain/)
+  const build = release.jobs['build-openwrt']
+  assert.match(build.steps.find(step => step.name === 'Retain execution adapters').run, /scripts\/cronet-openwrt-sysroot\.sh/)
+  const adapter = fs.readFileSync('scripts/release-openwrt-build.sh', 'utf8')
+  assert.match(adapter, /cronet-openwrt-sysroot\.sh[^\n]+\n[\s\S]*download-toolchain/)
 })
 
 test('publication requires source disclosure and private Docker preflight retains verifiable OCI bytes', () => {
