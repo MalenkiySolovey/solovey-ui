@@ -65,6 +65,9 @@ grep -F 'nftables-json' "$evidence/firewall4-info.txt"
 
 # SDK-generated keys are temporary qualification inputs, not trusted release keys.
 grep -qx 'CONFIG_SIGNED_PACKAGES=y' "$sdk/.config"
+# A signed package index does not imply that mkpkg signed this APK. Sign
+# the final qualification bytes before indexing and verify both signatures.
+"$apk" adbsign --reset-signatures --sign "$sdk/private-key.pem" "$package"
 make -C "$sdk" -j1 V=s package/index
 index="$(dirname "$package")/packages.adb"
 mkdir -m 0700 "$work/fetched"
