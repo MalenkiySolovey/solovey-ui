@@ -46,6 +46,85 @@ env:
   GOFLAGS: -mod=readonly
 
 jobs:
+  fw4-r4-offline-transaction:
+    name: Signed firewall4 r4 offline upgrade and rollback
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-fw4-r4-transaction'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Verify exact SDK artifact on an expendable OpenWrt package database
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          temp=$(mktemp -d "$RUNNER_TEMP/fw4-transaction.XXXXXXXX")
+          cd "$temp"
+          base=https://downloads.openwrt.org/releases/25.12.5
+          pkg=firewall4-2025.03.17~b6e51575
+          fetch() { curl --fail --silent --show-error --location --retry 2 --proto '=https' "$1" -o "$2"; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15636558586/zip" > candidate.zip
+          fetch "$base/targets/x86/64/openwrt-25.12.5-x86-64-rootfs.tar.gz" rootfs.tar.gz
+          mkdir stock candidate rootfs
+          fetch "$base/packages/x86_64/base/packages.adb" stock/packages.adb
+          fetch "$base/packages/x86_64/base/$pkg-r2.apk" "stock/$pkg-r2.apk"
+          sha256sum --check --strict <<HASHES
+          fe42332de4c9b9e241a51b54e7681e13244cc3a006e4afe4fa559998518e9867  candidate.zip
+          2dae4250b1b742062ed5787adcdc9dd6d26c7f69f94ced46548eb512d5957e8a  rootfs.tar.gz
+          c5b201d4aa3f1212843ca0fa4605312bedcd7dbce9fcca292c006195d98f3f27  stock/packages.adb
+          000781e712e9e813ebc382b9b38050ae86df92ba724da6ed903dcaadfc129f12  stock/$pkg-r2.apk
+          HASHES
+          unzip -j -q candidate.zip "$pkg-r4.apk" packages.adb public-key.pem -d candidate
+          printf 'af732f72afd1ebf8943c373621a66866649984edf4876343a47844efba3a28ce  candidate/%s-r4.apk\n' "$pkg" | sha256sum -c -
+          sudo tar -C rootfs -xzf rootfs.tar.gz
+          test ! -e rootfs/offline-proof
+          sudo install -d rootfs/offline-proof
+          sudo cp -a stock candidate rootfs/offline-proof/
+          sudo unshare --net --mount --fork --kill-child --propagation private \
+            bash -s -- "$temp/rootfs" "$(readlink /proc/self/ns/net)" <<'FIXTURE'
+          set -euo pipefail
+          root=$1
+          test "$(readlink /proc/self/ns/net)" != "$2"
+          test "$(ip -o link show | wc -l)" -eq 1
+          test -z "$(ip -4 route show; ip -6 route show)"
+          grep -qx "DISTRIB_TARGET='x86/64'" "$root/etc/openwrt_release"
+          grep -qx "DISTRIB_RELEASE='25.12.5'" "$root/etc/openwrt_release"
+          mount -t tmpfs tmpfs "$root/dev"
+          mknod -m 666 "$root/dev/null" c 1 3
+          apk() { chroot "$root" /bin/sh -c 'exec apk --no-network --no-cache --repositories-file /dev/null "$@"' apk "$@"; }
+          package_version=2025.03.17~b6e51575
+          stock=/offline-proof/stock
+          candidate=/offline-proof/candidate
+          check_installed() { apk info -v firewall4 | grep -F "firewall4-$package_version-$1"; }
+          other_packages() { apk info -v | grep -v '^firewall4-' | LC_ALL=C sort; }
+          stock_files() { sha256sum -- "$root/etc/config/firewall" "$root/etc/init.d/firewall" "$root/sbin/fw4"; }
+          check_installed r2
+          baseline=$(stock_files)
+          others=$(other_packages)
+          if apk verify "$candidate/packages.adb"; then
+            echo 'the clean ROM trusted the temporary SDK key' >&2
+            exit 1
+          fi
+          key="$root/etc/apk/keys/solovey-fw4-ci.pem"
+          test ! -e "$key"
+          install -m 0644 "$root$candidate/public-key.pem" "$key"
+          apk verify "$candidate/packages.adb" "$candidate/firewall4-$package_version-r4.apk"
+          apk --repository "file://$candidate/packages.adb" add --no-scripts --upgrade "firewall4=$package_version-r4"
+          check_installed r4
+          test "$others" = "$(other_packages)"
+          sed -n '/^stop_service() {$/,/^}$/p' "$root/etc/init.d/firewall" | grep -Eq '^\s*fw4 stop$'
+          test "$(printf '%s\n' "$baseline" | head -1)" = "$(stock_files | head -1)"
+          rm -- "$key"
+          apk verify "$stock/packages.adb"
+          apk --repository "file://$stock/packages.adb" add --no-scripts "firewall4=$package_version-r2"
+          check_installed r2
+          test "$baseline" = "$(stock_files)"
+          test "$others" = "$(other_packages)"
+          echo FIREWALL4_R4_OFFLINE_UPGRADE_ROLLBACK_X86_64=PASS
+          FIXTURE
   firewall4-sdk:
     name: Firewall4 overlay SDK (${{ matrix.profile }})
     if: github.event_name == 'workflow_dispatch' && startsWith(github.ref_name, 'codex/openwrt-fw4-')
@@ -83,7 +162,7 @@ jobs:
           retention-days: 7
   zapret-namespace:
     name: Zapret namespace qualification
-    if: github.event_name != 'workflow_dispatch' || !startsWith(github.ref_name, 'codex/openwrt-fw4-')
+    if: (github.event_name != 'workflow_dispatch' || !startsWith(github.ref_name, 'codex/openwrt-fw4-')) && github.ref_name != 'codex/test-fw4-r4-transaction'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
