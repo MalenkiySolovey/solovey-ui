@@ -43,6 +43,10 @@ on:
         description: Test only the pinned engine's process lifetime in disposable namespaces
         type: boolean
         default: false
+      engine_apk_only:
+        description: Build and inspect the pinned engine APK without installing it
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,7 +59,7 @@ env:
 jobs:
   firewall4-sdk:
     name: Scoped firewall4 SDK (${{ matrix.profile }})
-    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && !inputs.owner_recovery_only && !inputs.engine_parent_only
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && !inputs.owner_recovery_only && !inputs.engine_parent_only && !inputs.engine_apk_only
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -163,6 +167,45 @@ jobs:
               exec "$1" -test.run "^TestZapretEngineParentSignalWithCredentials$" -test.v -test.timeout=20s
             ' _ "$RUNNER_TEMP/engine-parent-test" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/engine-parent.log"
           grep -q '^--- PASS: TestZapretEngineParentSignalWithCredentials' "$RUNNER_TEMP/engine-parent.log"
+
+  engine-apk:
+    name: Optional Zapret engine SDK (${{ matrix.profile }})
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.engine_apk_only && !inputs.owner_recovery_only && !inputs.engine_parent_only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [x86-64, rockchip-armv8]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version-file: .node-version
+      - name: Prepare native SDK executor
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y bison build-essential file flex gawk gettext libncurses-dev libssl-dev python3 ripgrep rsync unzip zstd
+      - name: Build and inspect the optional engine package
+        shell: bash
+        env:
+          TARGET_PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/engine-apk-evidence"
+          bash tests/installer/zapret-engine-sdk-proof.sh "$TARGET_PROFILE" "$RUNNER_TEMP/engine-apk-evidence" 2>&1 | tee "$RUNNER_TEMP/engine-apk-evidence/build.log"
+      - name: Retain engine APK results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: solovey-zapret-engine-${{ matrix.profile }}
+          path: ${{ runner.temp }}/engine-apk-evidence/
+          if-no-files-found: error
+          retention-days: 7
 
   zapret-namespace:
     name: Zapret namespace qualification
