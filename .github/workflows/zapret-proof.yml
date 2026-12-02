@@ -133,7 +133,7 @@ jobs:
           test "$GITHUB_ACTIONS" = true
           git show -s --format='%H %T'
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y libnetfilter-queue-dev libnfnetlink-dev libmnl-dev liblua5.4-dev zlib1g-dev
+          sudo apt-get install --no-install-recommends -y libcap-dev libnetfilter-queue-dev libnfnetlink-dev libmnl-dev liblua5.4-dev zlib1g-dev
           node scripts/component-source-inputs.mjs prepare
           bash .component-sources/zapret/scripts/build-nfqws2.sh "$RUNNER_TEMP/engine-parent-input"
           go test -c -o "$RUNNER_TEMP/engine-parent-test" ./internal/ops/privilegedbroker
