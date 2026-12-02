@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Only in a disposable Actions PID, mount and network namespace.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'printf "WireGuard peer proof failed at line %s: %s\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 test "$GITHUB_ACTIONS" = true
 test "$$" -eq 1
 test "$(readlink /proc/self/ns/net)" != "${SOLOVEY_TEST_PARENT_NETNS:?}"
@@ -15,8 +16,12 @@ for _ in {1..50}; do
   sleep 0.02
 done
 peer_exec() { nsenter -t "$peer" -n "$@"; }
+test -n "$(readlink "/proc/$peer/ns/net")"
+test "$(readlink "/proc/$peer/ns/net")" != "$(readlink /proc/self/ns/net)"
 test "$(peer_exec ip -o link show | wc -l)" -eq 1
 test -z "$(peer_exec ip -4 route show; peer_exec ip -6 route show)"
+peer_exec sysctl -q -w net.ipv4.ip_forward=0
+peer_exec sysctl -q -w net.ipv6.conf.all.forwarding=0
 
 ip link set lo up
 ip link add wireouter type veth peer name peerouter
@@ -68,6 +73,7 @@ peer_exec nft list counter inet fixture outer_udp
 uname -r
 
 for stage in off admitted refused; do
+  printf 'WIREGUARD_OUTER_DETOUR %s: START\n' "$stage"
   wg genkey >"$keys/client.key"
   client_key=$(wg pubkey <"$keys/client.key")
   peer_exec wg set wgproof peer "$client_key" allowed-ips 10.91.0.1/32
