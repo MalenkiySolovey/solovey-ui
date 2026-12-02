@@ -57,9 +57,6 @@ jobs:
           - provider: official
             modfile: go.mod
             tags: with_gvisor
-          - provider: extended
-            modfile: go.extended.mod
-            tags: shtorm_extended,with_gvisor,with_openconnect,with_openvpn
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:

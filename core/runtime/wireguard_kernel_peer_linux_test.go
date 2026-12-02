@@ -23,7 +23,9 @@ func TestWireGuardExplicitOuterDetourAgainstKernelPeer(t *testing.T) {
 	if private == "" || peer == "" {
 		t.Fatal("fixture keys missing")
 	}
-	direct := map[string]any{"type": "direct", "tag": "peer-egress"}
+	// Official rejects a detour to an empty Direct outbound. Keep the
+	// fixture's physical egress explicit in every stage.
+	direct := map[string]any{"type": "direct", "tag": "peer-egress", "bind_interface": "wireouter"}
 	switch stage {
 	case "off":
 	case "admitted", "refused":
