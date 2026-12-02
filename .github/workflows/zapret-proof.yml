@@ -79,9 +79,6 @@ jobs:
           fi
           go test -count=1 -run '^TestComponentImportsStayBehindCompositionPackages$' ./internal/components/architecture
           go test -count=1 -run '^TestPreservationExecutableContainsInstalledDurableOwners$' ./cmd/solovey-openwrt-lifecycle ./cmd/solovey-openwrt-preservation
-      - name: Prove provider handoff and probe the installed broker BPF boundary
-        shell: bash
-        run: bash tests/installer/zapret-socket-runtime.sh | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Build the exact component engine and namespace fixture
         id: zapret-engine
         shell: bash
@@ -123,7 +120,7 @@ jobs:
               ip link set lo up
               exec "$1" -test.run "^TestZapretOutboundNamespace$" -test.v -test.timeout=60s
             ' _ "$RUNNER_TEMP/zapret-proof" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Prove the independent guard on disposable routed egress
+      - name: Prove engine lifetime and the independent guard in disposable namespaces
         if: ${{ !cancelled() && steps.zapret-engine.outcome == 'success' }}
         shell: bash
         run: |
@@ -141,6 +138,7 @@ jobs:
           sudo install -m 0644 "$RUNNER_TEMP/zapret-engine/lua/"{zapret-lib.lua,zapret-antidpi.lua,zapret-auto.lua} "$engine/lua/"
           sudo chmod 0755 "$engine"
           (cd -- "$engine" && sha256sum --check --strict SHA256SUMS)
+          bash tests/installer/zapret-socket-runtime.sh "$engine" | tee -a "$GITHUB_STEP_SUMMARY"
           exercise() {
             sudo unshare --mount --propagation private --net -- env \
               SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \

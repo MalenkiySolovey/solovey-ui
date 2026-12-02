@@ -265,10 +265,15 @@ func (p installedZapretProfile) selectStrategies(input zapretactivation.Validati
 	return result, nil
 }
 
+var errZapretEngineIdentity = errors.New("installed nfqws2 identity does not match the operator-pinned artifact")
+
 func (p installedZapretProfile) verifyEngine() error {
 	data, err := readZapretAsset(zapretEnginePath, 16<<20)
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != p.EngineDigest {
-		return errors.New("installed nfqws2 identity does not match the operator-pinned artifact")
+	if err != nil {
+		return errZapretEngineIdentity
+	}
+	if err := verifyZapretEngineImage(data, p.EngineDigest); err != nil {
+		return err
 	}
 	data, err = readZapretAsset(zapretEngineRoot+"/source.json", 4096)
 	var pin struct{ Commit, Engine string }
@@ -279,6 +284,16 @@ func (p installedZapretProfile) verifyEngine() error {
 		if _, err := readZapretAsset(zapretEngineRoot+"/lua/"+file, 512<<10); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+func verifyZapretEngineImage(image []byte, pinnedDigest string) error {
+	if fmt.Sprintf("%x", sha256.Sum256(image)) != pinnedDigest {
+		return errZapretEngineIdentity
+	}
+	if !hasZapretEngineLifetimeABI(image) {
+		return errZapretEngineLifetime
 	}
 	return nil
 }

@@ -17,12 +17,13 @@ prefix="solovey-zsocket-${root##*.}"
 panel="$prefix-panel.service"
 wrong="$prefix-other.service"
 broker="$prefix-broker.service"
+lifetime="$prefix-engine-lifetime.service"
 base_guard="$prefix-bpf-base.service"
 scoped_guard="$prefix-bpf-scoped.service"
 packet_hooks="$prefix-packet-hooks.service"
 cleanup() {
-  "${privileged[@]}" journalctl -u "$panel" -u "$wrong" -u "$broker" -u "$base_guard" -u "$scoped_guard" -u "$packet_hooks" --no-pager -o cat || true
-  "${privileged[@]}" systemctl stop "$panel" "$wrong" "$broker" "$base_guard" "$scoped_guard" "$packet_hooks" 2>/dev/null || true
+  "${privileged[@]}" journalctl -u "$panel" -u "$wrong" -u "$broker" -u "$lifetime" -u "$base_guard" -u "$scoped_guard" -u "$packet_hooks" --no-pager -o cat || true
+  "${privileged[@]}" systemctl stop "$panel" "$wrong" "$broker" "$lifetime" "$base_guard" "$scoped_guard" "$packet_hooks" 2>/dev/null || true
   "${privileged[@]}" ip netns delete "$prefix" 2>/dev/null || true
   "${privileged[@]}" umount "$root/pins" 2>/dev/null || true
   "${privileged[@]}" rm -f -- "$socket_root/z-$generation" "$socket_root/z-$early_generation" "$root/peer.test"
@@ -37,7 +38,6 @@ go test -c -tags zapretproof -o "$build/peer.test" ./internal/ops/privilegedbrok
 "${privileged[@]}" chmod 0750 "$socket_root"
 "${privileged[@]}" install -m 0755 "$build/peer.test" "$root/peer.test"
 "${privileged[@]}" ip netns add "$prefix"
-"${privileged[@]}" ip -n "$prefix" link add zproof0 type veth peer name zproof1
 "${privileged[@]}" install -d -o 0 -g 0 -m 0700 "$root/pins"
 "${privileged[@]}" mount -t bpf bpf -o mode=0700 "$root/pins"
 
@@ -54,6 +54,8 @@ run_profile() {
         properties+=(--property="$line");;
       NoNewPrivileges=*|PrivateTmp=*|PrivateDevices=*|Protect*=*|Restrict*=*|LockPersonality=*|MemoryDenyWriteExecute=*|SystemCallArchitectures=*|UMask=*)
         properties+=(--property="$line");;
+      LimitNOFILE=*|TasksMax=*|MemoryHigh=*|MemoryMax=*|CPUQuota=*)
+        if [[ $name == "$lifetime" ]]; then properties+=(--property="$line"); fi;;
     esac
   done < "deploy/systemd/$profile.service"
   "${privileged[@]}" systemd-run --quiet --unit="$name" --service-type=exec --remain-after-exit \
@@ -75,6 +77,15 @@ wait_profile() {
   [[ $state == exited && $("${privileged[@]}" systemctl show "$unit" -p ExecMainStatus --value) == 0 ]]
 }
 
+if [[ $# -gt 0 ]]; then
+  engine=$(realpath -e -- "$1")
+  "${privileged[@]}" ip -n "$prefix" link set lo up
+  run_profile "$lifetime" solovey-privileged-broker 0 TestZapretEngineFollowsBrokerLifetime \
+    --setenv="SOLOVEY_TEST_ENGINE_ROOT=$engine"
+  wait_profile "$lifetime"
+  "${privileged[@]}" journalctl -u "$lifetime" --no-pager -o cat | grep -F 'ENGINE_PARENT_EXIT=PASS'
+fi
+"${privileged[@]}" ip -n "$prefix" link add zproof0 type veth peer name zproof1
 run_profile "$panel" solovey-ui-native-hardened 65534 TestSystemdZapretSocketProvider
 pid=$("${privileged[@]}" systemctl show "$panel" -p MainPID --value)
 [[ $pid =~ ^[0-9]+$ && $pid -gt 1 ]]

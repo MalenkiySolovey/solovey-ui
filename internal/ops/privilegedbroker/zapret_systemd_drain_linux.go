@@ -61,7 +61,7 @@ func proveZapretDrain(ctx context.Context, peer PeerIdentity) error {
 	if err := peerAlive(peer); err != nil {
 		return fmt.Errorf("the retiring Panel identity changed during the socket inventory: %w", err)
 	}
-	return retireZapretTCPInKernel(ctx)
+	return retireZapretTCPInKernel(ctx, peer.UID)
 }
 
 const (
@@ -76,11 +76,11 @@ const (
 // An orphaned TCP socket can keep retransmitting after the Core has closed
 // its descriptor. Abort only orphans bearing the exclusively reserved bit
 // and the exact kernel cookie, while the deny still holds.
-func retireZapretTCPInKernel(ctx context.Context) error {
-	if err := retireZapretTCPFamily(ctx, unix.AF_INET); err != nil {
+func retireZapretTCPInKernel(ctx context.Context, ownerUID uint32) error {
+	if err := retireZapretTCPFamily(ctx, unix.AF_INET, ownerUID); err != nil {
 		return err
 	}
-	err := retireZapretTCPFamily(ctx, unix.AF_INET6)
+	err := retireZapretTCPFamily(ctx, unix.AF_INET6, ownerUID)
 	if errors.Is(err, unix.EAFNOSUPPORT) {
 		// Skip the inventory only if the kernel cannot create IPv6 sockets.
 		fd, probeErr := unix.Socket(unix.AF_INET6, unix.SOCK_STREAM|unix.SOCK_CLOEXEC, unix.IPPROTO_TCP)
@@ -94,7 +94,7 @@ func retireZapretTCPInKernel(ctx context.Context) error {
 	return err
 }
 
-func retireZapretTCPFamily(ctx context.Context, family byte) error {
+func retireZapretTCPFamily(ctx context.Context, family byte, ownerUID uint32) error {
 	conn, err := socket.Socket(unix.AF_NETLINK, unix.SOCK_RAW, unix.NETLINK_SOCK_DIAG, "zapret-drain", nil)
 	if err != nil {
 		return err
@@ -121,7 +121,7 @@ func retireZapretTCPFamily(ctx context.Context, family byte) error {
 		return fmt.Errorf("list draining Zapret sockets: %w", err)
 	}
 	for _, entry := range replies {
-		id, err := retiredZapretTCPID(entry, family)
+		id, err := retiredZapretTCPID(entry, family, ownerUID)
 		if err != nil {
 			return err
 		}
@@ -139,12 +139,17 @@ func retireZapretTCPFamily(ctx context.Context, family byte) error {
 	return ctx.Err()
 }
 
-func retiredZapretTCPID(entry []byte, family byte) ([]byte, error) {
-	// sock_i_uid and sock_i_ino report zero when the TCP socket has lost
-	// its userspace owner. Only the broker can issue the reserved mark.
-	if len(entry) < 72 || entry[0] != family || binary.NativeEndian.Uint32(entry[64:68]) != 0 ||
-		binary.NativeEndian.Uint32(entry[68:72]) != 0 {
+func retiredZapretTCPID(entry []byte, family byte, ownerUID uint32) ([]byte, error) {
+	if len(entry) < 72 || entry[0] != family {
+		return nil, errors.New("invalid marked Zapret socket inventory entry")
+	}
+	// An orphan has no socket inode. Kernels using sk_uid for INET_DIAG
+	// preserve the original UID after orphaning; older kernels report zero.
+	if binary.NativeEndian.Uint32(entry[68:72]) != 0 {
 		return nil, errors.New("a marked Zapret socket still has a userspace owner")
+	}
+	if uid := binary.NativeEndian.Uint32(entry[64:68]); uid != 0 && uid != ownerUID {
+		return nil, errors.New("a marked Zapret socket has an unexpected original UID")
 	}
 	if cookie := binary.NativeEndian.Uint64(entry[44:52]); cookie == 0 || cookie == ^uint64(0) {
 		return nil, errors.New("kernel did not identify the retired Zapret socket cookie")

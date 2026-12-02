@@ -28,8 +28,9 @@ const (
 	// can hold the peer stream, pidfd and up to two received descriptors.
 	zapretBindingFDs = 2 + zapretSocketWorkers*(1+1+2)
 	// Two table owners, FD-store transfer, retained peer and child pidfds,
-	// trace pipe, and transient netlink/journal/proc operations.
-	zapretBatchFDs = 2 + 2 + 2 + 2 + 4
+	// trace pipe, lifetime socketpair (including its transient duplicate),
+	// and transient netlink/journal/proc operations.
+	zapretBatchFDs = 2 + 2 + 2 + 2 + 3 + 4
 	// A prepared device, handoff listener and stream, and peer/recheck pidfds.
 	zapretTUNFDs = 1 + 1 + 1 + 2
 )

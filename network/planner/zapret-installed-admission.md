@@ -14,6 +14,13 @@ SHA-256 and revisioned Strategy), the source-locked `nfqws2` payload under
 component before saving the Direct binding. Switch that binding explicitly
 OFF before disabling the component. Unsupported configurations fail admission.
 
+Update or roll back the Product broker, its matching engine payload and the
+profile's engine SHA-256 together after switching protected bindings OFF and
+confirming retirement. A broker that requires the lifetime guard rejects an
+older executable before launch, even when it matches an older profile hash.
+It separately checks that the running engine acknowledges the guard and binds
+the planned NFQUEUE before publishing any grants.
+
 The trusted administrator and network manager reserve the selected egress,
 queue and mark resources while enabled. Admission rejects foreign nftables
 output and egress hooks, legacy iptables rules, foreign tc/TCX owners on the
