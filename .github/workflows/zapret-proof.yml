@@ -44,8 +44,40 @@ env:
   GOFLAGS: -mod=readonly
 
 jobs:
+  cronet-sysroot:
+    name: Pinned Cronet sysroot archive proof
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-cronet-musl-sysroots'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Stage the exact archives with the pinned Cronet extractor
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=$(mktemp -d "$RUNNER_TEMP/cronet-sysroot.XXXXXXXX")
+          src="$root/naiveproxy/src"
+          mkdir -p "$src"
+          curl --fail --location --proto '=https' --tlsv1.2 --retry 2 \
+            https://raw.githubusercontent.com/SagerNet/naiveproxy/510717a833c95a17218efc550fe6cac02414cad5/src/get-openwrt.sh \
+            --output "$src/get-openwrt.sh"
+          for pair in 'amd64:x86_64:Advanced Micro Devices X86-64' 'arm64:aarch64:AArch64' '386:i386_pentium4:Intel 80386'; do
+            IFS=: read -r target arch machine <<< "$pair"
+            bash scripts/cronet-openwrt-sysroot.sh "$root" "$target"
+            libc="$src/out/sysroot-build/openwrt/23.05.5/$arch/lib/libc.so"
+            readelf -h "$libc" | awk -F ': *' -v machine="$machine" '/Machine:/ { seen=($2==machine) } END { exit !seen }'
+            sha256sum "$libc"
+            if bash scripts/cronet-openwrt-sysroot.sh "$root" "$target"; then
+              echo 'The executor must not silently reuse an existing sysroot' >&2
+              exit 1
+            fi
+          done
+          echo CRONET_VERIFIED_ARCHIVE_EXTRACTORS=PASS
   zapret-namespace:
     name: Zapret namespace qualification
+    if: github.event_name != 'workflow_dispatch' || github.ref_name != 'codex/test-cronet-musl-sysroots'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
