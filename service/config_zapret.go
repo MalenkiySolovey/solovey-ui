@@ -30,9 +30,9 @@ func invokePanelZapret(ctx context.Context, call broker.Call, response any) erro
 	return err
 }
 
-func (r *Runtime) installedZapretAdmitter(ctx context.Context, invoke zapretBrokerCall, admitted *string, device **corebox.PreparedTUN, marks *corebox.PreparedRoutingMarks) outbounds.ZapretBatchAdmitter {
+func installedZapretAdmitter(ctx context.Context, ready func() bool, invoke zapretBrokerCall, admitted *string, device **corebox.PreparedTUN, marks *corebox.PreparedRoutingMarks) outbounds.ZapretBatchAdmitter {
 	return func(input zapretactivation.Validation) ([]zapretactivation.Grant, error) {
-		if *admitted != "" || !r.zapretComponentStarted() {
+		if *admitted != "" || !ready() {
 			return nil, outbounds.ErrZapretPacketPathUnqualified
 		}
 		packed, err := zapretactivation.PackSelectedLists(input)

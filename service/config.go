@@ -137,10 +137,10 @@ func (s *ConfigService) startCoreLocked(force bool) error {
 }
 
 func (s *ConfigService) startCoreLockedContext(ctx context.Context, force bool) error {
-	return s.startCoreWithZapretBrokerLocked(ctx, force, invokePanelZapret)
+	return s.startCoreWithZapretBrokerLocked(ctx, force, s.runtime().zapretComponentStarted, invokePanelZapret)
 }
 
-func (s *ConfigService) startCoreWithZapretBrokerLocked(ctx context.Context, force bool, invoke zapretBrokerCall) error {
+func (s *ConfigService) startCoreWithZapretBrokerLocked(ctx context.Context, force bool, zapretReady func() bool, invoke zapretBrokerCall) error {
 	coreInstance := s.coreInstance()
 	if coreInstance == nil {
 		return common.NewError("core not initialized")
@@ -173,7 +173,7 @@ func (s *ConfigService) startCoreWithZapretBrokerLocked(ctx context.Context, for
 	}()
 	var device *corebox.PreparedTUN
 	var marks corebox.PreparedRoutingMarks
-	rawConfig, bindings, err := s.buildCoreCandidate(ctx, runtime.installedZapretAdmitter(ctx, invoke, &admitted, &device, &marks))
+	rawConfig, bindings, err := s.buildCoreCandidate(ctx, installedZapretAdmitter(ctx, zapretReady, invoke, &admitted, &device, &marks))
 	if err != nil {
 		if ctx.Err() == nil {
 			runtime.markCoreStartFailed()

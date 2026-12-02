@@ -26,7 +26,6 @@ func TestZapretExplicitOffAfterAcquireFailure(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, core := maintenanceFixture(t)
-			s.Runtime.SetZapretComponentStarted(func() bool { return true })
 			const enabled = `{"zapret":{"outboundRef":"direct-a","enabled":true,"strategyRef":"fixture"}}`
 			row := model.Outbound{Tag: "direct-a", Type: "direct", Options: json.RawMessage(enabled)}
 			db := dbsqlite.DB()
@@ -58,7 +57,11 @@ func TestZapretExplicitOffAfterAcquireFailure(t *testing.T) {
 					return nil
 				}
 			}
-			start := func() error { return s.startCoreWithZapretBrokerLocked(t.Context(), true, call) }
+			// Go test lacks the installed binary's complete module identity.
+			// Start at the already-attested boundary; production still checks it.
+			start := func() error {
+				return s.startCoreWithZapretBrokerLocked(t.Context(), true, func() bool { return true }, call)
+			}
 			if err := start(); !errors.Is(err, outbounds.ErrZapretPacketPathUnqualified) || batch == "" || core.IsRunning() {
 				t.Fatalf("selected ON path must fail without starting Core: batch=%q err=%v", batch, err)
 			}
