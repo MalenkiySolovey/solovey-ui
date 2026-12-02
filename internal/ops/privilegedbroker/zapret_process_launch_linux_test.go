@@ -38,7 +38,7 @@ func TestZapretEngineParentSignalWithCredentials(t *testing.T) {
 			"--lua-init=@"+filepath.Join(root, "lua/zapret-lib.lua"), "--lua-init=@"+filepath.Join(root, "lua/zapret-antidpi.lua"))
 		command.Dir, command.Env = root, []string{"LANG=C", "LC_ALL=C"}
 		command.Stdout, command.Stderr = os.Stderr, os.Stderr
-		launched, err := launchZapretEngineProcess(command, func() error { return nil })
+		launched, err := launchZapretEngineProcess(t.Context(), command, func() error { return nil })
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -114,6 +114,25 @@ func TestZapretEngineParentSignalWithCredentials(t *testing.T) {
 		t.Fatalf("unexpected live engine credentials: uid=%q gid=%q groups=%q effective=%q permitted=%q no-new-privs=%q",
 			facts["Uid"], facts["Gid"], facts["Groups"], facts["CapEff"], facts["CapPrm"], facts["NoNewPrivs"])
 	}
+	threadRoot := fmt.Sprintf("/proc/%d/task", pid)
+	threads, err := os.ReadDir(threadRoot)
+	if err != nil || len(threads) != 2 {
+		t.Fatalf("expected only the engine and its liveness thread, got %d: %v", len(threads), err)
+	}
+	for _, thread := range threads {
+		if thread.Name() == strconv.Itoa(pid) {
+			continue
+		}
+		status, err := os.ReadFile(filepath.Join(threadRoot, thread.Name(), "status"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range []string{"CapInh:\t0000000000000000\n", "CapPrm:\t0000000000000000\n", "CapEff:\t0000000000000000\n", "CapAmb:\t0000000000000000\n", "NoNewPrivs:\t1\n"} {
+			if !strings.Contains(string(status), line) {
+				t.Fatalf("liveness thread is missing %q", strings.TrimSpace(line))
+			}
+		}
+	}
 	if err := parent.Process.Kill(); err != nil {
 		t.Fatal(err)
 	}
@@ -124,5 +143,5 @@ func TestZapretEngineParentSignalWithCredentials(t *testing.T) {
 	if n, err := unix.Poll(poll, 3000); n != 1 || err != nil || poll[0].Revents&unix.POLLIN == 0 || queuePresent() {
 		t.Fatalf("engine or queue survived parent exit: pidfd=%+v n=%d err=%v", poll[0], n, err)
 	}
-	t.Logf("ENGINE_PARENT_EXIT=PASS uid=%d capabilities=%s queue=%s unbound", zapretEngineUID, networkCaps, queue)
+	t.Logf("ENGINE_PARENT_EXIT=PASS uid=%d capabilities=%s liveness_capabilities=0 queue=%s unbound", zapretEngineUID, networkCaps, queue)
 }

@@ -788,7 +788,7 @@ func startZapretEngine(ctx context.Context, plan planner.ZapretPlan, command Zap
 	if err != nil {
 		return nil, processevidence.Fact{}, err
 	}
-	engine, err := launchZapretEngineProcess(cmd, cleanupLists)
+	engine, err := launchZapretEngineProcess(ctx, cmd, cleanupLists)
 	if err != nil {
 		return nil, processevidence.Fact{}, err
 	}
