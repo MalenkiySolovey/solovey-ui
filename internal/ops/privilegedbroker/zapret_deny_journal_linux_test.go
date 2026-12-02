@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/MalenkiySolovey/solovey-ui/network/nftables"
 	"github.com/MalenkiySolovey/solovey-ui/network/planner"
@@ -179,6 +180,94 @@ func TestZapretPersistentDenyJournal(t *testing.T) {
 		if _, err := nft.ListTableOfFamily(foreign.Name, foreign.Family); err != nil {
 			t.Fatalf("foreign table was changed: %v", err)
 		}
+	})
+
+	t.Run("natural drain retains the exact deny for orphaned TCP", func(t *testing.T) {
+		j := reopen(t, testJournalRoot(t))
+		listener, err := net.ListenTCP("tcp4", &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer listener.Close()
+		client, err := net.DialTCP("tcp4", nil, listener.Addr().(*net.TCPAddr))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer client.Close()
+		receiver, err := listener.AcceptTCP()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer receiver.Close()
+		raw, err := client.SyscallConn()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var markErr error
+		if err := raw.Control(func(fd uintptr) {
+			markErr = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_MARK, planner.ZapretSocketMarkBit|1)
+		}); err != nil || markErr != nil {
+			t.Fatal(errors.Join(err, markErr))
+		}
+
+		var observed [1]byte
+		receive := func(timeout time.Duration) error {
+			if err := receiver.SetReadDeadline(time.Now().Add(timeout)); err != nil {
+				return err
+			}
+			_, err := io.ReadFull(receiver, observed[:])
+			return err
+		}
+		if _, err := client.Write([]byte{'a'}); err != nil {
+			t.Fatal(err)
+		}
+		if err := receive(time.Second); err != nil || observed[0] != 'a' {
+			t.Fatalf("marked path before deny: %q %v", observed[0], err)
+		}
+
+		deny := open(t, j)
+		checkpoint := deny.Checkpoint()
+		drain := func(ctx context.Context) error { return inspectZapretTCPDrain(ctx, false) }
+		if _, err := client.Write([]byte{'b'}); err != nil {
+			t.Fatal(err)
+		}
+		if err := client.Close(); err != nil {
+			t.Fatal(err)
+		}
+		// The peer got neither the buffered byte nor EOF. The kernel-owned
+		// flow must stay denied even after its last descriptor has closed.
+		if err := receive(75 * time.Millisecond); !errors.Is(err, os.ErrDeadlineExceeded) {
+			t.Fatalf("buffered payload escaped or TCP closed too early: %q %v", observed[0], err)
+		}
+		if err := j.retirePersistentZapretDeny(t.Context(), namespace, peer, deny, drain); !errors.Is(err, errZapretTCPStillDraining) {
+			t.Fatalf("drain did not refuse an orphaned marked TCP flow: %v", err)
+		}
+		if err := deny.Verify(t.Context()); err != nil || record(t, j, zapretDenyHeld).ZapretDenyCheckpoint != checkpoint {
+			t.Fatalf("the journal did not retain the same deny: %v", err)
+		}
+		// The unmarked peer ends its own connection; no socket destruction
+		// request, global timeout change or forced removal is needed.
+		if err := receiver.SetLinger(0); err != nil {
+			t.Fatal(err)
+		}
+		if err := receiver.Close(); err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		defer cancel()
+		for {
+			err := drain(ctx)
+			if err == nil {
+				break
+			}
+			if !errors.Is(err, errZapretTCPStillDraining) || ctx.Err() != nil {
+				t.Fatalf("marked flow did not drain: %v", err)
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		retire(t, j, deny, drain)
+		assertAbsent(t)
+		t.Log("PERSISTENT_DENY_NATURAL_TCP_DRAIN=PASS")
 	})
 	t.Log("PERSISTENT_DENY_JOURNAL=PASS create_ack_lost=true held_reclaimed=true retirement_ack_lost=true foreign_preserved=true")
 }
