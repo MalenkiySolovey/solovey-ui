@@ -66,7 +66,17 @@ switch_panel() {
   systemctl start solovey-privileged-broker.service
   ready panel_ready http://127.0.0.1:15443/
 }
-deny_handle() { nft --handle list table inet solovey_zapret_deny | sed -n '1s/.*# handle //p'; }
+deny_handle() {
+  nft -j -a list tables inet | python3 -c '
+import json, sys
+
+tables = [item["table"] for item in json.load(sys.stdin)["nftables"] if "table" in item]
+handles = [t.get("handle") for t in tables if t["family"] == "inet" and t["name"] == "solovey_zapret_deny"]
+if len(handles) != 1 or type(handles[0]) is not int or handles[0] <= 0:
+    sys.exit(f"expected one positive inet solovey_zapret_deny handle, got {handles!r}")
+print(handles[0])
+'
+}
 verify_running() {
   local pid
   pid=$(pgrep -x nfqws2)
