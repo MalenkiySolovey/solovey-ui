@@ -73,9 +73,10 @@ index="$(dirname "$package")/packages.adb"
 mkdir -m 0700 "$work/fetched"
 mkdir -p "$work/apk-root/etc/apk/keys"
 install -m 0644 "$sdk/public-key.pem" "$work/apk-root/etc/apk/keys/public-key.pem"
-"$apk" --root "$work/apk-root" --keys-dir /etc/apk/keys verify "$index"
-"$apk" --root "$work/apk-root" --keys-dir /etc/apk/keys --arch "$OPENWRT_PACKAGE_ARCH" --no-network \
-  --repositories-file /dev/null --repository "file://$index" --no-cache fetch --output "$work/fetched" "firewall4=$package_version"
+# An absolute keys directory would make apk read the runner's trust store.
+"$apk" --root "$work/apk-root" --keys-dir etc/apk/keys --no-network verify "$index"
+"$apk" --root "$work/apk-root" --keys-dir etc/apk/keys --arch "$OPENWRT_PACKAGE_ARCH" --no-network \
+  --repositories-file /dev/null --repository "file://$index" --no-cache fetch --output "$work/fetched" firewall4
 fetched="$work/fetched/$(basename "$package")"
 cmp "$package" "$fetched"
 
