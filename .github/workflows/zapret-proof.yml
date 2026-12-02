@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 86b787c0890067dfa3e959c9d9de08cdcafedf29
+          ref: f3bd41e163b8b9c15fdcd952a6e495df17b75601
           persist-credentials: false
       - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c
         with:
@@ -40,8 +40,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 86b787c0890067dfa3e959c9d9de08cdcafedf29
+          test "$(git rev-parse HEAD)" = f3bd41e163b8b9c15fdcd952a6e495df17b75601
           git show -s --format='%H %T'
+          test -z "$(gofmt -l service/config.go service/config_zapret.go service/config_zapret_test.go)"
           go test -mod=readonly -modfile="$MODFILE" -tags "$BUILDTAGS" -count=1 -timeout=4m -v \
             -run '^Test(ZapretExplicitOffAfterAcquireFailure|ZapretAcquireFailureRetiresOnlyPossiblyDispatchedAttempts|ZapretPreflightExplainsMissingPacketAdapter|UnsupportedBrokerResponseGuaranteesNoDispatch)$' \
             ./service ./internal/ops/privilegedbroker | tee "$RUNNER_TEMP/zapret-acquire.log"
