@@ -139,7 +139,7 @@ jobs:
             ' _ "$RUNNER_TEMP/persistent-deny-journal.test" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/persistent-deny-journal.log"
           grep -q '^--- PASS: TestZapretPersistentDenyJournal' "$RUNNER_TEMP/persistent-deny-journal.log"
   engine-parent:
-    name: Pinned engine lifetime with pre-exec credentials
+    name: Pinned engine lifetime without cross-UID signal privilege
     if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.engine_parent_only && !inputs.owner_recovery_only
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -153,6 +153,13 @@ jobs:
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
           node-version-file: .node-version
+      - name: Check out the exact engine-owner candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: MalenkiySolovey/solovey-component-zapret
+          ref: 52010dee7fa1e63c0fb2fdfd45224691f3dae686
+          path: engine-lifetime-source
+          persist-credentials: false
       - name: Build the pinned engine with the component's producer
         shell: bash
         run: |
@@ -161,8 +168,8 @@ jobs:
           git show -s --format='%H %T'
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y libcap-dev libnetfilter-queue-dev libnfnetlink-dev libmnl-dev liblua5.4-dev zlib1g-dev
-          node scripts/component-source-inputs.mjs prepare
-          bash .component-sources/zapret/scripts/build-nfqws2.sh "$RUNNER_TEMP/engine-parent-input"
+          test "$(git -C engine-lifetime-source rev-parse HEAD)" = 52010dee7fa1e63c0fb2fdfd45224691f3dae686
+          bash engine-lifetime-source/scripts/build-nfqws2.sh "$RUNNER_TEMP/engine-parent-input"
           go test -c -o "$RUNNER_TEMP/engine-parent-test" ./internal/ops/privilegedbroker
       - name: Kill only the fixture parent and verify engine and queue exit
         shell: bash
@@ -187,7 +194,8 @@ jobs:
               ip link set lo up
               test -z "$(ip route show)"
               test -z "$(ip -6 route show default)"
-              exec "$1" -test.run "^TestZapretEngineParentSignalWithCredentials$" -test.v -test.timeout=20s
+              exec setpriv --no-new-privs --bounding-set=-kill -- \
+                "$1" -test.run "^TestZapretEngineParentSignalWithCredentials$" -test.v -test.timeout=20s
             ' _ "$RUNNER_TEMP/engine-parent-test" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/engine-parent.log"
           grep -q '^--- PASS: TestZapretEngineParentSignalWithCredentials' "$RUNNER_TEMP/engine-parent.log"
 
