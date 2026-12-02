@@ -24,9 +24,12 @@ func TestZapretEngineFollowsBrokerLifetime(t *testing.T) {
 	const childEnv = "SOLOVEY_TEST_ENGINE_PARENT_CHILD"
 	const queue = "23841"
 	root := os.Getenv("SOLOVEY_TEST_ENGINE_ROOT")
-	outerNamespace := os.Getenv("SOLOVEY_TEST_PARENT_NETNS")
-	if root == "" || outerNamespace == "" {
+	outerNamespace := os.Getenv("SOLOVEY_TEST_ZAPRET_PARENT_NETNS")
+	if root == "" && outerNamespace == "" {
 		t.Skip("needs the pinned engine in an isolated network namespace")
+	}
+	if root == "" || outerNamespace == "" {
+		t.Fatal("engine lifetime fixture requires both the installed engine root and the parent network namespace")
 	}
 	selfNamespace, err := os.Readlink("/proc/self/ns/net")
 	interfaces, ifaceErr := net.Interfaces()
