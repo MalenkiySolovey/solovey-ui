@@ -16,6 +16,10 @@ printf 'commit=%s\ntree=%s\nrollback=%s\nprovider=%s\n' "$PRODUCT_COMMIT" "$PROD
 sudo apt-get update
 sudo apt-get install --no-install-recommends -y debootstrap systemd-container ubuntu-keyring nftables iproute2 ethtool libcap-dev libnetfilter-queue-dev libnfnetlink-dev libmnl-dev liblua5.4-dev zlib1g-dev
 for module in nfnetlink_queue nft_queue nft_socket; do sudo modprobe "$module"; done
+sudo debootstrap --components=main,universe --variant=minbase --include=systemd,systemd-sysv,dbus,python3,curl,openssh-server,iproute2,nftables,procps,ca-certificates,liblua5.4-0,libnetfilter-queue1,libnfnetlink0,libmnl0,libcap2,ethtool noble "$guest" http://archive.ubuntu.com/ubuntu
+sudo systemd-firstboot --root="$guest" --hostname=solovey-engine-proof --force
+test "$(cat "$guest/etc/hostname")" = solovey-engine-proof
+sudo chroot "$guest" dpkg --audit
 
 (
   cd "$RUNNER_TEMP/rollback-package"
@@ -65,8 +69,6 @@ for input in previous candidate; do
   )
 done
 
-sudo debootstrap --variant=minbase --include=systemd,systemd-sysv,dbus,python3,curl,openssh-server,iproute2,nftables,procps,ca-certificates,liblua5.4-0,libnetfilter-queue1,libnfnetlink0,libmnl0,libcap2,ethtool noble "$guest" http://archive.ubuntu.com/ubuntu
-sudo systemd-firstboot --root="$guest" --hostname=solovey-engine-proof --force
 sudo install -d -m 0755 "$guest/mnt/solovey-proof" "$guest/var/log/journal" "$guest/etc/systemd/system/multi-user.target.wants"
 sudo cp -a "$stage/old" "$stage/next" "$guest/mnt/solovey-proof/"
 sudo install -m 0755 "$stage/seed-db" "$guest/mnt/solovey-proof/"

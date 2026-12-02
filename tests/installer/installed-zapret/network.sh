@@ -12,6 +12,10 @@ ip -n zep-wire addr add 198.18.0.2/29 dev zep-in
 ip -n zep-wire addr add 203.0.113.2/32 dev lo
 ip -n zep-wire link set lo up
 ip -n zep-wire link set zep-in up
-ip route add 203.0.113.2/32 via 198.18.0.2 dev zep-out
+# The Planner attests a default gateway. Its peer has no upstream route or
+# forwarding; the only reachable destination beyond the veth is the fixture.
+ip netns exec zep-wire sysctl -qw net.ipv4.ip_forward=0
+test -z "$(ip -n zep-wire -4 route show default)$(ip -n zep-wire -6 route show default)"
+ip route add default via 198.18.0.2 dev zep-out
 nft add table inet engine_proof_management
 nft add chain inet engine_proof_management input '{ type filter hook input priority 0; policy accept; }'
