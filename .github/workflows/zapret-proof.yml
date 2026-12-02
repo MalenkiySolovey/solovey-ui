@@ -101,20 +101,27 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - name: Verify a fenced reclaim of the same table without releasing denial
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Verify the Go adapter's exact-handle recovery in a disposable namespace
         shell: bash
         run: |
           set -euo pipefail
-          base=https://downloads.openwrt.org/releases/25.12.5/targets/x86/64
-          root="$RUNNER_TEMP/owner-openwrt-root"
-          mkdir -m 0700 "$root"
-          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 30 \
-            "$base/openwrt-25.12.5-x86-64-generic-targz-rootfs.tar.gz" -o "$RUNNER_TEMP/owner-rootfs.tar.gz"
-          printf '%s  %s\n' 4f191a9684949b15db02bb1ccdacaa8192ffb4598ce92e70b5337ca50df7912a "$RUNNER_TEMP/owner-rootfs.tar.gz" | sha256sum --check --strict -
-          tar -xzf "$RUNNER_TEMP/owner-rootfs.tar.gz" --no-same-owner --exclude=./dev -C "$root"
+          test "$GITHUB_ACTIONS" = true
+          go test -c -tags zapretproof -o "$RUNNER_TEMP/persistent-deny.test" ./network/nftables
           uname -r
-          sudo unshare --net -- timeout --kill-after=2s 25s python3 -I tests/installer/nft-persistent-owner-proof.py \
-            "$(readlink /proc/self/ns/net)" "$root"
+          sudo unshare --net -- env SOLOVEY_TEST_PARENT_NETNS="$(readlink /proc/self/ns/net)" \
+            SOLOVEY_TEST_PERSISTENT_DENY=true bash -euc '
+              test "$(readlink /proc/self/ns/net)" != "$SOLOVEY_TEST_PARENT_NETNS"
+              test "$(readlink /proc/self/ns/net)" != "$(readlink /proc/1/ns/net)"
+              ip link set lo up
+              test -z "$(ip route show)"
+              test -z "$(ip -6 route show default)"
+              exec "$1" -test.run "^TestZapretPersistentDenyOwner$" -test.v -test.timeout=20s
+            ' _ "$RUNNER_TEMP/persistent-deny.test" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/persistent-deny.log"
+          grep -q '^--- PASS: TestZapretPersistentDenyOwner' "$RUNNER_TEMP/persistent-deny.log"
   engine-parent:
     name: Pinned engine lifetime with pre-exec credentials
     if: github.event_name == 'workflow_dispatch' && github.ref_name == 'codex/test-scoped-firewall4-sdk' && inputs.engine_parent_only && !inputs.owner_recovery_only
