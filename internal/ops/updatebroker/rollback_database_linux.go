@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/AviaryDevs/solovey-backend/storage/restorestate"
 	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
@@ -175,8 +176,14 @@ func (runtime *nativeMaintenanceRuntime) finishDatabaseRollback(ctx context.Cont
 			return errMaintenanceRecovery
 		}
 		committed, err := h.rollbackDatabaseCommitted(intent)
-		if err != nil || !committed {
+		if err != nil {
 			return err
+		}
+		if !committed {
+			if state != intent.Before {
+				return errMaintenanceRecovery
+			}
+			return h.clearUnstartedDatabaseRollback(intent)
 		}
 		target, err := h.rollbackExecutable(intent.Handoff.TargetGeneration)
 		if err != nil || target != intent.Handoff.TargetExecutable ||
@@ -222,6 +229,56 @@ func (h *Host) clearDatabaseRollback() error {
 		return err
 	}
 	return syncDirectory(filepath.Dir(h.StatePath))
+}
+
+func (h *Host) clearUnstartedDatabaseRollback(intent databaseRollbackIntent) error {
+	path := h.rollbackDBPath(intent.UID)
+	dir, err := tryLockRollbackDatabase(path)
+	if err != nil || dir == nil {
+		return err // The Panel may still be about to publish its journal.
+	}
+	defer dir.Close()
+	// Re-read under the lock: a Panel which lost its process after the live
+	// move became durable must resume the swap, not lose the broker handoff.
+	marker, err := readRollbackMarkerAt(dir, path, intent.UID)
+	if errors.Is(err, os.ErrNotExist) || err == nil && marker.State == restorestate.StateStaged {
+		return h.clearDatabaseRollback()
+	}
+	return err
+}
+
+// LockRollbackDatabase holds the existing database directory across the
+// Panel's prepare/commit/error cleanup. The broker can discard a pre-swap
+// intent when no owner holds this inode, without a timeout or another file.
+func LockRollbackDatabase(ctx context.Context, path string) (*os.File, error) {
+	for ctx.Err() == nil {
+		dir, err := tryLockRollbackDatabase(path)
+		if err != nil || dir != nil {
+			return dir, err
+		}
+		timer := time.NewTimer(10 * time.Millisecond)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+		case <-timer.C:
+		}
+	}
+	return nil, ctx.Err()
+}
+
+func tryLockRollbackDatabase(path string) (*os.File, error) {
+	dir, err := openRollbackDBDirectory(filepath.Dir(path))
+	if err != nil {
+		return nil, err
+	}
+	if err := unix.Flock(int(dir.Fd()), unix.LOCK_EX|unix.LOCK_NB); err != nil {
+		_ = dir.Close()
+		if errors.Is(err, unix.EWOULDBLOCK) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return dir, nil
 }
 
 func (h *Host) rollbackDBPath(uid uint32) string {

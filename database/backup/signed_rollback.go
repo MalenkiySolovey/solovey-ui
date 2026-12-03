@@ -36,6 +36,7 @@ type SignedRollbackCandidate struct {
 	DatabaseDigest string
 	path           string
 	owner          *storesqlite.Maintenance
+	lock           *os.File
 	wroteStage     bool
 	journalled     bool
 }
@@ -57,6 +58,10 @@ func StageSignedRollback(ctx context.Context, dbPath string, source io.Reader, b
 			candidate.Close()
 		}
 	}()
+	candidate.lock, err = contract.LockRollbackDatabase(ctx, dbPath)
+	if err != nil {
+		return nil, err
+	}
 	ctx = owner.Context(ctx)
 	if err := restorestate.EnsureIdle(dbPath); err != nil {
 		return nil, err
@@ -88,6 +93,9 @@ func StageSignedRollback(ctx context.Context, dbPath string, source io.Reader, b
 func (c *SignedRollbackCandidate) Close() {
 	if c.wroteStage && !c.journalled {
 		canonical.CleanupStagedFile(restorestate.StagingPath(c.path))
+	}
+	if c.lock != nil {
+		_ = c.lock.Close()
 	}
 	c.owner.End()
 }
@@ -139,6 +147,9 @@ func projectSignedRollback(ctx context.Context, path string, rebind func(*gorm.D
 }
 
 func (c *SignedRollbackCandidate) Commit(ctx context.Context, handoff contract.RollbackHandoffV1) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if err := handoff.Validate(); err != nil || c.DatabaseDigest != handoff.Database.DatabaseDigest {
 		return errors.New("signed rollback handoff changed")
 	}

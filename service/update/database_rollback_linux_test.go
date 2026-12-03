@@ -105,6 +105,14 @@ func TestRollbackExactDatabaseRollbackRestoresLogicalGenerationBeforeRebind(t *t
 	handoff := contract.RollbackHandoffV1{OperationID: operation.OperationID, ManifestDigest: operation.ManifestDigest,
 		ArtifactDigest: operation.ArtifactSetDigest, Database: contract.RollbackDatabaseV1{BackupDigest: operation.BackupRef, DatabaseDigest: candidate.DatabaseDigest},
 		SourceGeneration: "00000000000000000002-2222222222222222", TargetGeneration: "installer-1111111111111111", TargetExecutable: rollbackDigest("prior")}
+	canceled, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := candidate.Commit(canceled, handoff); !errors.Is(err, context.Canceled) || !dbsqlite.IsOpen() {
+		t.Fatalf("canceled handoff retired the live database: %v", err)
+	}
+	if _, err := os.Stat(restorestate.MarkerPath(path)); !os.IsNotExist(err) {
+		t.Fatalf("canceled handoff created a restore marker: %v", err)
+	}
 	if err := candidate.Commit(t.Context(), handoff); !errors.Is(err, backupdb.ErrSignedRollbackRestart) {
 		t.Fatalf("expected a closed, committed database and replacement signal: %v", err)
 	}

@@ -21,7 +21,9 @@ func stageTestDatabaseRollback(t *testing.T, h *Host, operation string, identity
 	if err != nil {
 		t.Fatal(err)
 	}
-	h.rollbackDBPathForTest = filepath.Join(t.TempDir(), "solovey-ui.db")
+	if h.rollbackDBPathForTest == "" {
+		h.rollbackDBPathForTest = filepath.Join(t.TempDir(), "solovey-ui.db")
+	}
 	request := RollbackRequestV1{Release: identity, RollbackRef: SemanticReference("rollback", operation, identity.ManifestDigest),
 		ReasonCode: "test_rollback", Database: &RollbackDatabaseV1{BackupDigest: updateDigest("rehearsed backup"), DatabaseDigest: updateDigest(testRollbackDatabase)}}
 	payload, digest, err := broker.MarshalPayload(request)
@@ -109,6 +111,11 @@ func TestDatabaseRollbackWatchRecoversBeforeAndAfterCurrentSwitch(t *testing.T) 
 		}
 	}
 	// Reopen broker state before the Panel commits the SQLite generation.
+	lock, err := LockRollbackDatabase(t.Context(), h.rollbackDBPathForTest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = lock.Close() })
 	runtime := nativeMaintenanceRuntime{host: h, restartBoth: func(context.Context) error {
 		t.Error("early service restart")
 		return nil
@@ -118,6 +125,9 @@ func TestDatabaseRollbackWatchRecoversBeforeAndAfterCurrentSwitch(t *testing.T) 
 	}
 	assertCurrent(before.ActiveRelease)
 	commitTestRollbackDatabase(t, h, *result.Database)
+	if err := lock.Close(); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(h.rollbackDBPathForTest, []byte("different bytes"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -157,5 +167,66 @@ func TestDatabaseRollbackWatchRecoversBeforeAndAfterCurrentSwitch(t *testing.T) 
 	state, err := reopened.loadState()
 	if err != nil || state.ActiveSequence != fixture.applied.Sequence || state.MaxActivatedSequence != fixture.next.Sequence || state.MaxActivatedDigest != fixture.next.ManifestDigest {
 		t.Fatalf("rollback lost the preserved activation high-water: %#v, %v", state, err)
+	}
+}
+
+func TestDatabaseRollbackReleasesAbandonedIntentOnlyBeforeLiveMove(t *testing.T) {
+	for _, phase := range []string{"lost-reply", restorestate.StateStaged, restorestate.StateLiveMovePending} {
+		t.Run(phase, func(t *testing.T) {
+			fixture := newRollbackBrokerFixture(t)
+			h := fixture.host
+			op := "update-operation:abandoned-handoff"
+			fixture.stageAndPrepare(t, op, fixture.next)
+			if _, err := fixture.activate(op, fixture.next); err != nil {
+				t.Fatal(err)
+			}
+			before := fixture.load(t)
+			result := stageTestDatabaseRollback(t, h, op, fixture.next)
+			if result.Database == nil || result.RolledBack {
+				t.Fatal("rollback did not reserve the bound database")
+			}
+			path := h.rollbackDBPathForTest
+			lock, err := LockRollbackDatabase(t.Context(), path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = lock.Close() })
+			if phase != "lost-reply" {
+				for name, data := range map[string]string{path: "current database", restorestate.StagingPath(path): testRollbackDatabase} {
+					if err := os.WriteFile(name, []byte(data), 0o600); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := restorestate.Begin(path, result.Database.Database.DatabaseDigest); err != nil {
+					t.Fatal(err)
+				}
+				if phase == restorestate.StateLiveMovePending {
+					if err := restorestate.Transition(path, restorestate.StateStaged, phase); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			runtime := nativeMaintenanceRuntime{host: h}
+			admit := runtime.handler(func(context.Context, broker.Request, broker.PeerIdentity) (any, error) { return true, nil })
+			probe := broker.Request{Verb: broker.VerbUpdatePrepare}
+			if err := runtime.reconcile(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := admit(t.Context(), probe, broker.PeerIdentity{}); err == nil {
+				t.Fatal("live rollback reservation did not fence another update")
+			}
+			if err := lock.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if err := runtime.reconcile(t.Context()); err != nil || fixture.load(t) != before {
+				t.Fatalf("abandonment changed release authority or high-water: %v", err)
+			}
+			if current, err := CurrentRollbackGeneration(h.ReleaseRoot); err != nil || current != before.ActiveRelease {
+				t.Fatalf("abandonment changed the active executable: %s, %v", current, err)
+			}
+			if _, err := admit(t.Context(), probe, broker.PeerIdentity{}); (err == nil) != (phase != restorestate.StateLiveMovePending) {
+				t.Fatalf("new update admission does not match the durable swap phase: %v", err)
+			}
+		})
 	}
 }
