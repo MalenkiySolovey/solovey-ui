@@ -110,7 +110,7 @@ test('concurrent publication fails closed without touching the destination',t =>
 test('an unavailable admitted artifact fails before backend build and preserves embedded assets',{skip:process.platform==='win32'},t => {
   const {root,target}=fixture(t), entry=path.join(root,'build.sh')
   fs.copyFileSync(fileURLToPath(new URL('../build.sh',import.meta.url)),entry)
-  for(const name of ['scripts/core-provider-build.mjs','core/provider/pins.json','go.mod','go.sum',
+  for(const name of ['scripts/core-provider-build.mjs','scripts/source-references.mjs','.github/solovey-sources.json','core/provider/pins.json','go.mod','go.sum',
     'scripts/frontend.mjs','scripts/frontend-artifacts.mjs','scripts/frontend-source.mjs','scripts/frontend-assets.mjs',
     'scripts/frontend-build-inputs.mjs','scripts/component-source-inputs.mjs','scripts/component-frontend-manifest.mjs',
     'deploy/dependencies/solovey-frontend.json']) {

@@ -15,12 +15,13 @@ const productRoots = [
   'sub', 'util', 'web', 'backend',
 ]
 
-const topLevelInputs = new Set(['LICENSE', '.node-version', 'go.mod', 'go.sum', 'go.extended.mod', 'go.extended.sum', 'main.go'])
+const topLevelInputs = new Set(['LICENSE', '.github/solovey-sources.json', '.node-version', 'go.mod', 'go.sum', 'go.extended.mod', 'go.extended.sum', 'main.go'])
 
 const targetBuildScripts = new Set([
   'scripts/build-linux-target.sh',
   'scripts/core-provider-build.mjs',
   'scripts/core-source-provenance.mjs',
+  'scripts/source-references.mjs',
   'scripts/extended-integration-provenance.mjs',
   'scripts/check-frontend-profile.mjs',
   'scripts/component-frontend-manifest.mjs',

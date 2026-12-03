@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "references": {
+    "extended-core.fetchModule": "github.com/MalenkiySolovey/sing-box-extended",
+    "extended-core.module": "github.com/sagernet/sing-box",
+    "extended-core.upstream": "https://github.com/shtorm-7/sing-box-extended",
+    "extended-core.web": "https://github.com/MalenkiySolovey/sing-box-extended",
+    "official-core.fetchModule": "github.com/MalenkiySolovey/sing-box",
+    "official-core.module": "github.com/sagernet/sing-box",
+    "official-core.upstream": "https://github.com/SagerNet/sing-box",
+    "official-core.web": "https://github.com/MalenkiySolovey/sing-box",
+    "product.image": "ghcr.io/malenkiysolovey/solovey-ui",
+    "product.web": "https://github.com/MalenkiySolovey/solovey-ui",
+    "sing-anytls.fetchModule": "github.com/MalenkiySolovey/sing-anytls",
+    "sing-anytls.module": "github.com/anytls/sing-anytls",
+    "sing-anytls.upstream": "https://github.com/anytls/sing-anytls",
+    "sing-anytls.web": "https://github.com/MalenkiySolovey/sing-anytls",
+    "sing-quic.fetchModule": "github.com/MalenkiySolovey/sing-quic",
+    "sing-quic.module": "github.com/sagernet/sing-quic",
+    "sing-quic.upstream": "https://github.com/SagerNet/sing-quic",
+    "sing-quic.web": "https://github.com/MalenkiySolovey/sing-quic",
+    "sing.fetchModule": "github.com/MalenkiySolovey/sing",
+    "sing.module": "github.com/sagernet/sing",
+    "sing.upstream": "https://github.com/shtorm-7/sing",
+    "sing.web": "https://github.com/MalenkiySolovey/sing"
+  },
+  "registryProjectionSHA256": "8ad4a975547757a8be39d80d5e980411968ae14cb96e8919e96c98f4a8da4251"
+}

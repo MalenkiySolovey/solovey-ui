@@ -6,8 +6,8 @@ Panel keeps no editable engine patch payload. Generated `git format-patch` files
 may be used for contribution, review or source disclosure outside this source tree.
 
 Provider authorities remain Official (`SagerNet/sing-box`) and Extended
-(`shtorm-7/sing-box-extended`). Their copies are respectively
-`MalenkiySolovey/sing-box` and `MalenkiySolovey/sing-box-extended`.
+(`shtorm-7/sing-box-extended`). Their copy locations are `official-core.web`
+and `extended-core.web` in the [source projection](../../.github/solovey-sources.json).
 `sing-quic` has `SagerNet/sing-quic` authority. The existing AnyTLS library copy
 has `anytls/sing-anytls` authority. Copies provide availability, reproducible
 builds, development and temporary minimal integration queues.
@@ -48,6 +48,15 @@ unchanged module/checksum pins. Extended's new copy pseudo-version begins
 `v0.0.0` because that repository has no version tags; its runtime semantic
 baseline remains Shtorm 1.14.3 / v1.14.3-extended-2.7.3. A Go pseudo-version is
 source resolution metadata and does not create a product version or release.
+
+The projection is a checked-in digest pin generated using the Solovey
+source registry. It selects locations only: the upstream `module` is not the
+maintained copy's `fetchModule` used after `replace`. Docker and OpenWrt build
+inputs include the projection explicitly; neither has to fetch the registry.
+When a copy moves, regenerate the projection and update the affected literal
+paths and Go locks together. Resolve and authenticate the Go artifacts at the
+new path before updating the manifests; an old checksum entry is not evidence
+for another module path. Leave historical manifests and releases unchanged.
 
 See [repository topology](../../docs/CORE_REPOSITORY_TOPOLOGY.md) for the canonical
 core-owned baseline, patch audit and update-procedure links.

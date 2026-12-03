@@ -13,7 +13,8 @@ COPY deploy/dependencies/sing-quic-integration.json ./deploy/dependencies/
 COPY deploy/dependencies/sing-box-ssm-integration.json ./deploy/dependencies/
 COPY deploy/dependencies/sing-anytls-integration.json ./deploy/dependencies/
 COPY deploy/dependencies/solovey-backend-source.json ./deploy/dependencies/
-COPY scripts/core-source-provenance.mjs ./scripts/
+COPY .github/solovey-sources.json ./.github/
+COPY scripts/core-source-provenance.mjs scripts/source-references.mjs ./scripts/
 COPY scripts/quic-integration-provenance.mjs ./scripts/
 COPY scripts/ssm-integration-provenance.mjs ./scripts/
 COPY scripts/anytls-integration-provenance.mjs ./scripts/

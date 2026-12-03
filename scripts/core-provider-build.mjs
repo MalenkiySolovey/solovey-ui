@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { readSourceProjection } from './source-references.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const engineModule='github.com/sagernet/sing-box'
@@ -45,6 +46,12 @@ export function resolveBuildPlan({provider,baseTags='',repoRoot=root}={}) {
   if(tags.some(tag => !/^[a-zA-Z0-9_]+$/.test(tag)))throw Error('Invalid base build tag')
   if(tags.includes('shtorm_extended') && !flavor.buildTags.includes('shtorm_extended')) {
     throw Error('Native ABI tag contradicts the selected provider')
+  }
+  const {core}=readSourceProjection(repoRoot)
+  const expected=core[provider==='sing-box' ? 'official-core' : 'extended-core']
+  if(expected.module!==engineModule || source.upstreamRepository!==expected.upstream ||
+    source.sourceRepository!==expected.web || source.module!==expected.fetchModule) {
+    throw Error('Provider source addresses differ from the pinned projection')
   }
   const modPath=path.join(repoRoot,flavor.modFile)
   const mod=JSON.parse(execFileSync('go',['mod','edit','-json',modPath],{cwd:repoRoot,encoding:'utf8',windowsHide:true}))

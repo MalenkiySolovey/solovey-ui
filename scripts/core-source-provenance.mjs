@@ -6,16 +6,10 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readSourceProjection } from './source-references.mjs'
 
 const sha = value => createHash('sha256').update(value).digest('hex')
 const commit = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value)
-const topologies = new Map([
-  ['https://github.com/SagerNet/sing-box', 'https://github.com/MalenkiySolovey/sing-box'],
-  ['https://github.com/shtorm-7/sing-box-extended', 'https://github.com/MalenkiySolovey/sing-box-extended'],
-  ['https://github.com/SagerNet/sing-quic', 'https://github.com/MalenkiySolovey/sing-quic'],
-  ['https://github.com/anytls/sing-anytls', 'https://github.com/MalenkiySolovey/sing-anytls'],
-  ['https://github.com/shtorm-7/sing', 'https://github.com/MalenkiySolovey/sing'],
-])
 const git = (cwd, ...args) => execFileSync('git', ['-c', `safe.directory=${path.resolve(cwd)}`, '-C', cwd, ...args], {
   encoding: 'utf8', windowsHide: true, maxBuffer: 16 << 20, stdio: ['ignore', 'pipe', 'pipe'],
   timeout: 180000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
@@ -29,9 +23,10 @@ export function verifySeriesMetadata(source) {
   const { original, replacement, patchSeries: series } = source
   assert.ok(!Object.hasOwn(source, 'patch'), 'Panel patch payload metadata is forbidden')
   assert.equal(source.copyRole, 'mirror/cache/development', 'core copy role differs')
-  assert.ok(topologies.has(original.repository), 'core source authority differs')
-  assert.equal(replacement.repository, topologies.get(original.repository), 'core copy responsibility differs')
-  assert.equal(replacement.module, replacement.repository.replace('https://', ''), 'copy module differs')
+  const topology = Object.values(readSourceProjection().core).find(item => item.upstream === original.repository)
+  assert.ok(topology && original.module === topology.module, 'core source authority differs')
+  assert.equal(replacement.repository, topology.web, 'core copy responsibility differs')
+  assert.equal(replacement.module, topology.fetchModule, 'copy module differs')
   assert.ok(commit(original.commit) && commit(replacement.commit), 'core commit differs')
   assert.ok(replacement.version.endsWith(`-${replacement.commit.slice(0, 12)}`), 'copy commit/version mismatch')
   assert.equal(series?.format, 'linear-git-commits/v1', 'canonical core series missing')

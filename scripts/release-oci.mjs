@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { resolveProviderSource } from './core-provider-build.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
 export function releaseOCIFlavor(provider = 'sing-box') {
   const resolved = resolveProviderSource({ provider })
@@ -14,12 +15,19 @@ export function releaseOCIIdentity(tag, sourceVersion, revision) {
     throw new Error('OCI release tag must equal the valid source version with a v prefix')
   }
   if (!/^[a-f0-9]{40}$/.test(revision ?? '')) throw new Error('OCI release revision must be the exact source commit')
-  return { version: tag, commit: revision, source: 'https://github.com/MalenkiySolovey/solovey-ui' }
+  return { version: tag, commit: revision, source: readSourceProjection().product.web }
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   try {
     const identity = releaseOCIIdentity(process.argv[2], fs.readFileSync('config/identity/version', 'utf8').trim(), process.argv[3])
+    if (process.env.GITHUB_ACTIONS === 'true') {
+      const { repository, image } = readSourceProjection().product
+      if (process.env.GITHUB_REPOSITORY?.toLowerCase() !== repository.toLowerCase() ||
+          process.env.IMAGE_NAME?.toLowerCase() !== image) {
+        throw new Error('OCI workflow repository or image differs from the pinned Product projection')
+      }
+    }
     if (process.argv[4] !== undefined) Object.assign(identity, releaseOCIFlavor(process.argv[4]))
     for (const [key, value] of Object.entries(identity)) console.log(`${key}=${value}`)
   } catch (error) {

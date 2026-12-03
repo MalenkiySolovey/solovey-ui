@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { patchSeriesIdentity, verifyGitSeries, verifySeriesMetadata } from './core-source-provenance.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
 test('Product contains only the owned firewall4 package patches, never Core patch payloads', () => {
   const files=execFileSync('git',['ls-files','-z','--','*.patch'],{encoding:'utf8'}).split('\0').filter(Boolean)
@@ -74,7 +75,8 @@ test('Git verification rejects forged trees, omitted commits and changed authori
   const base=make('source.txt','upstream\n'),upstreamTree=git('rev-parse','HEAD^{tree}')
   const correction=make('source.txt','upstream\nrequired correction\n')
   const head=make('policy.txt','core owns this correction\n'),patchedTree=git('rev-parse','HEAD^{tree}')
-  const source={original:{repository:'https://github.com/shtorm-7/sing-box-extended',commit:base},replacement:{repository:'https://github.com/MalenkiySolovey/sing-box-extended',module:'github.com/MalenkiySolovey/sing-box-extended',commit:head,version:'v0.0.0-20261025185415-'+head.slice(0,12)},copyRole:'mirror/cache/development',patchSeries:{format:'linear-git-commits/v1',base,upstreamTree,patchedTree,pristineRef:'refs/heads/mirror/extended',branch:'solovey/extended-patches',commits:[correction,head],patchCommits:[correction],patchCount:1}}
+  const {core}=readSourceProjection(),extended=core['extended-core']
+  const source={original:{repository:extended.upstream,module:extended.module,commit:base},replacement:{repository:extended.web,module:extended.fetchModule,commit:head,version:'v0.0.0-20261025185415-'+head.slice(0,12)},copyRole:'mirror/cache/development',patchSeries:{format:'linear-git-commits/v1',base,upstreamTree,patchedTree,pristineRef:'refs/heads/mirror/extended',branch:'solovey/extended-patches',commits:[correction,head],patchCommits:[correction],patchCount:1}}
   source.patchSeries.identity=patchSeriesIdentity(source.patchSeries)
   assert.equal(verifyGitSeries(source,directory).status,'PASS')
   for(const mutate of [
@@ -82,7 +84,9 @@ test('Git verification rejects forged trees, omitted commits and changed authori
     value=>{value.patchSeries.patchedTree=upstreamTree},
     value=>{value.patchSeries.commits=[head];value.patchSeries.patchCommits=[];value.patchSeries.patchCount=0},
     value=>{value.original.repository='https://github.com/deposist/sing-box-extended'},
-    value=>{value.replacement.repository='https://github.com/MalenkiySolovey/sing-box'},
+    value=>{value.original.module=extended.fetchModule},
+    value=>{value.replacement.repository=core['official-core'].web},
+    value=>{value.replacement.module=extended.module},
     value=>{value.patch={file:'duplicated-engine.patch'}},
   ]){
     const changed=structuredClone(source);mutate(changed)
