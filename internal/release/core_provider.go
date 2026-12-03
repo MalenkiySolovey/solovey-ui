@@ -18,14 +18,19 @@ var sourceCommit = regexp.MustCompile(`^[a-f0-9]{40}$`)
 var buildTag = regexp.MustCompile(`^[A-Za-z0-9_]+$`)
 var arm64Level = regexp.MustCompile(`^v(?:8\.[0-9]|9\.[0-5])(?:,lse)?(?:,crypto)?$`)
 
+// This original namespace is needed to read previously signed manifests. It
+// does not select a source for builds or rewrite the recorded module identity.
+const (
+	legacyOfficialCoreCopy = "https://github.com/MalenkiySolovey/sing-box"
+	legacyExtendedCoreCopy = "https://github.com/MalenkiySolovey/sing-box-extended"
+)
+
 func ValidateCoreProviderSource(source CoreProviderSource) error {
-	name, upstream := "Official", "https://github.com/SagerNet/sing-box"
-	copyRepository := "https://github.com/MalenkiySolovey/sing-box"
+	name, upstream, copyRepository, legacyCopy := "Official", officialCoreUpstream, officialCoreCopy, legacyOfficialCoreCopy
 	switch source.ID {
 	case "sing-box":
 	case "shtorm-extended":
-		name, upstream = "Shtorm Extended", "https://github.com/shtorm-7/sing-box-extended"
-		copyRepository = "https://github.com/MalenkiySolovey/sing-box-extended"
+		name, upstream, copyRepository, legacyCopy = "Shtorm Extended", extendedCoreUpstream, extendedCoreCopy, legacyExtendedCoreCopy
 	default:
 		return errors.New("release core provider is unsupported")
 	}
@@ -33,8 +38,8 @@ func ValidateCoreProviderSource(source CoreProviderSource) error {
 		!version.MatchString(strings.TrimPrefix(source.ProviderVersion, "v")) ||
 		!version.MatchString(source.RuntimeSemanticVersion) || !sourceCommit.MatchString(source.SourceRevision) ||
 		!sourceCommit.MatchString(source.UpstreamRevision) ||
-		!oneOf(source.UpstreamRepository, upstream, "https://github.com/SagerNet/sing-box") ||
-		!oneOf(source.SourceRepository, upstream, copyRepository) ||
+		!oneOf(source.UpstreamRepository, upstream, officialCoreUpstream) ||
+		!oneOf(source.SourceRepository, upstream, copyRepository, legacyCopy) ||
 		source.Module != strings.TrimPrefix(source.SourceRepository, "https://") {
 		return errors.New("release core provider source identity is invalid")
 	}

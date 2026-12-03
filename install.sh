@@ -23,7 +23,7 @@ fi
 
 APP_NAME="solovey-ui"
 SERVICE_NAME="solovey-ui"
-REPO="${SOLOVEY_UI_REPO:-MalenkiySolovey/solovey-ui}"
+REPO="${SOLOVEY_UI_REPO:-MalenkiySolovey/solovey-ui}" # solovey:source-default
 
 INSTALL_DIR="${SOLOVEY_UI_INSTALL_DIR:-/usr/local/${APP_NAME}}"
 RELEASES_DIR="${INSTALL_DIR}/releases"

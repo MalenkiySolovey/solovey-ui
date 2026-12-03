@@ -6,6 +6,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { resolveBuildPlan } from './core-provider-build.mjs'
 import { createSourceFingerprint, materializeSource, verifySourceFingerprint } from './openwrt-package-source-fingerprint.mjs'
+import { planReleaseDefaults } from './release-source-defaults.mjs'
 import { readSourceProjection, sourceProjectionPath, validateSourceProjection } from './source-references.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -80,4 +81,44 @@ test('the OpenWrt snapshot materializes and fingerprints the projection and its 
   assert.equal(verifySourceFingerprint(manifest, snapshot), true)
   fs.appendFileSync(path.join(snapshot, sourceProjectionPath), ' ')
   assert.throws(() => verifySourceFingerprint(manifest, snapshot), /source input content mismatch/)
+})
+
+test('distribution defaults are current and regenerate only projected addresses', t => {
+  assert.deepEqual(planReleaseDefaults().map(change => change.file), [])
+  const { source } = fixture(t)
+  const shell = ['install.sh', 'solovey-ui.sh', 'scripts/server-smoke-debian.sh']
+  const generatedGo = 'internal/release/source_defaults_generated.go'
+  for (const file of [...shell, generatedGo]) {
+    const target = path.join(source, file)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.copyFileSync(new URL(file, root), target)
+  }
+  const owner = 'ExampleNewOwner'
+  const references = { ...pin.references,
+    'product.web': `https://github.com/${owner}/solovey-ui`,
+    'product.image': `ghcr.io/${owner.toLowerCase()}/solovey-ui`,
+    'official-core.web': `https://github.com/${owner}/sing-box`,
+    'official-core.fetchModule': `github.com/${owner}/sing-box`,
+  }
+  fs.writeFileSync(path.join(source, sourceProjectionPath), JSON.stringify(seal(references)))
+  const changes = planReleaseDefaults(source)
+  assert.deepEqual(changes.map(change => change.file), [...shell, generatedGo])
+  for (const { file, current, expected } of changes) {
+    if (shell.includes(file)) {
+      const marker = ' # solovey:source-default'
+      const defaults = expected.split('\n').filter(line => line.endsWith(marker))
+      assert.equal(defaults.length, 1)
+      assert.ok(defaults[0].includes(`${owner}/solovey-ui`))
+      assert.ok(defaults[0].includes(file === 'solovey-ui.sh' ? '${SOLOVEY_UI_INSTALL_URL:-https://' : '${SOLOVEY_UI_REPO:-'))
+      assert.equal(expected.split('\n').filter(line => !line.endsWith(marker)).join('\n'),
+        current.split('\n').filter(line => !line.endsWith(marker)).join('\n'))
+    } else {
+      assert.ok(expected.includes(references['official-core.web']))
+      for (const field of ['official-core.upstream', 'extended-core.upstream', 'extended-core.web']) {
+        assert.ok(expected.includes(pin.references[field]))
+      }
+    }
+    fs.writeFileSync(path.join(source, file), expected)
+  }
+  assert.equal(planReleaseDefaults(source).length, 0)
 })

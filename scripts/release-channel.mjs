@@ -6,8 +6,9 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { validateReleaseSigning } from './release-preflight.mjs'
 import { canonicalReleaseManifest, providerSchema, verifyReleaseEnvelope } from './release-providers.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
-const repository = 'MalenkiySolovey/solovey-ui'
+const { product: { repository, web } } = readSourceProjection()
 const channel = 'main'
 const channelTag = 'channel-main'
 const envelopeName = 'solovey-ui-release.json'
@@ -102,7 +103,7 @@ function fetchPublic(tag, name, file) {
   assert.ok(name === envelopeName || name === checksumName, 'Only channel metadata may be downloaded here')
   execFileSync('curl', ['--disable', '--silent', '--show-error', '--fail', '--location', '--max-redirs', '3',
     '--proto', '=https', '--proto-redir', '=https', '--max-time', '25', '--max-filesize', String(maxEnvelopeBytes),
-    '--output', file, `https://github.com/${repository}/releases/download/${tag}/${name}`], { timeout: 30000 })
+    '--output', file, `${web}/releases/download/${tag}/${name}`], { timeout: 30000 })
 }
 
 async function run() {
@@ -114,6 +115,10 @@ async function run() {
   const signingPrivateKeyBase64 = process.env.SUI_RELEASE_SIGNING_PRIVATE_KEY_B64
   delete process.env.SUI_RELEASE_SIGNING_PRIVATE_KEY_B64
   assert.ok(inspector && directory && ['check', 'renew'].includes(mode), 'Usage: release-channel.mjs check|renew WORKDIR [STABLE_TAG]')
+  if (mode === 'renew') {
+    assert.ok(process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.GITHUB_REPOSITORY === repository &&
+      process.env.GITHUB_REF === 'refs/heads/main', 'Renewal is restricted to manual dispatch from canonical main')
+  }
 
   const immutable = releaseAt('latest')
   const live = releaseAt(`tags/${channelTag}`)
@@ -137,8 +142,6 @@ async function run() {
     return
   }
 
-  assert.ok(process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.GITHUB_REPOSITORY === repository &&
-    process.env.GITHUB_REF === 'refs/heads/main', 'Renewal is restricted to manual dispatch from canonical main')
   const runNumber = Number(process.env.GITHUB_RUN_NUMBER)
   const attempt = Number(process.env.GITHUB_RUN_ATTEMPT)
   assert.ok(Number.isSafeInteger(runNumber) && runNumber > 0 && Number.isSafeInteger(attempt) && attempt > 0 && attempt < 1000,

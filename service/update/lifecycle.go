@@ -275,16 +275,7 @@ func SharedLifecycle() *LifecycleManager { return lifecycleShared }
 
 func newSharedLifecycle() *LifecycleManager {
 	trust, _ := configupdate.ReleaseTrustStore()
-	sources := map[release.Channel]release.Source{
-		release.ChannelMain: {ID: "solovey-production-main", Origin: "https://github.com",
-			ManifestPath:       "/MalenkiySolovey/solovey-ui/releases/download/channel-main/solovey-ui-release.json",
-			ExpectedProvenance: "github-actions",
-			RedirectOrigins:    []string{"https://release-assets.githubusercontent.com"}},
-		release.ChannelBeta: {ID: "solovey-production-beta", Origin: "https://github.com",
-			ManifestPath:       "/MalenkiySolovey/solovey-ui/releases/download/channel-beta/solovey-ui-release.json",
-			ExpectedProvenance: "github-actions",
-			RedirectOrigins:    []string{"https://release-assets.githubusercontent.com"}},
-	}
+	sources := release.ProductionSources()
 	fetcher := release.Fetcher{}
 	brokerProvider := NewBrokerProvider(nil, fetcher, sources[release.ChannelMain])
 	brokerProvider.Sources = sources
