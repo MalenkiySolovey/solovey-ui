@@ -7,7 +7,7 @@ root_file="$RUNNER_TEMP/aviary-fixture-roots.b64"
 case "$FIXTURE_PHASE:$FIXTURE_VERSION" in
   stock:2026.5.1|bridge:2026.5.2-aviary.1|repaired-bridge:2026.5.2-aviary.1.1|canonical:2026.5.2-aviary.2) ;;
   repaired-bridge:2026.5.2-aviary.1.2|repaired-bridge:2026.5.2-aviary.1.3|repaired-bridge:2026.5.2-aviary.1.4|rollback-candidate:2026.5.2-aviary.4) ;;
-  repaired-bridge:2026.5.2-aviary.1.5|rollback-candidate:2026.5.2-aviary.5) ;;
+  repaired-bridge:2026.5.2-aviary.1.5|repaired-bridge:2026.5.2-aviary.1.6|rollback-candidate:2026.5.2-aviary.5) ;;
   *) exit 2 ;;
 esac
 test "$(git rev-parse HEAD)" = "$PRODUCT_SHA"

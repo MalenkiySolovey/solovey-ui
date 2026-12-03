@@ -20,11 +20,8 @@ jobs:
       matrix:
         include:
           - phase: repaired-bridge
-            commit: d9e0886c8bb0e46a47fcc11751b6ebb61c987c79
-            version: '2026.5.2-aviary.1.5'
-          - phase: rollback-candidate
-            commit: 4bc633c4ce7603a0a9180de399a8690ec1b8eae1
-            version: '2026.5.2-aviary.5'
+            commit: 1210536782777522bcff2ac796adb62ed44623e5
+            version: '2026.5.2-aviary.1.6'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
