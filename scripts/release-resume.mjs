@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { requireExternalCandidate, verifyCandidate } from './release-candidate.mjs'
+import { readCandidateOCIProduct, requireExternalCandidate, verifyCandidate } from './release-candidate.mjs'
 
 export function windowsRecoveryTargets(targets) {
   const extended = targets.extended?.windows ?? []
@@ -117,7 +117,9 @@ async function resume() {
   for (const [name, destination] of candidates) gh(['run', 'download', runID, '--repo', repository, '--name', name, '--dir', path.join(directory, destination)])
   const actual = await verifyCandidate(directory, { commit, tag, fingerprint, trustRootsBase64: process.env.SUI_RELEASE_TRUST_ROOTS_B64, openwrtVerifier: path.join(process.env.RUNNER_TEMP, 'release-openwrt.mjs') })
   assert.equal(actual.sequence, run.run_number * 1000 + run.run_attempt, 'retain the exact original issuance')
-  const image = repository.toLowerCase(), tokenResponse = await fetch(`https://ghcr.io/token?scope=repository:${image}:pull`, { signal: AbortSignal.timeout(30000) })
+  const { web: sourceRepository, image: registryImage } = await readCandidateOCIProduct()
+  const image = registryImage.slice('ghcr.io/'.length)
+  const tokenResponse = await fetch(`https://ghcr.io/token?scope=repository:${image}:pull`, { signal: AbortSignal.timeout(30000) })
   assert.ok(tokenResponse.ok); const { token } = await tokenResponse.json()
   async function registry(kind, ref) {
     const response = await fetch(`https://ghcr.io/v2/${image}/${kind}/${ref}`, { headers: {
@@ -147,11 +149,11 @@ async function resume() {
       assert.equal(config.value.architecture, item.platform.architecture); assert.equal(config.value.os, 'linux')
       assert.equal(config.value.config.Labels['org.opencontainers.image.revision'], commit)
       assert.equal(config.value.config.Labels['org.opencontainers.image.version'], tag)
-      assert.equal(config.value.config.Labels['org.opencontainers.image.source'], 'https://github.com/MalenkiySolovey/solovey-ui')
+      assert.equal(config.value.config.Labels['org.opencontainers.image.source'], sourceRepository)
       if (targets.extended?.docker?.length) {
         assert.equal(config.value.config.Labels['io.solovey.core-provider'], provider)
         for (const [key, value] of Object.entries({ 'io.solovey.core-provider': provider, 'org.opencontainers.image.version': tag,
-          'org.opencontainers.image.revision': commit, 'org.opencontainers.image.source': 'https://github.com/MalenkiySolovey/solovey-ui' })) {
+          'org.opencontainers.image.revision': commit, 'org.opencontainers.image.source': sourceRepository })) {
           assert.equal(index.value.annotations[key], value)
           assert.equal(manifest.value.annotations[key], value)
         }
@@ -161,7 +163,7 @@ async function resume() {
     registryBindings.push({ provider, suffix, digest: index.digest, producerDigests })
   }
   const receipt = { schema: 'solovey.release-recovery/v1', repository, sourceRun: { id: run.id, number: run.run_number, attempt: run.run_attempt, event: run.event, head: run.head_sha }, ...actual, retainedArtifacts: retained,
-    registryDigest: registryBindings[0].digest, producerDigests: registryBindings[0].producerDigests, registryBindings }
+    registryImage, registryDigest: registryBindings[0].digest, producerDigests: registryBindings[0].producerDigests, registryBindings }
   const receiptDir = path.join(process.env.RUNNER_TEMP, 'release-recovery-receipt')
   fs.mkdirSync(receiptDir, { recursive: true }); fs.writeFileSync(path.join(receiptDir, 'RECOVERY_RECEIPT.json'), JSON.stringify(receipt, null, 2) + '\n')
   console.log(JSON.stringify({ resumedRun: run.id, productCommit: commit, sourceFingerprint: fingerprint, signedSequence: actual.sequence, envelopeSHA256: actual.envelopeSHA256, assetCount: actual.assets.length, registryBindings, status: 'PASS' }))

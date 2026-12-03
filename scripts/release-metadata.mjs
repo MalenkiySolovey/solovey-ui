@@ -15,6 +15,7 @@ import { verifySeriesMetadata } from './core-source-provenance.mjs'
 import { readSourceLock, prepareComponentSources, verifyModuleSource } from './component-source-inputs.mjs'
 import { prepareBackendSource, verifyBackendModuleSource, backendSourceProperties, readBackendSourceLock, validateBackendSourceLock } from './backend-source-inputs.mjs'
 import { deriveProductComposition, verifyComposition } from './release-composition.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
 export function frontendSourceProperties(pin) {
   return Object.entries({sourceRepository:pin.source.repo,sourceCommit:pin.source.commit,sourceTree:pin.source.tree,sourceFilesSHA256:pin.source.filesSHA256,sourceArchiveSHA256:pin.sourceArchive.sha256,frontendInputSHA256:pin.input.manifestSHA256,frontendArtifacts:JSON.stringify(pin.profiles),packageLockSHA256:pin.toolchain.packageLockSHA256}).map(([name,value])=>({name:'solovey:'+name,value}))
@@ -472,6 +473,7 @@ export async function verifyMetadata(directory, commit) {
   }
   const p = json(path.join(directory, 'solovey-ui-provenance.json'))
   assert.equal(p.source.commit, commit)
+  assert.equal(p.source.repository, readSourceProjection().product.web, 'release source repository differs from its projection')
   assert.equal(p.source.tree, run('git', ['rev-parse', `${commit}^{tree}`]).trim())
   assert.equal(p.source.fingerprint, run(process.execPath, ['scripts/release-source.mjs', process.cwd()]).trim())
   assert.equal(p.schema, 'solovey.release-provenance/v1')
@@ -522,6 +524,7 @@ async function produce(directory, commit) {
   const tree = run('git', ['rev-parse', 'HEAD^{tree}']).trim()
   const timestamp = run('git', ['show', '-s', '--format=%cI', commit]).trim()
   const version = fs.readFileSync('config/identity/version', 'utf8').trim()
+  const sourceRepository = readSourceProjection(root).product.web
   const fingerprint = run(process.execPath, ['scripts/release-source.mjs', root]).trim()
   const composition = await deriveProductComposition(commit, root)
   const integrations = ['sing-box-ssm', 'sing-quic', 'sing-anytls'].map(name => json(`deploy/dependencies/${name}-integration.json`))
@@ -716,7 +719,7 @@ async function produce(directory, commit) {
     }
     const subjects = []
     for (const name of metadataNames.filter(n => n !== 'solovey-ui-provenance.json')) subjects.push({ name, sha256: await digestFile(path.join(directory, name)), size: fs.statSync(path.join(directory, name)).size })
-    writeJSON(path.join(directory, 'solovey-ui-provenance.json'), { schema: 'solovey.release-provenance/v1', version, source: { repository: 'https://github.com/MalenkiySolovey/solovey-ui', commit, tree, fingerprint }, officialSemanticBaseline: integrations[0].semanticBaseline, officialByteIdentical: false, integrations, extendedIntegration,
+    writeJSON(path.join(directory, 'solovey-ui-provenance.json'), { schema: 'solovey.release-provenance/v1', version, source: { repository: sourceRepository, commit, tree, fingerprint }, officialSemanticBaseline: integrations[0].semanticBaseline, officialByteIdentical: false, integrations, extendedIntegration,
       coreProviders: inventory.providers.map(({ dependencies, ...provider }) => provider), nativeSource: native, componentInputs, backendInput, frontendInput, composition, toolchain: { go: run('go', ['version']).trim(), node: process.version, npm: run('npm', ['--version']).trim() }, builder: '.github/workflows/release.yml:release-metadata; scripts/release-metadata.mjs', inventory: { goModules: inventory.modules.length, goModulesByProvider: Object.fromEntries(inventory.providers.map(item => [item.id, item.moduleCount])), npmPackages: npmSources.size, nativeSourceSnapshots: 1, dependencyNotices: noticeRecords.length }, compatibility: json('scripts/release-compatibility.json'), subjects })
     for (const name of metadataNames) fs.writeFileSync(path.join(directory, `${name}.sha256`), `${await digestFile(path.join(directory, name))}  ${name}\n`)
     assert.equal(run(process.execPath, ['scripts/release-source.mjs', root]).trim(), fingerprint, 'producer changed frozen source')

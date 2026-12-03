@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { candidatePanelInventory, requireExternalCandidate, verifyArchiveBuildInfo, verifyCandidate, verifyRecoveryBinding } from './release-candidate.mjs'
+import { candidatePanelInventory, readCandidateOCIProduct, requireExternalCandidate, verifyArchiveBuildInfo, verifyCandidate, verifyRecoveryBinding } from './release-candidate.mjs'
 
 test('Windows archive admission binds its emitted commit and fingerprint without a Linux-only tree field', () => {
   const identity = { commit: 'a'.repeat(40), tree: 'b'.repeat(40), fingerprint: 'c'.repeat(64), tag: 'v2026.5.0' }
@@ -49,6 +50,38 @@ test('new recovery orchestration retains old Official-only products and uses v2 
   assert.equal(current.providerAware, true)
   assert.deepEqual(current.panels, policy.linuxPanelArtifacts())
   await assert.rejects(candidatePanelInventory({ schema: 'unknown' }, targets, () => policy), /unsupported product release schema/)
+})
+
+test('recovery uses the exact Product checkout for OCI source and package, including pre-projection releases', async t => {
+  const parent = fs.realpathSync.native(os.tmpdir())
+  const checkout = fs.mkdtempSync(path.join(parent, 'release-oci-candidate-'))
+  t.after(() => {
+    const actual = fs.realpathSync.native(checkout)
+    assert.equal(path.dirname(actual), parent)
+    assert.ok(path.basename(actual).startsWith('release-oci-candidate-'))
+    fs.rmSync(actual, { recursive: true, force: true })
+  })
+  assert.deepEqual(await readCandidateOCIProduct(checkout), {
+    web: 'https://github.com/MalenkiySolovey/solovey-ui', image: 'ghcr.io/malenkiysolovey/solovey-ui',
+  })
+
+  const projection = new URL('../.github/solovey-sources.json', import.meta.url)
+  const { version, references } = JSON.parse(fs.readFileSync(projection, 'utf8'))
+  const web = 'https://github.com/ExampleNewOwner/solovey-ui', image = 'ghcr.io/examplenewowner/solovey-ui'
+  Object.assign(references, { 'product.web': web, 'product.image': image })
+  const payload = { version, references }
+  const registryProjectionSHA256 = createHash('sha256').update(JSON.stringify(payload)).digest('hex')
+  fs.mkdirSync(path.join(checkout, '.github'))
+  const filename = path.join(checkout, '.github/solovey-sources.json')
+  fs.writeFileSync(filename, JSON.stringify({ ...payload, registryProjectionSHA256 }))
+  // The orchestrator runs from another directory; the loader comes from the exact candidate.
+  await assert.rejects(readCandidateOCIProduct(checkout), /Cannot find module/)
+  fs.mkdirSync(path.join(checkout, 'scripts'))
+  fs.copyFileSync(new URL('./source-references.mjs', import.meta.url), path.join(checkout, 'scripts/source-references.mjs'))
+  assert.deepEqual(await readCandidateOCIProduct(checkout), { web, image })
+  references['product.web'] = 'https://github.com/NotThePinnedOwner/solovey-ui'
+  fs.writeFileSync(filename, JSON.stringify({ ...payload, registryProjectionSHA256 }))
+  await assert.rejects(readCandidateOCIProduct(checkout), /projection digest drift/)
 })
 
 test('candidate staging cannot pollute the immutable source inventory or hide unknown source inputs', t => {
