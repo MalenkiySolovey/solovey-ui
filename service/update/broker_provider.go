@@ -517,6 +517,10 @@ func (p *BrokerProvider) Activate(ctx context.Context, operation model.UpdateOpe
 	if result.ProviderRevision != contract.ProviderRevision || result.ActiveSequence != operation.Sequence || result.ActiveDigest != operation.ManifestDigest {
 		return ErrRevisionMismatch
 	}
+	if result.RestartRequired {
+		// The broker has rotated its client manifest to the new generation.
+		return ErrRestartPending
+	}
 	return nil
 }
 
