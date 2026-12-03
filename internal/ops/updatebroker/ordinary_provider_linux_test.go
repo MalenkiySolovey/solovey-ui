@@ -281,9 +281,7 @@ func testOrdinaryUpdateActualLifecycle(t *testing.T, installer, priorMaintenance
 			t.Fatal("ordinary runtime could not verify its unchanged provider", err)
 		}
 	}
-	if _, err := host.rollback(t.Context(), envelope(RollbackRequestV1{Release: identity, RollbackRef: checkpoint.RollbackRef, ReasonCode: "qualification"}), peerFor(releaseDirectoryName(identity))); err != nil {
-		t.Fatal("ordinary rollback failed", err)
-	}
+	verifyDatabaseRollback(t, host, op, identity)
 	state, err = host.loadState()
 	if err != nil || state.ActiveRelease != previousName || state.MaxActivatedSequence != identity.Sequence || !priorMaintenance && !host.legacyAutoVerificationAllowed(state) {
 		t.Fatal("rollback lost provider or anti-rollback evidence", err)

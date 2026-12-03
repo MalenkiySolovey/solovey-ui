@@ -24,6 +24,7 @@ import (
 	versionpolicy "github.com/AviaryDevs/solovey-ui/config/versionpolicy"
 	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
 	"github.com/AviaryDevs/solovey-ui/cronjob/scheduler"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 	"github.com/AviaryDevs/solovey-ui/database/migration"
 	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	deploymentdomain "github.com/AviaryDevs/solovey-ui/internal/deployment"
@@ -81,6 +82,9 @@ func (a *APP) Init() (err error) {
 	a.initLog()
 
 	databasePath := configstorage.GetDBPath()
+	if err := backup.ResumeSignedRollback(databasePath); err != nil {
+		return err
+	}
 	if err := restorestate.Recover(databasePath); err != nil {
 		return err
 	}

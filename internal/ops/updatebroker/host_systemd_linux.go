@@ -33,7 +33,7 @@ var (
 
 const (
 	defaultInboxRoot       = "/var/lib/solovey-ui-broker/update-inbox"
-	defaultReleaseRoot     = "/usr/local/solovey-ui/releases"
+	defaultReleaseRoot     = NativeReleaseRoot
 	defaultStatePath       = "/var/lib/solovey-ui-broker/update-state.json"
 	defaultManifest        = "/etc/solovey-ui/broker-clients.json"
 	maxResumableInboxCount = 1
@@ -71,18 +71,19 @@ type diskState struct {
 }
 
 type Host struct {
-	InboxRoot     string
-	ReleaseRoot   string
-	StatePath     string
-	Manifest      string
-	Now           func() time.Time
-	Restart       func(panelPID int)
-	OwnerManifest func(context.Context, string, string) error
-	saveStateFn   func(diskState) error
-	atomicOps     updateAtomicOps
-	generationOps updateGenerationOps
-	inboxOps      updateInboxOps
-	maintenance   *nativeMaintenanceRuntime
+	InboxRoot             string
+	ReleaseRoot           string
+	StatePath             string
+	Manifest              string
+	Now                   func() time.Time
+	Restart               func(panelPID int)
+	OwnerManifest         func(context.Context, string, string) error
+	saveStateFn           func(diskState) error
+	atomicOps             updateAtomicOps
+	generationOps         updateGenerationOps
+	inboxOps              updateInboxOps
+	maintenance           *nativeMaintenanceRuntime
+	rollbackDBPathForTest string
 }
 
 func NewHost() *Host {
@@ -124,7 +125,8 @@ func (h *Host) observe(_ context.Context, _ broker.Request, peer broker.PeerIden
 		return nil, broker.Failure(broker.CodeExecution, "update state is unavailable")
 	}
 	managementReady := peer.PID > 0
-	verified := h.runningRelease(state.ActiveRelease, peer) && h.legacyAutoVerificationAllowed(state)
+	_, pending := h.loadDatabaseRollback()
+	verified := errors.Is(pending, os.ErrNotExist) && h.runningRelease(state.ActiveRelease, peer) && h.legacyAutoVerificationAllowed(state)
 	if verified {
 		if state.preparedRollbackMatches(state.PreparedRollbackOperationID, state.ActiveDigest, state.PreparedRollbackRef) {
 			state.promotePreparedRollback()
@@ -565,7 +567,20 @@ func (h *Host) rollback(ctx context.Context, envelope broker.Request, peer broke
 		request.RollbackRef != SemanticReference("rollback", envelope.OperationID, request.Release.ManifestDigest) || len(request.ReasonCode) > 96 {
 		return nil, broker.Failure(broker.CodeInvalidRequest, "update rollback request is invalid")
 	}
-	return h.rollbackCheckpoint(ctx, envelope.OperationID, request, peer)
+	if request.Database != nil {
+		return h.coordinateDatabaseRollback(ctx, envelope.OperationID, request, peer)
+	}
+	state, err := h.loadState()
+	if err != nil {
+		return nil, broker.Failure(broker.CodeRecoveryRequired, "ordinary rollback requires a durable database handoff")
+	}
+	if state.ProviderMaintenance.OperationID == envelope.OperationID {
+		if _, err := h.loadDatabaseRollback(); !errors.Is(err, os.ErrNotExist) {
+			return nil, broker.Failure(broker.CodeRecoveryRequired, "ordinary rollback handoff is pending")
+		}
+		return h.rollbackCheckpoint(ctx, envelope.OperationID, request, peer)
+	}
+	return nil, broker.Failure(broker.CodeRecoveryRequired, "ordinary rollback requires a durable database handoff")
 }
 
 // Both an authenticated rollback request and deadline recovery use this exact
@@ -611,11 +626,8 @@ func (h *Host) rollbackCheckpoint(ctx context.Context, operationID string, reque
 		return nil, broker.Failure(broker.CodeRecoveryRequired, "provider rollback shared broker is unavailable or changed")
 	}
 	previousRelease := state.ActiveRelease
-	restored := state
-	previousMaintenance := state.PreparedPriorMaintenance
-	restored.ActiveRelease, restored.ActiveSequence, restored.ActiveDigest = rollbackRelease, rollbackSequence, rollbackDigest
-	restored.ActiveLocalCheckpoint = rollbackLocal
-	if err := h.restoreOrdinaryProviderBinding(&restored, operationID); err != nil {
+	state, err = h.restoredRollbackState(state, operationID, preparedAuthority, rollbackRelease, rollbackSequence, rollbackDigest, rollbackLocal)
+	if err != nil {
 		return nil, broker.Failure(broker.CodeRecoveryRequired, "ordinary rollback provider could not be restored")
 	}
 	rollbackProfile, profileErr := releaseBinaryProfile(rollbackRoot)
@@ -623,22 +635,6 @@ func (h *Host) rollbackCheckpoint(ctx context.Context, operationID string, reque
 		profileErr != nil || h.OwnerManifest == nil || h.OwnerManifest(ctx, rollbackRoot, rollbackProfile) != nil {
 		h.restoreActivation(ctx, previousRelease)
 		return nil, broker.Failure(broker.CodeExecution, "update rollback could not be committed")
-	}
-	state = restored
-	if withProvider {
-		state.ProviderMaintenance.Phase = "ROLLED_BACK"
-	} else if preparedAuthority {
-		state.clearPreparedRollback()
-	} else {
-		state.clearRollback()
-	}
-	state.VerifiedSequence, state.VerifiedDigest, state.UpdatedAt = 0, "", h.Now().Unix()
-	if preparedAuthority && previousMaintenance != (providerMaintenanceState{}) {
-		state.OrdinaryUpdate = OrdinaryUpdateV1{}
-		state.ProviderMaintenance = previousMaintenance
-		// This restores historical A-to-P authority, not fresh runtime health.
-		// The calling lifecycle still verifies the restored running generation.
-		state.VerifiedSequence, state.VerifiedDigest = state.ActiveSequence, state.ActiveDigest
 	}
 	if err := h.saveState(state); err != nil {
 		if !updateAuthorityVisible(err) {
@@ -652,6 +648,29 @@ func (h *Host) rollbackCheckpoint(ctx context.Context, operationID string, reque
 	}
 	return RollbackResultV1{ProviderRevision: ProviderRevision, RolledBack: true, ActiveSequence: state.ActiveSequence,
 		ActiveDigest: state.ActiveDigest, ManagementReady: peer.PID > 0}, nil
+}
+
+func (h *Host) restoredRollbackState(state diskState, operationID string, prepared bool, name string, sequence uint64, digest string, local LocalGenerationCheckpointV1) (diskState, error) {
+	previousMaintenance := state.PreparedPriorMaintenance
+	state.ActiveRelease, state.ActiveSequence, state.ActiveDigest, state.ActiveLocalCheckpoint = name, sequence, digest, local
+	if err := h.restoreOrdinaryProviderBinding(&state, operationID); err != nil {
+		return diskState{}, err
+	}
+	if state.ProviderMaintenance != (providerMaintenanceState{}) {
+		state.ProviderMaintenance.Phase = "ROLLED_BACK"
+	} else if prepared {
+		state.clearPreparedRollback()
+	} else {
+		state.clearRollback()
+	}
+	state.VerifiedSequence, state.VerifiedDigest, state.UpdatedAt = 0, "", h.Now().Unix()
+	if prepared && previousMaintenance != (providerMaintenanceState{}) {
+		state.OrdinaryUpdate = OrdinaryUpdateV1{}
+		state.ProviderMaintenance = previousMaintenance
+		// This is historical A-to-P authority, not new runtime health.
+		state.VerifiedSequence, state.VerifiedDigest = state.ActiveSequence, state.ActiveDigest
+	}
+	return state, validateDiskState(state)
 }
 
 func (h *Host) operationInbox(operationID string, release ReleaseIdentityV1, create bool) (string, error) {

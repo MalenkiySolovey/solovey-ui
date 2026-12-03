@@ -45,9 +45,7 @@ func TestRollbackPreparedRollbackPreservesLiveAuthorityAcrossFailureAndRollback(
 		}
 		assertRollbackPreparedAndLiveAuthority(t, fixture.host, operationID, fixture.next, fixture.applied, fixture.predecessor)
 
-		if _, err := fixture.rollback(operationID, fixture.next); err != nil {
-			t.Fatal(err)
-		}
+		verifyDatabaseRollback(t, fixture.host, operationID, fixture.next)
 		state := fixture.load(t)
 		if state.ActiveSequence != fixture.applied.Sequence || state.ActiveDigest != fixture.applied.ManifestDigest ||
 			state.hasPreparedRollbackBinding() || !state.rollbackMatches("update-operation:rollback-applied-a", fixture.applied.ManifestDigest,
@@ -64,9 +62,7 @@ func TestRollbackPreparedRollbackPreservesLiveAuthorityAcrossFailureAndRollback(
 		if _, err := fixture.activate(operationID, fixture.next); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := fixture.rollback(operationID, fixture.next); err != nil {
-			t.Fatal(err)
-		}
+		verifyDatabaseRollback(t, fixture.host, operationID, fixture.next)
 		state := fixture.load(t)
 		if state.ActiveSequence != fixture.applied.Sequence || state.MaxActivatedSequence != fixture.next.Sequence ||
 			state.MaxActivatedDigest != fixture.next.ManifestDigest || !state.hasBoundRollback() || state.hasPreparedRollbackBinding() {
@@ -238,15 +234,6 @@ func (fixture *rollbackBrokerFixture) activate(operationID string, identity Rele
 		return nil, err
 	}
 	return fixture.host.activate(context.Background(), broker.Request{OperationID: operationID, Payload: payload, PayloadDigest: digest}, broker.PeerIdentity{PID: 42})
-}
-
-func (fixture *rollbackBrokerFixture) rollback(operationID string, identity ReleaseIdentityV1) (any, error) {
-	payload, digest, err := broker.MarshalPayload(RollbackRequestV1{Release: identity,
-		RollbackRef: SemanticReference("rollback", operationID, identity.ManifestDigest), ReasonCode: "rollback-test"})
-	if err != nil {
-		return nil, err
-	}
-	return fixture.host.rollback(context.Background(), broker.Request{OperationID: operationID, Payload: payload, PayloadDigest: digest}, broker.PeerIdentity{PID: 42})
 }
 
 func (fixture *rollbackBrokerFixture) load(t *testing.T) diskState {

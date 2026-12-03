@@ -342,13 +342,7 @@ func TestPublicationActivateAndRollbackExposeOneExactFullOrCoreGeneration(t *tes
 			}
 			assertPublicationAuthorityGeneration(t, host, ownerPath, targetIdentity)
 
-			rollbackPayload, rollbackDigest, err := broker.MarshalPayload(RollbackRequestV1{Release: targetIdentity, RollbackRef: rollbackRef, ReasonCode: "publication-test"})
-			if err != nil {
-				t.Fatal(err)
-			}
-			if _, err := host.rollback(context.Background(), broker.Request{OperationID: operationID, Payload: rollbackPayload, PayloadDigest: rollbackDigest}, broker.PeerIdentity{PID: 42}); err != nil {
-				t.Fatal(err)
-			}
+			verifyDatabaseRollback(t, host, operationID, targetIdentity)
 			assertPublicationAuthorityGeneration(t, host, ownerPath, oldIdentity)
 		})
 	}
