@@ -1,0 +1,11 @@
+[
+  {
+    "keyId": "aviary-fixture-20261203",
+    "publicKey": "wuuITRA4Qy3JjAKD8H+nCzU3WK8P3jtUllYf8HumL4o=",
+    "state": "ACTIVE",
+    "notBefore": 1796281359,
+    "notAfter": 1796713959,
+    "minSequence": 900001,
+    "maxSequence": 900003
+  }
+]
