@@ -124,6 +124,12 @@ func (h *Host) observe(_ context.Context, _ broker.Request, peer broker.PeerIden
 		return nil, broker.Failure(broker.CodeExecution, "update state is unavailable")
 	}
 	managementReady := peer.PID > 0
+	if state.hasBoundPreparedRollback() {
+		current, err := os.Readlink(filepath.Join(h.ReleaseRoot, "current"))
+		if err != nil || current != state.ActiveRelease {
+			return nil, broker.Failure(broker.CodeRecoveryRequired, "current release differs from its update checkpoint")
+		}
+	}
 	verified := h.runningRelease(state.ActiveRelease, peer) && h.legacyAutoVerificationAllowed(state)
 	if verified {
 		if state.preparedRollbackMatches(state.PreparedRollbackOperationID, state.ActiveDigest, state.PreparedRollbackRef) {
@@ -518,9 +524,12 @@ func (h *Host) verify(_ context.Context, envelope broker.Request, peer broker.Pe
 		verifyPreparedProvider(filepath.Join(h.ReleaseRoot, state.ActiveRelease), stored) != nil {
 		return nil, broker.Failure(broker.CodeRevision, "active release metadata changed")
 	}
+	verified := h.runningRelease(state.ActiveRelease, peer)
 	if state.OrdinaryUpdate != (OrdinaryUpdateV1{}) {
+		// An attested retiring peer may observe the new checkpoint before the
+		// manifest reload. Only test target runtime identity on the new peer.
 		if !state.OrdinaryUpdate.Matches(envelope.OperationID, stored) || request.ProviderHealth != nil ||
-			verifyOrdinaryProviderPeer(peer, stored.CoreProvider, stored) != nil {
+			verified && verifyOrdinaryProviderPeer(peer, stored.CoreProvider, stored) != nil {
 			return nil, broker.Failure(broker.CodeFence, "ordinary update runtime provider binding changed")
 		}
 	} else if stored.CoreProvider != (release.CoreProviderSource{}) {
@@ -532,7 +541,6 @@ func (h *Host) verify(_ context.Context, envelope broker.Request, peer broker.Pe
 	} else if request.ProviderHealth != nil {
 		return nil, broker.Failure(broker.CodeInvalidRequest, "legacy verification cannot carry provider health claims")
 	}
-	verified := h.runningRelease(state.ActiveRelease, peer)
 	healthRevision := "restart-pending"
 	if verified {
 		if preparedAuthority {
