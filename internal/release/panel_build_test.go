@@ -71,6 +71,75 @@ func TestPanelBuildObservationBindsBothProviderABIsAndProfiles(t *testing.T) {
 	}
 }
 
+func TestNamespaceBridgeBindsBothExactProviderCopiesAndProductModules(t *testing.T) {
+	for _, tc := range []struct{ provider, copy, wrongCopy string }{
+		{"sing-box", "github.com/AviaryDevs/sing-box", "github.com/AviaryDevs/sing-box-extended"},
+		{"shtorm-extended", "github.com/AviaryDevs/sing-box-extended", "github.com/AviaryDevs/sing-box"},
+	} {
+		t.Run(tc.provider, func(t *testing.T) {
+			legacy, oldSource := panelBuildFixture(t, tc.provider)
+			if _, err := inspectPanelBuild(legacy, oldSource); err != nil {
+				t.Fatalf("legacy binary and exact source rejected: %v", err)
+			}
+			canonical, source := panelBuildFixture(t, tc.provider)
+			source.Module, source.SourceRepository = tc.copy, "https://"+tc.copy
+			canonical.Deps[0].Path = aviaryPanelModule
+			canonical.Deps[1].Replace.Path = tc.copy
+			if observed, err := inspectPanelBuild(canonical, source); err != nil || observed.CoreProvider != source {
+				t.Fatalf("canonical dependency form or signed source changed: %+v, %v", observed, err)
+			}
+			wrongSum := source
+			wrongSum.ModuleSum = "h1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+			for _, invalid := range []CoreProviderSource{oldSource, wrongSum} {
+				if _, err := inspectPanelBuild(canonical, invalid); err == nil {
+					t.Fatal("canonical executable admitted with a different signed Core tuple")
+				}
+			}
+			canonical.Path = aviaryPanelModule
+			canonical.Main, canonical.Deps = *canonical.Deps[0], canonical.Deps[1:]
+			if observed, err := inspectPanelBuild(canonical, source); err != nil || observed.CoreProvider != source {
+				t.Fatalf("canonical main module form rejected: %+v, %v", observed, err)
+			}
+			for _, invalid := range []string{tc.wrongCopy, strings.Replace(tc.copy, "/AviaryDevs/", "/Unrelated/", 1)} {
+				wrong := source
+				wrong.Module, wrong.SourceRepository = invalid, "https://"+invalid
+				canonical.Deps[0].Replace.Path = invalid
+				if _, err := inspectPanelBuild(canonical, wrong); err == nil {
+					t.Fatalf("unapproved provider copy admitted: %s", invalid)
+				}
+			}
+		})
+	}
+}
+
+func TestNamespaceBridgeRejectsAmbiguousProductIdentity(t *testing.T) {
+	for name, mutate := range map[string]func(*debug.BuildInfo){
+		"legacy and canonical deps": func(info *debug.BuildInfo) {
+			info.Deps = append(info.Deps, &debug.Module{Path: aviaryPanelModule, Version: "(devel)"})
+		},
+		"legacy dep and canonical main": func(info *debug.BuildInfo) {
+			info.Main = debug.Module{Path: aviaryPanelModule, Version: "(devel)"}
+		},
+		"canonical executable and legacy dep": func(info *debug.BuildInfo) {
+			info.Path = aviaryPanelModule
+		},
+		"unknown namespace": func(info *debug.BuildInfo) {
+			info.Deps[0].Path = "github.com/Unrelated/solovey-ui"
+		},
+		"replaced canonical main": func(info *debug.BuildInfo) {
+			info.Main = debug.Module{Path: aviaryPanelModule, Version: "(devel)", Replace: &debug.Module{Path: "local"}}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			info, source := panelBuildFixture(t, "sing-box")
+			mutate(info)
+			if _, err := inspectPanelBuild(info, source); err == nil {
+				t.Fatal("ambiguous or untrusted Product module admitted")
+			}
+		})
+	}
+}
+
 func TestPanelBuildTargetAndFirstPartyForms(t *testing.T) {
 	for _, target := range []struct{ goos, arch, levelKey, level, wantArch string }{
 		{"linux", "386", "GO386", "sse2", "386"}, {"linux", "amd64", "GOAMD64", "v3", "amd64"},

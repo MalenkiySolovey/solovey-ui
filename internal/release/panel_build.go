@@ -16,6 +16,11 @@ import (
 )
 
 const PanelModule = "github.com/MalenkiySolovey/solovey-ui"
+const aviaryPanelModule = aviaryNamespace + "solovey-ui"
+
+func isPanelModule(module string) bool {
+	return oneOf(module, PanelModule, aviaryPanelModule)
+}
 
 // PanelBuildIdentity observes a candidate without executing it. Its source is
 // bound to the supplied declaration's exact module tuple, not to a filename.
@@ -57,11 +62,17 @@ func InspectPanelBuild(reader io.ReaderAt, source CoreProviderSource) (PanelBuil
 func inspectPanelBuild(info *debug.BuildInfo, source CoreProviderSource) (PanelBuildIdentity, error) {
 	if ValidateCoreProviderSource(source) != nil || info == nil ||
 		!coreprovider.ModuleSourceMatches(info, source) ||
-		(info.Path != PanelModule && info.Path != "command-line-arguments") ||
+		(!isPanelModule(info.Path) && info.Path != "command-line-arguments") ||
 		len(info.Settings) > 256 || len(info.Deps) == 0 || len(info.Deps) > 4096 {
 		return PanelBuildIdentity{}, errors.New("panel executable source metadata does not match")
 	}
-	firstParty := info.Main.Path == PanelModule && info.Main.Replace == nil
+	firstParty := ""
+	if isPanelModule(info.Main.Path) {
+		if info.Main.Replace != nil {
+			return PanelBuildIdentity{}, errors.New("panel executable first-party module is ambiguous")
+		}
+		firstParty = info.Main.Path
+	}
 	seenModules := map[string]bool{}
 	modules := slices.Clone(info.Deps)
 	for _, module := range modules {
@@ -69,11 +80,11 @@ func inspectPanelBuild(info *debug.BuildInfo, source CoreProviderSource) (PanelB
 			return PanelBuildIdentity{}, errors.New("panel executable module inventory is ambiguous")
 		}
 		seenModules[module.Path] = true
-		if module.Path == PanelModule {
-			if firstParty || module.Replace != nil || module.Version != "(devel)" {
+		if isPanelModule(module.Path) {
+			if firstParty != "" || module.Replace != nil || module.Version != "(devel)" {
 				return PanelBuildIdentity{}, errors.New("panel executable first-party module is ambiguous")
 			}
-			firstParty = true
+			firstParty = module.Path
 			continue
 		}
 		actual := module
@@ -86,8 +97,11 @@ func inspectPanelBuild(info *debug.BuildInfo, source CoreProviderSource) (PanelB
 			return PanelBuildIdentity{}, errors.New("panel executable has an unpinned dependency")
 		}
 	}
-	if !firstParty {
+	if firstParty == "" {
 		return PanelBuildIdentity{}, errors.New("panel executable first-party module is missing")
+	}
+	if info.Path != "command-line-arguments" && info.Path != firstParty {
+		return PanelBuildIdentity{}, errors.New("panel executable and first-party module paths disagree")
 	}
 	settings := map[string]string{}
 	for _, setting := range info.Settings {

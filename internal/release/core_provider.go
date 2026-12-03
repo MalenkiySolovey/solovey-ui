@@ -18,14 +18,18 @@ var sourceCommit = regexp.MustCompile(`^[a-f0-9]{40}$`)
 var buildTag = regexp.MustCompile(`^[A-Za-z0-9_]+$`)
 var arm64Level = regexp.MustCompile(`^v(?:8\.[0-9]|9\.[0-5])(?:,lse)?(?:,crypto)?$`)
 
+// The bridge is built with the original locks so the stock updater can admit
+// it. Its verifier also recognizes the exact successor namespace.
+const aviaryNamespace = "github.com/AviaryDevs/"
+
 func ValidateCoreProviderSource(source CoreProviderSource) error {
 	name, upstream := "Official", "https://github.com/SagerNet/sing-box"
-	copyRepository := "https://github.com/MalenkiySolovey/sing-box"
+	copyName := "sing-box"
 	switch source.ID {
 	case "sing-box":
 	case "shtorm-extended":
 		name, upstream = "Shtorm Extended", "https://github.com/shtorm-7/sing-box-extended"
-		copyRepository = "https://github.com/MalenkiySolovey/sing-box-extended"
+		copyName = "sing-box-extended"
 	default:
 		return errors.New("release core provider is unsupported")
 	}
@@ -34,7 +38,7 @@ func ValidateCoreProviderSource(source CoreProviderSource) error {
 		!version.MatchString(source.RuntimeSemanticVersion) || !sourceCommit.MatchString(source.SourceRevision) ||
 		!sourceCommit.MatchString(source.UpstreamRevision) ||
 		!oneOf(source.UpstreamRepository, upstream, "https://github.com/SagerNet/sing-box") ||
-		!oneOf(source.SourceRepository, upstream, copyRepository) ||
+		!oneOf(source.SourceRepository, upstream, "https://github.com/MalenkiySolovey/"+copyName, "https://"+aviaryNamespace+copyName) ||
 		source.Module != strings.TrimPrefix(source.SourceRepository, "https://") {
 		return errors.New("release core provider source identity is invalid")
 	}
