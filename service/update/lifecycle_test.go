@@ -33,6 +33,7 @@ func (client lifecycleReleaseClient) Fetch(context.Context, release.Source) ([]b
 type lifecycleProvider struct {
 	stageCalls         int
 	activateCalls      int
+	verifyCalls        int
 	rollbackCalls      int
 	downloadErr        error
 	preflightAvailable bool
@@ -88,6 +89,7 @@ func (provider *lifecycleProvider) Activate(context.Context, model.UpdateOperati
 	return provider.activateErr
 }
 func (provider *lifecycleProvider) VerifyActive(context.Context, model.UpdateOperation) (bool, error) {
+	provider.verifyCalls++
 	return provider.verifyActive, provider.verifyErr
 }
 func (provider *lifecycleProvider) Rollback(context.Context, model.UpdateOperation) (bool, error) {
@@ -619,6 +621,33 @@ func TestLifecycleFailuresRollbackAndRecoveryAreDurable(t *testing.T) {
 			t.Fatalf("ambiguous rollback=%#v err=%v", operation, err)
 		}
 	})
+}
+
+func TestActivationRestartDefersVerificationToStartup(t *testing.T) {
+	fixture := newLifecycleFixture(t)
+	fixture.provider.activateErr = ErrRestartPending
+	fixture.provider.verifyErr = ErrRevisionMismatch // The old process is no longer admitted.
+	prepared, err := fixture.manager.Prepare(t.Context(), fixture.prepareRequest("activation-restart"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pending, err := fixture.manager.Activate(t.Context(), RevisionRequest{OperationID: prepared.OperationID, ExpectedRevision: prepared.Revision})
+	if err != nil || State(pending.State) != StateVerifyingActive || fixture.provider.verifyCalls != 0 || fixture.provider.rollbackCalls != 0 {
+		t.Fatalf("pending=%#v err=%v verify=%d rollback=%d", pending, err, fixture.provider.verifyCalls, fixture.provider.rollbackCalls)
+	}
+	stored, err := fixture.manager.Operation(t.Context(), pending.OperationID)
+	if err != nil || State(stored.State) != StateVerifyingActive || stored.Revision != pending.Revision {
+		t.Fatalf("durable phase=%#v err=%v", stored, err)
+	}
+	fixture.provider.reconcileState = StateVerifyingActive
+	fixture.provider.verifyErr = nil
+	if err := fixture.manager.ReconcileStartup(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	stored, err = fixture.manager.Operation(t.Context(), pending.OperationID)
+	if err != nil || State(stored.State) != StateApplied || fixture.provider.verifyCalls != 1 || fixture.provider.rollbackCalls != 0 {
+		t.Fatalf("applied=%#v err=%v verify=%d rollback=%d", stored, err, fixture.provider.verifyCalls, fixture.provider.rollbackCalls)
+	}
 }
 
 func TestRestartPendingReconcilesOrTimesOutToRollback(t *testing.T) {

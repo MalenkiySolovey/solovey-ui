@@ -689,11 +689,13 @@ func (m *LifecycleManager) activateLocked(ctx context.Context, request RevisionR
 	if err != nil {
 		return operation, err
 	}
-	if err := m.provider.Activate(ctx, operation); err != nil {
-		return m.rollbackAfterFailure(ctx, operation, "update_activation_failed", err)
+	activationErr := m.provider.Activate(ctx, operation)
+	restartPending := errors.Is(activationErr, ErrRestartPending)
+	if activationErr != nil && !restartPending {
+		return m.rollbackAfterFailure(ctx, operation, "update_activation_failed", activationErr)
 	}
 	operation, err = m.advance(ctx, operation, StateVerifyingActive, "active_release_verifying", "")
-	if err != nil {
+	if err != nil || restartPending {
 		return operation, err
 	}
 	verified, verifyErr := m.provider.VerifyActive(ctx, operation)
