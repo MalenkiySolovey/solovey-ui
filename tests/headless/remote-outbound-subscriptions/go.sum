@@ -2,4 +2,5 @@ github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions v0.1.1 h1:
 github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions v0.1.1/go.mod h1:xLVpRtsaaRynJGIpyd/osPPkJOUhDz5mL5R4EJtdBik=
 github.com/AviaryDevs/solovey-host v0.12.10 h1:1q3jKjKbiK0tMFb8wRIozBh95oiGk05NkGpDj9tkKQ4=
 github.com/AviaryDevs/solovey-host v0.12.10/go.mod h1:iT3hTnspkhFPNJ2W3fu41plWmM4UAOcOytUHoytXDpk=
+github.com/robfig/cron/v3 v3.0.1 h1:WdRxkvbJztn8LMz/QEvLN5sBU+xKpSqwwUO1Pjr4qDs=
 github.com/robfig/cron/v3 v3.0.1/go.mod h1:eQICP3HwyT7UooqI/z+Ov+PtYAWygg1TEWWzGIFLtro=
