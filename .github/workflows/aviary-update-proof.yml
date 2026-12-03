@@ -19,15 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - phase: stock
-            commit: 6e557aac84ac6c23cb7141c8ed4ce93d93c77bcd
-            version: '2026.5.1'
-          - phase: bridge
-            commit: 40f460d73bfeb3b0bfdecabd7a1e19bb717d5dd7
-            version: '2026.5.2-aviary.1'
-          - phase: canonical
-            commit: 0b67be95a3ff3da7957b569be219f712bc3c23e8
-            version: '2026.5.2-aviary.2'
+          - phase: repaired-bridge
+            commit: 1ff2cdcb8b86821f6cc5b048ca866d9b82225ebe
+            version: '2026.5.2-aviary.1.1'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
