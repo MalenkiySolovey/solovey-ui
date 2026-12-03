@@ -3,8 +3,8 @@ package protocol
 import (
 	"reflect"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/util/jsonfields"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/util/jsonfields"
 	"github.com/sagernet/sing-box/option"
 )
 

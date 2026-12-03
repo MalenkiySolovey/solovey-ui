@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	networkplan "github.com/MalenkiySolovey/solovey-ui/network/planner"
+	networkplan "github.com/AviaryDevs/solovey-ui/network/planner"
 )
 
 func TestNFTAdvancedCapabilitiesRequireIndependentReadOnlyCheckProof(t *testing.T) {

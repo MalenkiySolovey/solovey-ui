@@ -14,12 +14,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	managementregistry "github.com/MalenkiySolovey/solovey-ui/componenthost/management"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	managementregistry "github.com/AviaryDevs/solovey-ui/componenthost/management"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 )
 

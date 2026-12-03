@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-ui/config/storage"
+	"github.com/AviaryDevs/solovey-ui/config/storage"
 	"github.com/sagernet/sing-box/service/ssmapi"
 )
 

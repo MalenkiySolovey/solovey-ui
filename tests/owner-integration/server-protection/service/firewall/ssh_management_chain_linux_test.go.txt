@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/testsupport/currentprocess"
-	sshmanagement "github.com/MalenkiySolovey/solovey-ui/testsupport/sshposture"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/testsupport/currentprocess"
+	sshmanagement "github.com/AviaryDevs/solovey-ui/testsupport/sshposture"
 )
 
 func TestNativeLinuxRealListenerAuthorityReachesTypedFirewallCandidate(t *testing.T) {

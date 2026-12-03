@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 const hostIngressScopeProviderIDV1 = "host-network"

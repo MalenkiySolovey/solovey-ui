@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	subserver "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/server"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	subserver "github.com/AviaryDevs/solovey-ui/internal/subscriptions/server"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

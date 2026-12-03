@@ -5,11 +5,11 @@ package telegram
 import (
 	"encoding/json"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func registerSettingsObserver(audit componenthost.AuditRecorder) func() {

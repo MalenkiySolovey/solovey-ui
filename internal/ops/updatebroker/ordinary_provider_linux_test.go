@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestOrdinaryUpdateStateRequiresItsOwnCheckpointAndNoMaintenanceClaims(t *testing.T) {

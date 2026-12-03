@@ -1,8 +1,8 @@
 package api
 
 import (
-	dbtransferhttp "github.com/MalenkiySolovey/solovey-ui/api/dbtransfer"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbtransferhttp "github.com/AviaryDevs/solovey-ui/api/dbtransfer"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func (a *ApiService) dbTransferHandler() *dbtransferhttp.Handler {

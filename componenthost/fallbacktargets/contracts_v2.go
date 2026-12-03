@@ -1,7 +1,7 @@
 package fallbacktargets
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/fallbacktargets"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/fallbacktargets"
 	"time"
 )
 

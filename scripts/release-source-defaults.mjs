@@ -3,13 +3,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readSourceProjection } from './source-references.mjs'
+import { releaseChannelSuffix } from './release-channel-route.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const generatedDefault = ' # solovey:source-default'
 const goFile = 'internal/release/source_defaults_generated.go'
 
 export function planReleaseDefaults(repoRoot = root) {
-  const { core, product } = readSourceProjection(repoRoot)
+  const { core, modules, product } = readSourceProjection(repoRoot)
   const installOverride = 'SOLOVEY_UI_INSTALL_URL'
   const shellDefaults = {
     'install.sh': `REPO="\${SOLOVEY_UI_REPO:-${product.repository}}"`,
@@ -29,6 +30,8 @@ export function planReleaseDefaults(repoRoot = root) {
 
   const constants = {
     productionRepository: product.repository,
+    productionChannelSuffix: releaseChannelSuffix(repoRoot),
+    PanelModule: modules.product,
     officialCoreCopy: core['official-core'].web,
     officialCoreUpstream: core['official-core'].upstream,
     extendedCoreCopy: core['extended-core'].web,

@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
 	"github.com/sagernet/sing-box/adapter"
 	corelog "github.com/sagernet/sing-box/log"
 	M "github.com/sagernet/sing/common/metadata"

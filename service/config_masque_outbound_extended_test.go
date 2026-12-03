@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
 )
 
 func TestMASQUEProfileDetourSurvivesProjectionAndGuardsTagMutations(t *testing.T) {

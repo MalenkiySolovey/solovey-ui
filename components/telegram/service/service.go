@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	canonical "github.com/MalenkiySolovey/solovey-component-telegram/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	canonical "github.com/AviaryDevs/solovey-component-telegram/service"
 )
 
 type Settings interface {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/mountevidence"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/mountevidence"
 )
 
 // Pinned fstools source/source options plus the preserved physical filesystem

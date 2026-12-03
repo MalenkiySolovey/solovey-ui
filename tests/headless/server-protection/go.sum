@@ -1,10 +1,6 @@
-github.com/MalenkiySolovey/solovey-component-server-protection v0.1.0 h1:gSzRUTp93lF0d0DP+7vhBziM2CUY9dhLrT+8l8vQqwk=
-github.com/MalenkiySolovey/solovey-component-server-protection v0.1.0/go.mod h1:q4o5M/L2vVYNYcAEGzjwBNWSPb9ISPS6m4jPYAZk0co=
-github.com/MalenkiySolovey/solovey-host v0.12.2 h1:6Aj30FzQvO9eSHPGv0Nu/VNiZQe58jCvG47n7S3qEDk=
-github.com/MalenkiySolovey/solovey-host v0.12.2/go.mod h1:BUYlv5O5C9TrMoulPD+aNflUfPccG7N9DAJilI3itXI=
-github.com/MalenkiySolovey/solovey-host v0.12.3 h1:+92WMGufQOwxAILrzHtW6VjNlZkp3DwE+6YqGMlcitQ=
-github.com/MalenkiySolovey/solovey-host v0.12.3/go.mod h1:BUYlv5O5C9TrMoulPD+aNflUfPccG7N9DAJilI3itXI=
-github.com/MalenkiySolovey/solovey-host v0.12.4 h1:B/GYNu6UcgwTQbvtJJn82QNpTvF1+HN4RJJqIJM4zek=
-github.com/MalenkiySolovey/solovey-host v0.12.4/go.mod h1:BUYlv5O5C9TrMoulPD+aNflUfPccG7N9DAJilI3itXI=
-github.com/MalenkiySolovey/solovey-host v0.12.9 h1:pciNrlsv4EwbrO6OTsNjHerDeeiby9TaRJjNQLeZVfY=
-github.com/MalenkiySolovey/solovey-host v0.12.9/go.mod h1:BUYlv5O5C9TrMoulPD+aNflUfPccG7N9DAJilI3itXI=
+github.com/AviaryDevs/solovey-component-server-protection v0.1.1 h1:Q3PNY+PlDOLE6+9PrznMqV050789okEEYKvaWgY3BdM=
+github.com/AviaryDevs/solovey-component-server-protection v0.1.1/go.mod h1:65vx8A+gdl8fgBnXX2e5yliE71YQX2X4KAGqCub98eg=
+github.com/AviaryDevs/solovey-host v0.12.10 h1:1q3jKjKbiK0tMFb8wRIozBh95oiGk05NkGpDj9tkKQ4=
+github.com/AviaryDevs/solovey-host v0.12.10/go.mod h1:iT3hTnspkhFPNJ2W3fu41plWmM4UAOcOytUHoytXDpk=
+github.com/robfig/cron/v3 v3.0.1/go.mod h1:eQICP3HwyT7UooqI/z+Ov+PtYAWygg1TEWWzGIFLtro=
+golang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
 )
 
 func clashHysteriaPorts(value any) (string, error) {

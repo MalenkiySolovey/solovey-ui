@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
 )
 
 func TestAssetsFSUsesEmbeddedAssetsFirst(t *testing.T) {

@@ -5,8 +5,8 @@ package observabilityextra
 import (
 	"context"
 	"errors"
-	hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
-	observabilitysvc "github.com/MalenkiySolovey/solovey-ui/service/observability"
+	hostports "github.com/AviaryDevs/solovey-host/componenthost"
+	observabilitysvc "github.com/AviaryDevs/solovey-ui/service/observability"
 	"github.com/robfig/cron/v3"
 	"testing"
 )

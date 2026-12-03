@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
 )
 
 // A loopback NAT fixture changes only the UDP socket between proxy and server.

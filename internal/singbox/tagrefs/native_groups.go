@@ -3,8 +3,8 @@ package tagrefs
 import (
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	outboundcomposition "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds/composition"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	outboundcomposition "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds/composition"
 )
 
 // ValidateNativeOutboundGroups checks references reachable from native groups

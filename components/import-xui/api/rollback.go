@@ -3,8 +3,8 @@
 package importxui
 
 import (
-	dbimport "github.com/MalenkiySolovey/solovey-ui/components/import-xui/database"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
+	dbimport "github.com/AviaryDevs/solovey-ui/components/import-xui/database"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
 
 	"github.com/gin-gonic/gin"
 )

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-component-zapret/strategy"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-component-zapret/strategy"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 )
 
 func TestResolveZapretBatchBindsManagedLuaToExactSource(t *testing.T) {

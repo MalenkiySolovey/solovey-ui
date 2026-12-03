@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	clientidentity "github.com/MalenkiySolovey/solovey-backend/security/clientidentity"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	clientidentity "github.com/AviaryDevs/solovey-backend/security/clientidentity"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 const evidenceProducerRevision = "3ec512aa55e4e3b88cafb554cd69c4febd25aca2c85e283181710c71146c72b3"

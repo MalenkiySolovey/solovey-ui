@@ -2,15 +2,15 @@
 package componenthttp
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-backend/componentroutes"
-	"github.com/MalenkiySolovey/solovey-backend/componentview"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/state"
-	componentprofile "github.com/MalenkiySolovey/solovey-ui/internal/components/profile"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-backend/componentroutes"
+	"github.com/AviaryDevs/solovey-backend/componentview"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/enabledstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-ui/componenthost/state"
+	componentprofile "github.com/AviaryDevs/solovey-ui/internal/components/profile"
 	"github.com/gin-gonic/gin"
 )
 

@@ -1,6 +1,6 @@
 package publicsurface
 
-import canonical "github.com/MalenkiySolovey/solovey-host/componenthost/publicsurface"
+import canonical "github.com/AviaryDevs/solovey-host/componenthost/publicsurface"
 
 func ClassifyPath(raw string, reserved bool) string { return canonical.ClassifyPath(raw, reserved) }
 func ClassifyUserAgent(raw string) string           { return canonical.ClassifyUserAgent(raw) }

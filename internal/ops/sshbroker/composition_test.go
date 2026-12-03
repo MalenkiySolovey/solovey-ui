@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 func TestRuntimeCompositionDoesNotDeriveSSHImplementationFromTransport(t *testing.T) {

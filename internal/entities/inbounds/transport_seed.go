@@ -3,9 +3,9 @@ package entityinbounds
 import (
 	"encoding/json"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityorder "github.com/MalenkiySolovey/solovey-ui/internal/entities/order"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/transportcredentials"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityorder "github.com/AviaryDevs/solovey-ui/internal/entities/order"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/transportcredentials"
 	"gorm.io/gorm"
 )
 

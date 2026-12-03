@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 )
 
 func TestDecodeSaveOutboundStripsRegisteredPresentationKeys(t *testing.T) {

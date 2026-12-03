@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	opsdoctor "github.com/MalenkiySolovey/solovey-ui/internal/ops/doctor"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	opsdoctor "github.com/AviaryDevs/solovey-ui/internal/ops/doctor"
 )
 
 type doctorPanelProof struct{ at time.Time }

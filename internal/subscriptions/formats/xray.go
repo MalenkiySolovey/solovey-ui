@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
 )
 
 func RenderXray(outbounds []map[string]interface{}) (string, error) {

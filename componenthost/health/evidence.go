@@ -2,7 +2,7 @@ package health
 
 import (
 	"context"
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/health"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/health"
 	"time"
 )
 

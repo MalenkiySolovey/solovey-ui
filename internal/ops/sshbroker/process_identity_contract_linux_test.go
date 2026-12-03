@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 func TestRealProcessFenceUsesRawExecutableContentIdentityAndObjectGeneration(t *testing.T) {

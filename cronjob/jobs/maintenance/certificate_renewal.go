@@ -3,8 +3,8 @@ package maintenance
 import (
 	"context"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 // CertificateRenewalJob re-issues the managed IP certificate when it nears expiry. It is

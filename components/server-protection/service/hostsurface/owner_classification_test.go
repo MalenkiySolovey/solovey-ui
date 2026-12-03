@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
 )
 
 func TestFirewallBaselineOwnerCases9Through21(t *testing.T) {

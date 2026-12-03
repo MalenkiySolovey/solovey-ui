@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 var sendSighupHook func() error

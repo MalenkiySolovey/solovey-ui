@@ -1,6 +1,6 @@
 [Unit]
 Description=Solovey UI (native-legacy-root compatibility)
-Documentation=https://github.com/MalenkiySolovey/S-UI
+Documentation=https://github.com/AviaryDevs/solovey-ui
 After=network-online.target solovey-privileged-broker.socket solovey-privileged-proof.socket
 Wants=network-online.target
 Requires=solovey-privileged-broker.socket solovey-privileged-proof.socket

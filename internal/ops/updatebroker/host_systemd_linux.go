@@ -20,10 +20,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 var (

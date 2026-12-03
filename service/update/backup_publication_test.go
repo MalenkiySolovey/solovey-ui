@@ -11,9 +11,9 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
 )
 
 func TestRollbackDatabaseRollbackPublicationFaultMatrixReopensExactBackup(t *testing.T) {

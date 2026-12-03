@@ -3,9 +3,9 @@ package service
 import (
 	"runtime"
 
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	opsdiagnostics "github.com/MalenkiySolovey/solovey-ui/internal/ops/diagnostics"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	opsdiagnostics "github.com/AviaryDevs/solovey-ui/internal/ops/diagnostics"
 )
 
 // SupportDiagnosticsBundle is the allowlisted export for sharing outside the panel.

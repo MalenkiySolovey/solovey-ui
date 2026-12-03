@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func Limit(raw string, defaultValue, maximum int) (int, error) {

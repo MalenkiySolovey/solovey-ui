@@ -1,7 +1,7 @@
 package steps
 
 import (
-	"github.com/MalenkiySolovey/solovey-ui/config/versionpolicy"
+	"github.com/AviaryDevs/solovey-ui/config/versionpolicy"
 )
 
 func dbVersionMinorIs(version string, major int, minor int) bool {

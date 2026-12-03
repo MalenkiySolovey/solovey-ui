@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 type migrationLifecycle struct {

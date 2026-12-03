@@ -3,11 +3,11 @@ package service
 import (
 	"encoding/json"
 	"errors"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/assembly"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/assembly"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 	"gorm.io/gorm"
 )
 

@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	commerce "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/store"
-	paidstore "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/paid/store"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	commerce "github.com/AviaryDevs/solovey-component-paid-subscriptions/store"
+	paidstore "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/paid/store"
 
 	"github.com/gin-gonic/gin"
 )

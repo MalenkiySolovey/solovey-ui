@@ -3,9 +3,9 @@ package maintenance
 import (
 	"time"
 
-	ipmonitor "github.com/MalenkiySolovey/solovey-backend/accounting/ipmonitor"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	ipmonitor "github.com/AviaryDevs/solovey-backend/accounting/ipmonitor"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 type HistoryRetentionJob struct {

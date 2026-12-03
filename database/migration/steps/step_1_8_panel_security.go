@@ -1,8 +1,8 @@
 package steps
 
 import (
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 	"gorm.io/gorm"
 )
 

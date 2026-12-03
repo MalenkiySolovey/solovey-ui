@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 const MaxProviderDuration = 2 * time.Minute

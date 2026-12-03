@@ -48,6 +48,7 @@ test('local pin rejects drift, unsafe endpoints and confusion between copies and
     [{ 'product.web': 'https://elsewhere.invalid/Owner/solovey-ui' }, /canonical GitHub/],
     [{ 'product.web': 'https://github.com/Owner/solovey-ui\nextra=value' }, /canonical GitHub/],
     [{ 'product.image': 'ghcr.io/unrelated/solovey-ui' }, /does not match/],
+    [{ 'backend.module': pin.references['host.module'] }, /repeated native source repository/],
     [{ 'official-core.fetchModule': core['official-core'].module }, /fetch path differs/],
     [{ 'official-core.module': core['official-core'].fetchModule }, /not upstream authorities/],
     [{ 'official-core.web': core['extended-core'].web, 'official-core.fetchModule': core['extended-core'].fetchModule }, /repeated Core copy/],
@@ -57,6 +58,7 @@ test('local pin rejects drift, unsafe endpoints and confusion between copies and
 test('an owner change is rejected against unchanged accepted build pins in both graphs', t => {
   const { source } = fixture(t)
   const references = Object.fromEntries(Object.entries(pin.references).map(([key, value]) => {
+    if (key === 'product.module') return [key, 'github.com/ExampleNewOwner/solovey-ui']
     if (!/\.(?:web|fetchModule|image)$/.test(key)) return [key, value]
     const owner = key.endsWith('.image') ? 'examplenewowner' : 'ExampleNewOwner'
     return [key, value.replace(/(github\.com|ghcr\.io)\/[^/]+\//, `$1/${owner}/`)]
@@ -88,7 +90,7 @@ test('distribution defaults are current and regenerate only projected addresses'
   const { source } = fixture(t)
   const shell = ['install.sh', 'solovey-ui.sh', 'scripts/server-smoke-debian.sh']
   const generatedGo = 'internal/release/source_defaults_generated.go'
-  for (const file of [...shell, generatedGo]) {
+  for (const file of [...shell, generatedGo, 'config/identity/update-channel-generation']) {
     const target = path.join(source, file)
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.copyFileSync(new URL(file, root), target)
@@ -96,6 +98,7 @@ test('distribution defaults are current and regenerate only projected addresses'
   const owner = 'ExampleNewOwner'
   const references = { ...pin.references,
     'product.web': `https://github.com/${owner}/solovey-ui`,
+    'product.module': `github.com/${owner}/solovey-ui`,
     'product.image': `ghcr.io/${owner.toLowerCase()}/solovey-ui`,
     'official-core.web': `https://github.com/${owner}/sing-box`,
     'official-core.fetchModule': `github.com/${owner}/sing-box`,

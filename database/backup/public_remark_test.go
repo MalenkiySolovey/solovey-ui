@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	dbbackup "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	dbbackup "github.com/AviaryDevs/solovey-ui/database/backup"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestIntegrationPublicRemarkPrivateBackupRestore(t *testing.T) {

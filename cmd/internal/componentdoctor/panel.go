@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	settingsmanager "github.com/MalenkiySolovey/solovey-backend/settings/manager"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	settingsmanager "github.com/AviaryDevs/solovey-backend/settings/manager"
 	"gorm.io/gorm"
 )
 

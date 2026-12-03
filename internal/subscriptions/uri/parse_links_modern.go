@@ -6,9 +6,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	uricodec "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	uricodec "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func anytls(u *url.URL, i int) (*map[string]interface{}, string, error) {

@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { readSourceProjection } from './source-references.mjs'
 
 export const goToolchainSchema = 'solovey-ui/go-toolchain-authority/v1'
 export const goDependencySchema = 'solovey-ui/go-dependency-authority/v1'
@@ -155,7 +156,7 @@ export function createDependencyProof(modules, goMod, goSum, graph = 'module') {
   if (!Array.isArray(modules) || modules.length === 0) throw new Error('Go module graph is empty')
   const records = modules.map(moduleRecord).sort((left, right) => bytewise(moduleKey(left), moduleKey(right)))
   const main = records.filter(record => record.main)
-  if (main.length !== 1 || main[0].path !== 'github.com/MalenkiySolovey/solovey-ui') throw new Error('Go module graph has the wrong main module')
+  if (main.length !== 1 || main[0].path !== readSourceProjection().modules.product) throw new Error('Go module graph has the wrong main module')
   const external = records.filter(record => !record.main)
   if (external.length === 0) throw new Error('Go module graph omits external dependencies')
   for (let index = 1; index < records.length; index += 1) {

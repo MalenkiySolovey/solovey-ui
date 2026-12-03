@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/components/fallback-html/authority"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
+	"github.com/AviaryDevs/solovey-ui/components/fallback-html/authority"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
 	"gorm.io/gorm"
 )
 

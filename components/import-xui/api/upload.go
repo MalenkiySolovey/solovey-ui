@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 
 	"github.com/gin-gonic/gin"
 )

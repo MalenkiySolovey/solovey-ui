@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
 )
 
 func TestSelectedDNSSaveUsesCompletedDBReferencesAndPreservesPreimage(t *testing.T) {

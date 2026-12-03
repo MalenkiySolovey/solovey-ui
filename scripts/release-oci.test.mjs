@@ -56,9 +56,18 @@ test('explicit OCI flavors are pinned and cannot replace Official image names', 
 test('OCI workflow refuses a mismatched repository or image before emitting release outputs', () => {
   const version = fs.readFileSync('config/identity/version', 'utf8').trim()
   const args = [`v${version}`, revision, 'shtorm-extended']
-  const env = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: product.repository, IMAGE_NAME: `ghcr.io/${product.repository}` }
-  assert.equal(run(args, env).status, 0)
-  for (const mismatch of [{ GITHUB_REPOSITORY: 'unrelated/solovey-ui' }, { IMAGE_NAME: 'ghcr.io/unrelated/solovey-ui' }, { IMAGE_NAME: '' }]) {
+  const env = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY_ID: '1267393624', GITHUB_REPOSITORY: product.repository, IMAGE_NAME: product.image, PREFLIGHT_ONLY: 'false' }
+  const canonical = run(args, env)
+  assert.equal(canonical.status, 0, canonical.stderr)
+  assert.ok(canonical.stdout.includes(`image=${product.image}\n`))
+  const previousRepository = product.repository.replace(/^[^/]+\//, 'previous-owner/')
+  const beforeTransfer = { GITHUB_REPOSITORY: previousRepository, IMAGE_NAME: `ghcr.io/${previousRepository}` }
+  const preflight = run(args, { ...env, ...beforeTransfer, PREFLIGHT_ONLY: 'true' })
+  assert.equal(preflight.status, 0, preflight.stderr)
+  assert.equal(preflight.stdout, canonical.stdout)
+  for (const mismatch of [beforeTransfer,
+    { ...beforeTransfer, PREFLIGHT_ONLY: 'true', GITHUB_REPOSITORY_ID: '987' },
+    { GITHUB_REPOSITORY_ID: '987' }, { PREFLIGHT_ONLY: 'true', IMAGE_NAME: 'ghcr.io/unrelated/solovey-ui' }, { IMAGE_NAME: '' }]) {
     const cli = run(args, { ...env, ...mismatch })
     assert.equal(cli.status, 1, cli.stderr)
     assert.match(cli.stderr, /differs from the pinned Product projection/)
@@ -88,8 +97,16 @@ test('both platform producers and the final multiarch index consume the same val
     assert.equal(step.with.provenance, 'mode=max')
     assert.ok(step.with['build-args'].includes('CORE_PROVIDER=${{ steps.source.outputs.provider }}'))
     assert.ok(step.with.labels.includes('io.solovey.core-provider=${{ steps.source.outputs.provider }}'))
+    assert.ok(step.with.tags.startsWith('${{ steps.source.outputs.image }}'))
   }
+  const preflight = workflow.jobs.build.steps.find(step => step.id === 'preflight')
+  const publish = workflow.jobs.build.steps.find(step => step.id === 'build')
+  assert.equal(preflight.if, 'inputs.preflight_only == true')
+  assert.equal(preflight.with.push, false)
+  assert.equal(publish.if, 'inputs.preflight_only == false')
+  assert.equal(workflow.jobs.publish.if, 'inputs.preflight_only == false')
   const manifest = workflow.jobs.publish.steps.find(step => step.name === 'Create and push multi-platform manifest').run
+  assert.ok(manifest.includes('${{ steps.source.outputs.image }}'))
   assert.ok(manifest.includes('complete amd64/arm64 image digests are required'))
   assert.ok(manifest.includes('$DIGESTS'))
   for (const [key, value] of Object.entries(expected)) assert.ok(manifest.includes(`--annotation "index:org.opencontainers.image.${key}=${value}"`))

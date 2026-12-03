@@ -3,7 +3,7 @@ package registry
 import (
 	"context"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/ssmcache"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/ssmcache"
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/adapter/service"
 	"github.com/sagernet/sing-box/log"

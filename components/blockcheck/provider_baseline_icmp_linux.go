@@ -9,7 +9,7 @@ import (
 	"errors"
 	"net/netip"
 
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
 	"github.com/mdlayher/socket"
 	"golang.org/x/net/icmp"
 	"golang.org/x/net/ipv4"

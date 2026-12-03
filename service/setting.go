@@ -1,11 +1,11 @@
 package service
 
 import (
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	"github.com/MalenkiySolovey/solovey-backend/settings/store"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation/catalogstore"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	"github.com/AviaryDevs/solovey-backend/settings/store"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation/catalogstore"
 	"gorm.io/gorm"
 )
 

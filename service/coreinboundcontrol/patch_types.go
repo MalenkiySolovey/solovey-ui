@@ -2,8 +2,8 @@ package coreinboundcontrol
 
 import (
 	"context"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	canonical "github.com/MalenkiySolovey/solovey-host/coreruntime/inboundcontrol"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	canonical "github.com/AviaryDevs/solovey-host/coreruntime/inboundcontrol"
 	"gorm.io/gorm"
 	"time"
 )

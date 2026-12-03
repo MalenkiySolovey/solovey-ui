@@ -5,15 +5,15 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-backend/actions"
 	"testing"
 
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	dbbackup "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	datalifecycle "github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	dbbackup "github.com/AviaryDevs/solovey-ui/database/backup"
+	datalifecycle "github.com/AviaryDevs/solovey-ui/service/datalifecycle"
 	"gorm.io/gorm"
 )
 

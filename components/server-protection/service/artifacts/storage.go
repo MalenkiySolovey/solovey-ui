@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	canonical "github.com/MalenkiySolovey/solovey-component-server-protection/service/artifactcontract"
+	canonical "github.com/AviaryDevs/solovey-component-server-protection/service/artifactcontract"
 )
 
 const (

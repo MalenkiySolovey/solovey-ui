@@ -5,12 +5,12 @@ import (
 	"slices"
 	"sync"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/util/jsonfields"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/util/jsonfields"
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing-box/protocol/wireguard"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry/facts"
+	"github.com/AviaryDevs/solovey-ui/core/registry/facts"
 )
 
 const tailscaleBuildTag = "with_tailscale,with_gvisor"

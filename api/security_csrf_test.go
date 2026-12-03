@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"

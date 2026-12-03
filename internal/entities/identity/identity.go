@@ -2,7 +2,7 @@
 package identity
 
 import (
-	owner "github.com/MalenkiySolovey/solovey-backend/storage/entityidentity"
+	owner "github.com/AviaryDevs/solovey-backend/storage/entityidentity"
 	"gorm.io/gorm"
 )
 

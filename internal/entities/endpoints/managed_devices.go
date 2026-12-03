@@ -6,10 +6,10 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	clientdevices "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients/devices"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	clientdevices "github.com/AviaryDevs/solovey-ui/internal/entities/clients/devices"
 	"gorm.io/gorm"
 )
 

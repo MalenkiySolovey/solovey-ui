@@ -2,7 +2,7 @@
 
 package domain
 
-import feature "github.com/MalenkiySolovey/solovey-component-fallback-html/domain"
+import feature "github.com/AviaryDevs/solovey-component-fallback-html/domain"
 
 // Compatibility names delegate to the immutable component source.
 type Site = feature.Site

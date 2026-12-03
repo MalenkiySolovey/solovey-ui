@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-component-zapret/strategy"
+	"github.com/AviaryDevs/solovey-component-zapret/strategy"
 	"github.com/gin-gonic/gin"
 )
 

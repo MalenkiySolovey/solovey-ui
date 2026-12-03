@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
 )
 
 func TestLifecycleWithoutResultsNeverClaimsReadinessOrRelease(t *testing.T) {

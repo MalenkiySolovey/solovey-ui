@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
 )
 
 func readTrustedManifest(path string) ([]byte, error) {

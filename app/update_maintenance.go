@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	serviceupdate "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	serviceupdate "github.com/AviaryDevs/solovey-ui/service/update"
 )
 
 // App owns this worker's cancellation and drain. Update owns the bounded

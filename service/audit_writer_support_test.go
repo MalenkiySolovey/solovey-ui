@@ -1,5 +1,5 @@
 package service
 
-import canonical "github.com/MalenkiySolovey/solovey-backend/audit/store"
+import canonical "github.com/AviaryDevs/solovey-backend/audit/store"
 
 func AuditDroppedTotal() uint64 { return canonical.DroppedTotal() }

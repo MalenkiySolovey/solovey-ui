@@ -1,8 +1,8 @@
 package deploymentbroker
 
 import (
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 // ProviderRevision binds panel requests and retained broker results to the

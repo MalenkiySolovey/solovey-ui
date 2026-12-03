@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	coretracker "github.com/MalenkiySolovey/solovey-ui/core/tracker"
-	clientsvc "github.com/MalenkiySolovey/solovey-ui/service/client"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	coretracker "github.com/AviaryDevs/solovey-ui/core/tracker"
+	clientsvc "github.com/AviaryDevs/solovey-ui/service/client"
 	"gorm.io/gorm"
 )
 

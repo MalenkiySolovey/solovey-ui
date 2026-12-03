@@ -3,7 +3,7 @@ package health
 import (
 	context "context"
 	errors "errors"
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/health"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/health"
 	sort "sort"
 	strings "strings"
 	sync "sync"

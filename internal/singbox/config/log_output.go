@@ -3,8 +3,8 @@ package singboxconfig
 import (
 	"encoding/json"
 
-	configlogging "github.com/MalenkiySolovey/solovey-ui/config/logging"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	configlogging "github.com/AviaryDevs/solovey-ui/config/logging"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func ValidateLogOutput(data json.RawMessage) error {

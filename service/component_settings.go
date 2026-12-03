@@ -6,7 +6,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/enabledstate"
 )
 
 var componentSettingsReconciler = struct {

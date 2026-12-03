@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/deploymentbroker"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/deploymentbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestCheckpointSystemdProviderUsesExactPrepareReplayAndTypedRelease(t *testing.T) {

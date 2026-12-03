@@ -24,7 +24,7 @@ func TestFallbackFeatureCompatibilityPathsOnlyAliasTheirSourceOwner(t *testing.T
 			t.Fatalf("%s gained a private owner dependency", relative)
 		}
 		imported, err := strconv.Unquote(file.Imports[0].Path.Value)
-		if err != nil || imported != "github.com/MalenkiySolovey/solovey-component-fallback-html/"+canonical {
+		if err != nil || imported != "github.com/AviaryDevs/solovey-component-fallback-html/"+canonical {
 			t.Fatalf("%s lost canonical feature source", relative)
 		}
 		for _, declaration := range file.Decls {

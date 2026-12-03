@@ -3,8 +3,8 @@ package backendnetwork
 import (
 	"time"
 
-	networkintent "github.com/MalenkiySolovey/solovey-host/network/intent"
-	"github.com/MalenkiySolovey/solovey-ui/network/nftables"
+	networkintent "github.com/AviaryDevs/solovey-host/network/intent"
+	"github.com/AviaryDevs/solovey-ui/network/nftables"
 )
 
 type NFTCodec struct{}

@@ -7,12 +7,12 @@ import (
 	_ "embed"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	importxuihttp "github.com/MalenkiySolovey/solovey-ui/components/import-xui/api"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	importxuihttp "github.com/AviaryDevs/solovey-ui/components/import-xui/api"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 //go:embed component.json

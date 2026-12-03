@@ -2,7 +2,7 @@ package netentity
 
 import (
 	"encoding/json"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
 	"gorm.io/gorm"
 )
 

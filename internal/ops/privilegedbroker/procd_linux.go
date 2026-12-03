@@ -11,7 +11,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/procdexec"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/procdexec"
 )
 
 const (

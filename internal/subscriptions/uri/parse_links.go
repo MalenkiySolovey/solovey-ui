@@ -3,14 +3,14 @@ package uri
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
 	"net/url"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
-	uricodec "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	uricodec "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func vmess(data string, i int) (*map[string]interface{}, string, error) {

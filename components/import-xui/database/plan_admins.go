@@ -5,12 +5,12 @@ package importxui
 import (
 	"context"
 
-	passwordutil "github.com/MalenkiySolovey/solovey-backend/security/password"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/source"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/identity"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	passwordutil "github.com/AviaryDevs/solovey-backend/security/password"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-component-import-xui/source"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/identity"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 
 	"gorm.io/gorm"
 )

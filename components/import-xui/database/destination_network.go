@@ -5,10 +5,10 @@ package importxui
 import (
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
 	"gorm.io/gorm"
 )
 

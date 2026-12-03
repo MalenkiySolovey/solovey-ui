@@ -1,6 +1,6 @@
 package resources
 
-import canonical "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
+import canonical "github.com/AviaryDevs/solovey-host/componenthost/resources"
 
 type ListenClass = canonical.ListenClass
 type NormalizedListen = canonical.NormalizedListen

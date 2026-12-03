@@ -6,11 +6,12 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { validateReleaseSigning } from './release-preflight.mjs'
 import { canonicalReleaseManifest, providerSchema, verifyReleaseEnvelope } from './release-providers.mjs'
+import { releaseChannelTag } from './release-channel-route.mjs'
 import { readSourceProjection } from './source-references.mjs'
 
 const { product: { repository, web } } = readSourceProjection()
 const channel = 'main'
-const channelTag = 'channel-main'
+const channelTag = releaseChannelTag(channel)
 const envelopeName = 'solovey-ui-release.json'
 const checksumName = `${envelopeName}.sha256`
 const day = 86400
@@ -68,7 +69,7 @@ export function comparePublished(version, current, tag) {
 }
 
 export function requireRenewalLeadTime(expiresAt, now) {
-  assert.ok(expiresAt > now + 3 * day, 'channel-main expires within three days or has expired; dispatch Release Solovey UI with renew_main=true')
+  assert.ok(expiresAt > now + 3 * day, `${channelTag} expires within three days or has expired; dispatch Release Solovey UI with renew_main=true`)
 }
 
 export function renewEnvelope(inspector, current, { trustRootsBase64, signingKeyID, signingPrivateKeyBase64, sequence, now }) {
@@ -201,7 +202,7 @@ async function run() {
 
 function describe(verified) {
   const { keyId, envelopeDigest, manifest: { version, sequence, issuedAt, expiresAt } } = verified
-  console.log(`channel-main: v${version}, signer ${keyId}, sequence ${sequence}, issued ${new Date(issuedAt * 1000).toISOString()}, expires ${new Date(expiresAt * 1000).toISOString()}, envelope sha256:${envelopeDigest}`)
+  console.log(`${channelTag}: v${version}, signer ${keyId}, sequence ${sequence}, issued ${new Date(issuedAt * 1000).toISOString()}, expires ${new Date(expiresAt * 1000).toISOString()}, envelope sha256:${envelopeDigest}`)
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {

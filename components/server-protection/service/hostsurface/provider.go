@@ -13,11 +13,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	protectionhelper "github.com/MalenkiySolovey/solovey-component-server-protection/service/helpercontract"
-	hostfacts "github.com/MalenkiySolovey/solovey-host/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	protectionhelper "github.com/AviaryDevs/solovey-component-server-protection/service/helpercontract"
+	hostfacts "github.com/AviaryDevs/solovey-host/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 type RawProcess struct {

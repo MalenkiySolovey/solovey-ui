@@ -2,7 +2,7 @@
 // installed-component descriptor. Concrete lifecycle and storage stay Panel-owned.
 package manifest
 
-import canonical "github.com/MalenkiySolovey/solovey-host/componenthost/manifest"
+import canonical "github.com/AviaryDevs/solovey-host/componenthost/manifest"
 
 type Delivery = canonical.Delivery
 

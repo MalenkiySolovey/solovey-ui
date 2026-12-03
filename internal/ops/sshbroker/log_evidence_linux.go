@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
 )
 
 const maxSSHLogEvidenceRecords = 256

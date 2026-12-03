@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	servicefailover "github.com/MalenkiySolovey/solovey-ui/service/failover"
+	servicefailover "github.com/AviaryDevs/solovey-ui/service/failover"
 	"github.com/gin-gonic/gin"
 )
 

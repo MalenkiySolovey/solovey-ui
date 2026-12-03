@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	suburi "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	suburi "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri"
 	"gorm.io/gorm"
 )
 

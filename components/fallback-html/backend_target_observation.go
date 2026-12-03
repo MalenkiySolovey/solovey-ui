@@ -8,9 +8,9 @@ import (
 	"reflect"
 	"time"
 
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	fallbackservice "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	fallbackservice "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
 )
 
 // The Backend binds the feature's observation port to the existing Health

@@ -217,7 +217,7 @@ jobs:
         run: go test -run '^$' -tags "$EXTENDED_TAGS" ./...
       - name: Native lifecycle, management and semantic boundary race regressions
         shell: bash
-        run: go test -race -count=1 -timeout=10m -tags "$EXTENDED_TAGS" github.com/sagernet/sing-box/adapter ./core/... ./internal/entities/capabilities ./internal/entities/capabilityview ./internal/singbox/apply ./service/coreinboundcontrol github.com/MalenkiySolovey/solovey-component-server-protection/service/nativefallback ./service/update ./app ./internal/singbox/validation ./cmd/internal/corecheck ./internal/release ./cmd/solovey-artifact-info
+        run: go test -race -count=1 -timeout=10m -tags "$EXTENDED_TAGS" github.com/sagernet/sing-box/adapter ./core/... ./internal/entities/capabilities ./internal/entities/capabilityview ./internal/singbox/apply ./service/coreinboundcontrol github.com/AviaryDevs/solovey-component-server-protection/service/nativefallback ./service/update ./app ./internal/singbox/validation ./cmd/internal/corecheck ./internal/release ./cmd/solovey-artifact-info
       - name: External Fallback workflows and Core lifecycle regressions
         shell: bash
         run: |
@@ -232,7 +232,7 @@ jobs:
             findmnt -no TARGET,OPTIONS --target /tmp
           fi
           # Includes durable, resources, health and publicsurface. Bound concurrent disk-backed SQLite fixtures.
-          node scripts/go-test.mjs -race -p 1 -count=1 -timeout=10m -tags "$EXTENDED_TAGS" -- ./components/server-protection/... ./network/... ./componenthost/... ./internal/ops/privilegedbroker github.com/MalenkiySolovey/solovey-backend/operations/coordination ./internal/components/architecture
+          node scripts/go-test.mjs -race -p 1 -count=1 -timeout=10m -tags "$EXTENDED_TAGS" -- ./components/server-protection/... ./network/... ./componenthost/... ./internal/ops/privilegedbroker github.com/AviaryDevs/solovey-backend/operations/coordination ./internal/components/architecture
 
       - name: External protection source with actual Product owner fixtures
         shell: bash
@@ -246,7 +246,7 @@ jobs:
 
       - name: Native source bindings and shared subscription regressions
         shell: bash
-        run: go test -race -p 1 -count=1 -timeout=5m -tags "$EXTENDED_TAGS" github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions/... ./components/remote-outbound-subscriptions/... ./internal/subscriptions/... ./internal/entities/outbounds/...
+        run: go test -race -p 1 -count=1 -timeout=5m -tags "$EXTENDED_TAGS" github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions/... ./components/remote-outbound-subscriptions/... ./internal/subscriptions/... ./internal/entities/outbounds/...
 
       - name: Native shared configuration and maintenance owner regressions
         shell: bash
@@ -272,7 +272,7 @@ jobs:
         shell: bash
         run: |
           go list -tags "$EXTENDED_TAGS,minimal" -deps main.go > "$RUNNER_TEMP/extended-core-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/(solovey-component-|solovey-ui/(components|api/remotesub|paidsub|api/telegram|service/remote_outbound|internal/subscriptions/remote|cronjob/jobs/notifications))' "$RUNNER_TEMP/extended-core-deps.txt"; then
+          if grep -E '^github\.com/AviaryDevs/(solovey-component-|solovey-ui/(components|api/remotesub|paidsub|api/telegram|service/remote_outbound|internal/subscriptions/remote|cronjob/jobs/notifications))' "$RUNNER_TEMP/extended-core-deps.txt"; then
             echo "Extended Core depends on optional backend packages" >&2
             exit 1
           fi
@@ -330,7 +330,7 @@ jobs:
           # Custom generation changes app and cmd inputs, not the API/web fixtures.
           # Check test imports too, so new composition dependencies cannot silently lose coverage.
           go list -race -deps -test -tags "$EXTENDED_TAGS" ./api ./web > "$RUNNER_TEMP/api-web-race-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/solovey-ui/(app|cmd)([/ ]|$)' "$RUNNER_TEMP/api-web-race-deps.txt"; then
+          if grep -E '^github\.com/AviaryDevs/solovey-ui/(app|cmd)([/ ]|$)' "$RUNNER_TEMP/api-web-race-deps.txt"; then
             echo "API/web tests depend on generated composition; qualify them under each affected profile" >&2
             exit 1
           fi
@@ -341,8 +341,8 @@ jobs:
         run: |
           node scripts/generate-component-imports.mjs --profile full --selected-ids fallback-html
           go list -tags "$EXTENDED_TAGS" -deps main.go > "$RUNNER_TEMP/fallback-custom-deps.txt"
-          grep -Fxq 'github.com/MalenkiySolovey/solovey-component-fallback-html/service' "$RUNNER_TEMP/fallback-custom-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/(solovey-ui/components/|solovey-component-)(import-xui|observability-extra|paid-subscriptions|panel-update-ui|remote-outbound-subscriptions|server-protection|telegram)(/|$)' "$RUNNER_TEMP/fallback-custom-deps.txt"; then
+          grep -Fxq 'github.com/AviaryDevs/solovey-component-fallback-html/service' "$RUNNER_TEMP/fallback-custom-deps.txt"
+          if grep -E '^github\.com/AviaryDevs/(solovey-ui/components/|solovey-component-)(import-xui|observability-extra|paid-subscriptions|panel-update-ui|remote-outbound-subscriptions|server-protection|telegram)(/|$)' "$RUNNER_TEMP/fallback-custom-deps.txt"; then
             echo "custom binary depends on unselected components" >&2
             exit 1
           fi
@@ -356,8 +356,8 @@ jobs:
           set -euo pipefail
           node scripts/generate-component-imports.mjs --profile full --selected-ids remote-outbound-subscriptions
           go list -tags "$EXTENDED_TAGS" -deps main.go > "$RUNNER_TEMP/subscription-custom-deps.txt"
-          grep -Fxq 'github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions/service' "$RUNNER_TEMP/subscription-custom-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/(solovey-ui/components/|solovey-component-)(fallback-html|import-xui|observability-extra|paid-subscriptions|panel-update-ui|server-protection|telegram)(/|$)' "$RUNNER_TEMP/subscription-custom-deps.txt"; then
+          grep -Fxq 'github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions/service' "$RUNNER_TEMP/subscription-custom-deps.txt"
+          if grep -E '^github\.com/AviaryDevs/(solovey-ui/components/|solovey-component-)(fallback-html|import-xui|observability-extra|paid-subscriptions|panel-update-ui|server-protection|telegram)(/|$)' "$RUNNER_TEMP/subscription-custom-deps.txt"; then
             echo "custom binary depends on unselected components" >&2
             exit 1
           fi
@@ -370,8 +370,8 @@ jobs:
         run: |
           node scripts/generate-component-imports.mjs --profile full --selected-ids server-protection
           go list -tags "$EXTENDED_TAGS" -deps main.go > "$RUNNER_TEMP/protection-custom-deps.txt"
-          grep -Fxq 'github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall' "$RUNNER_TEMP/protection-custom-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/(solovey-ui/components/|solovey-component-)(fallback-html|import-xui|observability-extra|paid-subscriptions|panel-update-ui|remote-outbound-subscriptions|telegram)(/|$)' "$RUNNER_TEMP/protection-custom-deps.txt"; then
+          grep -Fxq 'github.com/AviaryDevs/solovey-component-server-protection/service/firewall' "$RUNNER_TEMP/protection-custom-deps.txt"
+          if grep -E '^github\.com/AviaryDevs/(solovey-ui/components/|solovey-component-)(fallback-html|import-xui|observability-extra|paid-subscriptions|panel-update-ui|remote-outbound-subscriptions|telegram)(/|$)' "$RUNNER_TEMP/protection-custom-deps.txt"; then
             echo "custom binary depends on unselected components" >&2
             exit 1
           fi
@@ -559,7 +559,7 @@ jobs:
         run: |
           set -euo pipefail
           go list -tags minimal -deps main.go > "$RUNNER_TEMP/official-core-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/(solovey-component-|solovey-ui/(components|api/remotesub|paidsub|api/telegram|service/remote_outbound|internal/subscriptions/remote|cronjob/jobs/notifications))' "$RUNNER_TEMP/official-core-deps.txt"; then
+          if grep -E '^github\.com/AviaryDevs/(solovey-component-|solovey-ui/(components|api/remotesub|paidsub|api/telegram|service/remote_outbound|internal/subscriptions/remote|cronjob/jobs/notifications))' "$RUNNER_TEMP/official-core-deps.txt"; then
             echo "minimal app depends on optional backend packages" >&2
             exit 1
           fi
@@ -572,8 +572,8 @@ jobs:
         run: |
           node scripts/generate-component-imports.mjs --profile full --selected-ids fallback-html
           go list -deps main.go > "$RUNNER_TEMP/fallback-custom-deps.txt"
-          grep -Fxq 'github.com/MalenkiySolovey/solovey-component-fallback-html/service' "$RUNNER_TEMP/fallback-custom-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/(solovey-ui/components/|solovey-component-)(import-xui|observability-extra|paid-subscriptions|panel-update-ui|remote-outbound-subscriptions|server-protection|telegram)(/|$)' "$RUNNER_TEMP/fallback-custom-deps.txt"; then
+          grep -Fxq 'github.com/AviaryDevs/solovey-component-fallback-html/service' "$RUNNER_TEMP/fallback-custom-deps.txt"
+          if grep -E '^github\.com/AviaryDevs/(solovey-ui/components/|solovey-component-)(import-xui|observability-extra|paid-subscriptions|panel-update-ui|remote-outbound-subscriptions|server-protection|telegram)(/|$)' "$RUNNER_TEMP/fallback-custom-deps.txt"; then
             echo "custom binary depends on unselected components" >&2
             exit 1
           fi
@@ -587,8 +587,8 @@ jobs:
           set -euo pipefail
           node scripts/generate-component-imports.mjs --profile full --selected-ids remote-outbound-subscriptions
           go list -deps main.go > "$RUNNER_TEMP/subscription-custom-deps.txt"
-          grep -Fxq 'github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions/service' "$RUNNER_TEMP/subscription-custom-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/(solovey-ui/components/|solovey-component-)(fallback-html|import-xui|observability-extra|paid-subscriptions|panel-update-ui|server-protection|telegram)(/|$)' "$RUNNER_TEMP/subscription-custom-deps.txt"; then
+          grep -Fxq 'github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions/service' "$RUNNER_TEMP/subscription-custom-deps.txt"
+          if grep -E '^github\.com/AviaryDevs/(solovey-ui/components/|solovey-component-)(fallback-html|import-xui|observability-extra|paid-subscriptions|panel-update-ui|server-protection|telegram)(/|$)' "$RUNNER_TEMP/subscription-custom-deps.txt"; then
             echo "custom binary depends on unselected components" >&2
             exit 1
           fi

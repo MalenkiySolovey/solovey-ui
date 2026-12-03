@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-component-zapret/strategy"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-component-zapret/strategy"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestZapretViewDoesNotShowRetiredProfileMatches(t *testing.T) {

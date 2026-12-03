@@ -10,7 +10,7 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 	"github.com/mdlayher/netlink"
 	"github.com/mdlayher/socket"
 	"golang.org/x/sys/unix"

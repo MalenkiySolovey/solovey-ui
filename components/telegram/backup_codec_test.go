@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/backupcodec"
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
+	"github.com/AviaryDevs/solovey-ui/componenthost/backupcodec"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
 	"github.com/gin-gonic/gin"
 )
 

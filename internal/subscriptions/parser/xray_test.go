@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	subcanonical "github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	subcanonical "github.com/AviaryDevs/solovey-host/subscriptions/canonical"
 )
 
 func TestParseXrayOutboundsMapsBalancerToGroupWithScopedDependency(t *testing.T) {

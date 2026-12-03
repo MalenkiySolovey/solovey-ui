@@ -1,8 +1,8 @@
 package runtime
 
 import (
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 type ClientExpiryJob struct {

@@ -3,14 +3,14 @@ package helper
 import (
 	"context"
 	"errors"
-	canonical "github.com/MalenkiySolovey/solovey-component-server-protection/service/helpercontract"
+	canonical "github.com/AviaryDevs/solovey-component-server-protection/service/helpercontract"
 	"os"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/network/nftables"
-	networkplan "github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-ui/network/nftables"
+	networkplan "github.com/AviaryDevs/solovey-ui/network/planner"
 
-	sshbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
+	sshbroker "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
 )
 
 // ContractEngine is the privileged side of the typed protocol. Its executor

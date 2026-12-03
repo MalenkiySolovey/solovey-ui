@@ -1,6 +1,6 @@
 package resources
 
-import canonical "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
+import canonical "github.com/AviaryDevs/solovey-host/componenthost/resources"
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
 )
 
 const (

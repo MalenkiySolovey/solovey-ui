@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"

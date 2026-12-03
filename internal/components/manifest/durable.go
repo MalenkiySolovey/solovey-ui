@@ -1,6 +1,6 @@
 package manifest
 
-import canonical "github.com/MalenkiySolovey/solovey-host/componenthost/manifest"
+import canonical "github.com/AviaryDevs/solovey-host/componenthost/manifest"
 
 const (
 	DurableResourceSchemaV1 = canonical.DurableResourceSchemaV1

@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/assembly"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/assembly"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
 	"github.com/gin-gonic/gin"
 )
 

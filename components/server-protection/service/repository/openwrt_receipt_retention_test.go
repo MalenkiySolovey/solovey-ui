@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	openwrtdeployment "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt"
+	openwrtdeployment "github.com/AviaryDevs/solovey-ui/deploy/openwrt"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

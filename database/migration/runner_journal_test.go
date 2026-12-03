@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/database/migration/steps"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/database/migration/steps"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

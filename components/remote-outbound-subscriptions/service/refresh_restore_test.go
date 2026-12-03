@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	remote "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/domain"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	remote "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/domain"
 )
 
 func TestScheduledRefreshDrainsBeforeRestoreAndCanceledFetchKeepsAcceptedState(t *testing.T) {

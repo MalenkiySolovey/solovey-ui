@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 func TestProductionSQLiteMembershipFeedsNativeFallbackPreview(t *testing.T) {

@@ -1,8 +1,8 @@
-module github.com/MalenkiySolovey/solovey-node/qualification/remote-outbound-subscriptions
+module github.com/AviaryDevs/solovey-node/qualification/remote-outbound-subscriptions
 
 go 1.26.11
 
 require (
-	github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions v0.1.0
-	github.com/MalenkiySolovey/solovey-host v0.12.9
+	github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions v0.1.1
+	github.com/AviaryDevs/solovey-host v0.12.10
 )

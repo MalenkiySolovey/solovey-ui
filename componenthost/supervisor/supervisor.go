@@ -6,17 +6,17 @@ import (
 	"fmt"
 	"sync"
 
-	hostlifecycle "github.com/MalenkiySolovey/solovey-host/componenthost"
+	hostlifecycle "github.com/AviaryDevs/solovey-host/componenthost"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	componentmigrations "github.com/MalenkiySolovey/solovey-ui/componenthost/migrations"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/state"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/enabledstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	componentmigrations "github.com/AviaryDevs/solovey-ui/componenthost/migrations"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-ui/componenthost/state"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 type Supervisor struct {

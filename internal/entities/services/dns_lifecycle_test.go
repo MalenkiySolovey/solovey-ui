@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/saveeligibility"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/saveeligibility"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

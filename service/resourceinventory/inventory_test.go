@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 )
 
 type fakeSettings struct {

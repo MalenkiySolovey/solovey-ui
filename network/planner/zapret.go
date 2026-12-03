@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/MalenkiySolovey/solovey-host/network/intent"
+	"github.com/AviaryDevs/solovey-host/network/intent"
 )
 
 // ZapretNamespaceBackend is the qualification-only adapter. No production

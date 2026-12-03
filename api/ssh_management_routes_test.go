@@ -5,10 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostmanagement "github.com/MalenkiySolovey/solovey-ui/componenthost/management"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	sshdomain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostmanagement "github.com/AviaryDevs/solovey-ui/componenthost/management"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	sshdomain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 	"gorm.io/gorm"
 	"net/http"
 	"net/http/httptest"
@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	sshmanagementservice "github.com/MalenkiySolovey/solovey-ui/service/sshmanagement"
+	"github.com/AviaryDevs/solovey-ui/service"
+	sshmanagementservice "github.com/AviaryDevs/solovey-ui/service/sshmanagement"
 	"github.com/gin-gonic/gin"
 )
 

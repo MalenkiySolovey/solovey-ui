@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestFailoverAdapterRecordsProbeInRuntimeOwner(t *testing.T) {

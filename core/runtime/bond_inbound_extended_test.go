@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"

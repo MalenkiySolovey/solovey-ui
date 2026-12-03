@@ -1,8 +1,8 @@
 package api
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/http/response"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/http/response"
+	"github.com/AviaryDevs/solovey-ui/logger"
 	"github.com/gin-gonic/gin"
 )
 

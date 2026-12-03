@@ -1,8 +1,8 @@
 package api
 
 import (
-	confighttp "github.com/MalenkiySolovey/solovey-ui/api/config"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	confighttp "github.com/AviaryDevs/solovey-ui/api/config"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func (a *ApiService) configHandler() *confighttp.Handler {

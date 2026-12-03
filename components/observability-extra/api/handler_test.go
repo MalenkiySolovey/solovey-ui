@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	observabilitysvc "github.com/MalenkiySolovey/solovey-ui/service/observability"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/service"
+	observabilitysvc "github.com/AviaryDevs/solovey-ui/service/observability"
 	"github.com/gin-gonic/gin"
 )
 

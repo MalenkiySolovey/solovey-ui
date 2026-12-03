@@ -9,8 +9,8 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/security/ssrf"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/security/ssrf"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"golang.org/x/net/proxy"
 )
 

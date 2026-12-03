@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 // ReleaseTrustRootsJSON is injected by a production release build after

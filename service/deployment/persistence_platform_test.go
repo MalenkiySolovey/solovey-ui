@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 func TestPackageManagedDoctorPersistsWithoutNativeAuthority(t *testing.T) {

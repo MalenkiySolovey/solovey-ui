@@ -1,6 +1,6 @@
 package singboxconfig
 
-import "github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
+import "github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
 
 // BaseCompatibilityCatalogue describes this owner's pinned DNS, HTTP, cache
 // and rule consumers. Executable interpretation remains in the same owners.

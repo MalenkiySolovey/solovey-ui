@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 type archiveMemberObservation struct {

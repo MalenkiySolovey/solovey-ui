@@ -11,7 +11,7 @@ import (
  "strings"
  "testing"
 
- validation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+ validation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
  "github.com/sagernet/sing-box/adapter"
  "github.com/sagernet/sing-box/log"
  "github.com/sagernet/sing-box/option"

@@ -5,14 +5,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/service/failover"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service/failover"
 )
 
 const failoverProbeConcurrency = 4

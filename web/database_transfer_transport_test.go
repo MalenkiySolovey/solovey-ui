@@ -3,7 +3,7 @@ package web
 import (
 	"bytes"
 	"crypto/rand"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"io"
 	"net/http"
 	"net/http/httptest"

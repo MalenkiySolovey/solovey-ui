@@ -2,12 +2,12 @@ package tagrefs
 
 import (
 	"encoding/json"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
 	"reflect"
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 )
 
 func TestProjectedDNSReferencesIgnoreOnlyUnavailableHistory(t *testing.T) {

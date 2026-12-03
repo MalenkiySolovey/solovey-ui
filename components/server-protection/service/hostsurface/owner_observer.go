@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	protectionhelper "github.com/MalenkiySolovey/solovey-component-server-protection/service/helpercontract"
-	"github.com/MalenkiySolovey/solovey-host/componenthost/deploymentidentity"
-	hostfacts "github.com/MalenkiySolovey/solovey-host/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
+	protectionhelper "github.com/AviaryDevs/solovey-component-server-protection/service/helpercontract"
+	"github.com/AviaryDevs/solovey-host/componenthost/deploymentidentity"
+	hostfacts "github.com/AviaryDevs/solovey-host/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-host/componenthost/resources"
 )
 
 type OwnerAvailability string

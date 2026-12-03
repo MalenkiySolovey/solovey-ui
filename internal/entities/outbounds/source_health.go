@@ -1,9 +1,9 @@
 package outbounds
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	hostoutbounds "github.com/MalenkiySolovey/solovey-host/outbounds"
-	entityidentity "github.com/MalenkiySolovey/solovey-ui/internal/entities/identity"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	hostoutbounds "github.com/AviaryDevs/solovey-host/outbounds"
+	entityidentity "github.com/AviaryDevs/solovey-ui/internal/entities/identity"
 	"gorm.io/gorm"
 )
 

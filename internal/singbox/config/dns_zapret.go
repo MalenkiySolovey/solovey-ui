@@ -6,10 +6,10 @@ import (
 	"net/netip"
 	"reflect"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"
 )

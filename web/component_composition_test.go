@@ -2,10 +2,10 @@ package web
 
 import (
 	"errors"
-	"github.com/MalenkiySolovey/solovey-backend/componentroutes"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/composition/componenthttp"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/componentroutes"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/composition/componenthttp"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"net/http"
 	"testing"
 	"time"

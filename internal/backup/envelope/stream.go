@@ -8,7 +8,7 @@ import (
 	"errors"
 	"io"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 const (

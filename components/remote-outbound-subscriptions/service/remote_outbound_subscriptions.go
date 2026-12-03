@@ -6,12 +6,12 @@ import (
 	"context"
 	"errors"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	remotedomain "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/domain"
-	remotesettings "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/internal/settings"
-	remotesubservice "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/service/internal"
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	remotedomain "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/domain"
+	remotesettings "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/internal/settings"
+	remotesubservice "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/service/internal"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
 
 	"gorm.io/gorm"
 )

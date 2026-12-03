@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 )
 
 type endlessInput struct{ bytes int }

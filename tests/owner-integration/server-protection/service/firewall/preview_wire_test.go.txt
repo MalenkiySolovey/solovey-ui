@@ -1,6 +1,6 @@
 package firewall
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
 
 import (
 	"encoding/json"

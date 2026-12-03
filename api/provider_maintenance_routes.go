@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/service"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 	"github.com/gin-gonic/gin"
 )
 

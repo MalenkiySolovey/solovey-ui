@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 func TestOpenSSHAdapterRendersConcretePreview(t *testing.T) {

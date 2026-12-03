@@ -13,11 +13,11 @@
     "repository": "https://github.com/SagerNet/sing-quic"
   },
   "replacement": {
-    "module": "github.com/MalenkiySolovey/sing-quic",
+    "module": "github.com/AviaryDevs/sing-quic",
     "version": "v0.7.1-0.20261010045634-b2eea8ca8762",
     "commit": "b2eea8ca8762dd1e438171e2f7b56f9715c30cbb",
-    "repository": "https://github.com/MalenkiySolovey/sing-quic",
-    "sum": "h1:0x0RTO9IyqRHO9rmEpUhCKRBeISM5LwKLsIiIifFbRY=",
+    "repository": "https://github.com/AviaryDevs/sing-quic",
+    "sum": "h1:aconraCszaEaVV9JJ4qn3CXijJy48wCVr8BhzpphMgg=",
     "goModSum": "h1:rJFeVxbEej2iuyeCJ3drKW+p5rOgtLIW3XhZ6ty7Fig="
   },
   "transport": {

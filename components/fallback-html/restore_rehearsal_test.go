@@ -9,15 +9,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	neutral "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
-	fallbackservice "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbbackup "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	neutral "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
+	fallbackservice "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbbackup "github.com/AviaryDevs/solovey-ui/database/backup"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 func TestRestoreRehearsalKeepsLivePublicationAndExecutionNormalizesOnce(t *testing.T) {

@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func TestSecurityConstantTimeStringEqualAllowedScopes(t *testing.T) {

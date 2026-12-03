@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	"github.com/MalenkiySolovey/solovey-ui/deploy/openwrt/persistencepolicy"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/mountevidence"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/deploy/openwrt/persistencepolicy"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/mountevidence"
 )
 
 const (

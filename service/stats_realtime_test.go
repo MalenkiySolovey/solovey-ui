@@ -1,12 +1,12 @@
 package service
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/accounting"
+	"github.com/AviaryDevs/solovey-backend/accounting"
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 )
 
 func TestTrafficDeltasAggregatesByResourceAndTag(t *testing.T) {

@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	backendtokens "github.com/MalenkiySolovey/solovey-backend/security/tokens"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	backendtokens "github.com/AviaryDevs/solovey-backend/security/tokens"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/logger"
 )
 
 const (

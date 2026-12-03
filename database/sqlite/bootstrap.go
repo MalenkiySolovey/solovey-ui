@@ -4,14 +4,14 @@ import (
 	"context"
 	"fmt"
 
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/bootstrap"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	storagesqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	configlogging "github.com/MalenkiySolovey/solovey-ui/config/logging"
-	"github.com/MalenkiySolovey/solovey-ui/database/migration"
-	entityvalidation "github.com/MalenkiySolovey/solovey-ui/internal/entities"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/bootstrap"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	storagesqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	configlogging "github.com/AviaryDevs/solovey-ui/config/logging"
+	"github.com/AviaryDevs/solovey-ui/database/migration"
+	entityvalidation "github.com/AviaryDevs/solovey-ui/internal/entities"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 
 	"gorm.io/gorm"
 )

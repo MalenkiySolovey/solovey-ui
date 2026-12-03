@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
 )
 
 // tc is independent of the nft ruleset. The guard discards packets with the

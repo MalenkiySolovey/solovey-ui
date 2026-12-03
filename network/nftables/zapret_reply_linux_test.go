@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-host/hostref"
-	"github.com/MalenkiySolovey/solovey-host/network/intent"
-	"github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-host/hostref"
+	"github.com/AviaryDevs/solovey-host/network/intent"
+	"github.com/AviaryDevs/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 	"github.com/mdlayher/netlink"
 	"golang.org/x/sys/unix"
 )

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"os"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	runtimeprojection "github.com/MalenkiySolovey/solovey-ui/internal/entities/runtimeprojection"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	runtimeprojection "github.com/AviaryDevs/solovey-ui/internal/entities/runtimeprojection"
 	"gorm.io/gorm"
 )
 

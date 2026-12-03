@@ -3,8 +3,8 @@ package apply
 import (
 	"encoding/json"
 
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"gorm.io/gorm"
 )
 

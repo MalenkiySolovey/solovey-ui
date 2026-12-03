@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/database/migration"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/database/migration"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"

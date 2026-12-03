@@ -20,12 +20,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	integrationtelegram "github.com/MalenkiySolovey/solovey-ui/componentkit/telegram"
-	telegramservice "github.com/MalenkiySolovey/solovey-ui/components/telegram/service"
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	integrationtelegram "github.com/AviaryDevs/solovey-ui/componentkit/telegram"
+	telegramservice "github.com/AviaryDevs/solovey-ui/components/telegram/service"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestTelegramDisabledMakesNoOutboundCall(t *testing.T) {

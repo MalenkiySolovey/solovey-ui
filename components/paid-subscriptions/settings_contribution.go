@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	settingsschema "github.com/MalenkiySolovey/solovey-backend/settings/schema"
-	settingsvalidation "github.com/MalenkiySolovey/solovey-backend/settings/validation"
-	paidsettings "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/settings"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	settingsschema "github.com/AviaryDevs/solovey-backend/settings/schema"
+	settingsvalidation "github.com/AviaryDevs/solovey-backend/settings/validation"
+	paidsettings "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/settings"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 const (

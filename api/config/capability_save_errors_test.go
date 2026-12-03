@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/saveeligibility"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/saveeligibility"
 	"github.com/gin-gonic/gin"
 )
 

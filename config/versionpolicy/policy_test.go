@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/config/identity"
 )
 
 func TestCurrentVersionFollowsReleasePolicy(t *testing.T) {

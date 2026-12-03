@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 )
 
 func transportProviderFixture(inboundType, class string, networks []string) (coreinboundcontrol.InboundFallbackSnapshotV1, coreinboundcontrol.CoreRuntimeIdentityV1, coreinboundcontrol.QUICBuildFeatureV1) {

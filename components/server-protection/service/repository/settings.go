@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
 	"gorm.io/gorm"
 )
 

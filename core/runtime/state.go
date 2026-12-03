@@ -1,6 +1,6 @@
 package runtime
 
-import "github.com/MalenkiySolovey/solovey-ui/core/tracker"
+import "github.com/AviaryDevs/solovey-ui/core/tracker"
 
 func (c *Core) IsRunning() bool {
 	c.access.RLock()

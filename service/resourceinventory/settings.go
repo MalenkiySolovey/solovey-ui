@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 type settingsReader interface {

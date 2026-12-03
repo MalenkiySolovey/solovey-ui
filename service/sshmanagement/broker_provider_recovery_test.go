@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	sshcontract "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	sshcontract "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 func TestRecoveryBrokerProviderQueriesExactCompletedStageGeneration(t *testing.T) {

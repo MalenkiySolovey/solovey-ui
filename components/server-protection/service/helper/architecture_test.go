@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestSSHRecoveryAdapterHasOnlyTheTypedSSHOwnerBoundary(t *testing.T) {
@@ -19,7 +19,7 @@ func TestSSHRecoveryAdapterHasOnlyTheTypedSSHOwnerBoundary(t *testing.T) {
 	allowedImports := map[string]bool{
 		"context": true,
 		"errors":  true,
-		"github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker": true,
+		"github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker": true,
 	}
 	for _, imported := range parsed.Imports {
 		path, unquoteErr := strconv.Unquote(imported.Path.Value)

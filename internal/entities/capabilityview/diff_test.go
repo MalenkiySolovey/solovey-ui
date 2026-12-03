@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry/facts"
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	"github.com/AviaryDevs/solovey-ui/core/registry/facts"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func diffFixture(t *testing.T, provider string, entries ...Fact) Snapshot {

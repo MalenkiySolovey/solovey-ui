@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	passwordutil "github.com/MalenkiySolovey/solovey-backend/security/password"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
+	passwordutil "github.com/AviaryDevs/solovey-backend/security/password"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
 )
 
 // TestAdaptRehashesLegacyPlaintextPassword simulates an imported legacy backup

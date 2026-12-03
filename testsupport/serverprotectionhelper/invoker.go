@@ -12,8 +12,8 @@ import (
 	"strings"
 	"sync"
 
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
 )
 
 type Invoker struct {

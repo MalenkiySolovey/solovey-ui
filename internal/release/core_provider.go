@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
 )
 
 // CoreProviderSource reuses the source owner's projection. Signed metadata can

@@ -6,10 +6,10 @@ import (
 	"sort"
 	"time"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	sshmanagementdomain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
-	sshmanagement "github.com/MalenkiySolovey/solovey-ui/service/sshmanagement"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	sshmanagementdomain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
+	sshmanagement "github.com/AviaryDevs/solovey-ui/service/sshmanagement"
 	"gorm.io/gorm"
 )
 

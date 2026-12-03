@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 func TestPackageManagedCapabilitiesSeparateObservationFromActivation(t *testing.T) {

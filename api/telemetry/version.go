@@ -1,9 +1,9 @@
 package telemetry
 
 import (
-	"github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 	"github.com/gin-gonic/gin"
 )
 

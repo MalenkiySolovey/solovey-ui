@@ -1,6 +1,6 @@
 services:
   solovey-ui:
-    image: ghcr.io/malenkiysolovey/solovey-ui@sha256:${SOLOVEY_UI_IMAGE_DIGEST:?set the immutable release image digest}
+    image: ghcr.io/aviarydevs/solovey-ui@sha256:${SOLOVEY_UI_IMAGE_DIGEST:?set the immutable release image digest}
     container_name: solovey-ui
     hostname: solovey-ui
     user: "65532:65532"

@@ -4,11 +4,11 @@ import (
 	"net/http"
 	"testing"
 
-	dbtransferhttp "github.com/MalenkiySolovey/solovey-ui/api/dbtransfer"
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	dbtransferhttp "github.com/AviaryDevs/solovey-ui/api/dbtransfer"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 
 	"github.com/gin-gonic/gin"
 )

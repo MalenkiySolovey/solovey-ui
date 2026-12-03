@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/health"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/health"
 )
 
 type Status = canonical.Status

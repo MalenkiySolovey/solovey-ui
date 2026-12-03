@@ -1,6 +1,6 @@
 package coreinboundcontrol
 
-import coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+import coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
 
 type engineFact struct {
 	Module, Version, Sum, SourceRevision string

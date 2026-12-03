@@ -7,11 +7,11 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 
 	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/disk"

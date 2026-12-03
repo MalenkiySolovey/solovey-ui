@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url'
 import { resolveProviderSource } from './core-provider-build.mjs'
 import { readSourceProjection } from './source-references.mjs'
 
+const productRepositoryID = '1267393624'
+
 export function releaseOCIFlavor(provider = 'sing-box') {
   const resolved = resolveProviderSource({ provider })
   return { provider: resolved.provider, artifact_suffix: provider === 'sing-box' ? '' : `-${provider}` }
@@ -23,10 +25,15 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
     const identity = releaseOCIIdentity(process.argv[2], fs.readFileSync('config/identity/version', 'utf8').trim(), process.argv[3])
     if (process.env.GITHUB_ACTIONS === 'true') {
       const { repository, image } = readSourceProjection().product
-      if (process.env.GITHUB_REPOSITORY?.toLowerCase() !== repository.toLowerCase() ||
-          process.env.IMAGE_NAME?.toLowerCase() !== image) {
+      const workflowRepository = process.env.GITHUB_REPOSITORY?.toLowerCase()
+      const preflight = process.env.PREFLIGHT_ONLY === 'true'
+      if (process.env.GITHUB_REPOSITORY_ID !== productRepositoryID || !workflowRepository ||
+          process.env.IMAGE_NAME?.toLowerCase() !== `ghcr.io/${workflowRepository}` ||
+          (!preflight && workflowRepository !== repository.toLowerCase())) {
         throw new Error('OCI workflow repository or image differs from the pinned Product projection')
       }
+      // Before transfer, the non-publishing workflow still builds for the canonical image name.
+      identity.image = image
     }
     if (process.argv[4] !== undefined) Object.assign(identity, releaseOCIFlavor(process.argv[4]))
     for (const [key, value] of Object.entries(identity)) console.log(`${key}=${value}`)

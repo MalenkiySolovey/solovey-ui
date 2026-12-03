@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	remote "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/domain"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	remote "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/domain"
 	"gorm.io/gorm"
 )
 

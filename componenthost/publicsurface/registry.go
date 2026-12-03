@@ -2,7 +2,7 @@ package publicsurface
 
 import (
 	"errors"
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/publicsurface"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/publicsurface"
 	"net/http"
 	"strings"
 	"sync"

@@ -2,18 +2,18 @@ package backup
 
 import (
 	"fmt"
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/backup"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/backup"
 	"io"
 	"net/url"
 	"path/filepath"
 	"runtime"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 
 	gormsqlite "gorm.io/driver/sqlite"
 	"gorm.io/gorm"

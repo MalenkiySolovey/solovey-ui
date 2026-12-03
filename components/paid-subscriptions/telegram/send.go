@@ -12,9 +12,9 @@ import (
 	"net/url"
 	"strconv"
 
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions/customerbot"
-	paidprovider "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/provider"
-	integrationtelegram "github.com/MalenkiySolovey/solovey-ui/componentkit/telegram"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions/customerbot"
+	paidprovider "github.com/AviaryDevs/solovey-component-paid-subscriptions/provider"
+	integrationtelegram "github.com/AviaryDevs/solovey-ui/componentkit/telegram"
 )
 
 func (b *Bot) transport() *integrationtelegram.BotClient {

@@ -7,9 +7,9 @@ import (
 	"syscall"
 	_ "time/tzdata"
 
-	"github.com/MalenkiySolovey/solovey-ui/app"
-	"github.com/MalenkiySolovey/solovey-ui/cmd"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/app"
+	"github.com/AviaryDevs/solovey-ui/cmd"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func runApp() int {

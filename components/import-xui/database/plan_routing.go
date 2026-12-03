@@ -5,10 +5,10 @@ package importxui
 import (
 	"context"
 
-	"github.com/MalenkiySolovey/solovey-component-import-xui/preview"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/source"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	tagrefs "github.com/MalenkiySolovey/solovey-ui/internal/singbox/tagrefs"
+	"github.com/AviaryDevs/solovey-component-import-xui/preview"
+	"github.com/AviaryDevs/solovey-component-import-xui/source"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	tagrefs "github.com/AviaryDevs/solovey-ui/internal/singbox/tagrefs"
 )
 
 // planRoutingDisabledNotice surfaces a warning-only plan item when routing

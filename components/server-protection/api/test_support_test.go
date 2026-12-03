@@ -5,7 +5,7 @@ package api
 import (
 	"context"
 	"encoding/json"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendstore"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/backendstore"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -14,10 +14,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	protectionfronting "github.com/MalenkiySolovey/solovey-component-server-protection/service/fronting"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	protectionfronting "github.com/AviaryDevs/solovey-component-server-protection/service/fronting"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 	"github.com/gin-gonic/gin"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"

@@ -8,12 +8,12 @@ import (
 	"errors"
 	"time"
 
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation/catalogstore"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation/catalogstore"
 	"gorm.io/gorm"
 )
 

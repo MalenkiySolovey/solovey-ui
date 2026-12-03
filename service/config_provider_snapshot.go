@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	clientdevices "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients/devices"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/targetcheck"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	clientdevices "github.com/AviaryDevs/solovey-ui/internal/entities/clients/devices"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/targetcheck"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 	"gorm.io/gorm"
 )
 

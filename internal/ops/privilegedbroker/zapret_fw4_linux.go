@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 	"github.com/google/nftables"
 	"golang.org/x/sys/unix"
 )

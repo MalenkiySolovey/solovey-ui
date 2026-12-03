@@ -8,9 +8,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

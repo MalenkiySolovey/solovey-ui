@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	"github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 type memoryFallbackProviderV2 struct {

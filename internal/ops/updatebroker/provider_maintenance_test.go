@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry/facts"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/targetcheck"
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/core/registry/facts"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/targetcheck"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func providerCapabilityFixture(t *testing.T, id, profile string) capabilityview.Snapshot {

@@ -17,7 +17,7 @@ function fixture(t) {
   const write = (name, bytes) => { fs.mkdirSync(path.dirname(path.join(root, name)), {recursive: true}); fs.writeFileSync(path.join(root, name), bytes) }
   const api = Object.fromEntries(frontendAPIFiles.map(name => [name, name === '.node-version' ? '25.9.0\n' : name === 'package-lock.json' ? '{}\n' : 'export {}\n']))
   for (const [name, bytes] of Object.entries(api)) write('frontend/' + name, bytes)
-  const source = {id: 'telegram', module: 'github.com/MalenkiySolovey/solovey-component-telegram', version: 'v0.1.0', sourceCommit: '1'.repeat(40), sourceTree: '', moduleChecksum: `h1:${'a'.repeat(43)}=`, goModChecksum: `h1:${'b'.repeat(43)}=`, manifestSHA256: '', frontendSHA256: '', files: {}}
+  const source = {id: 'telegram', module: 'github.com/AviaryDevs/solovey-component-telegram', version: 'v0.1.0', sourceCommit: '1'.repeat(40), sourceTree: '', moduleChecksum: `h1:${'a'.repeat(43)}=`, goModChecksum: `h1:${'b'.repeat(43)}=`, manifestSHA256: '', frontendSHA256: '', files: {}}
   const pin = {repository: 'MalenkiySolovey/solovey-ui', apiVersion: '1.0', sourceCommit: '1'.repeat(40), files: Object.fromEntries(Object.entries(api).map(([name, bytes]) => [name, digest(bytes)]))}
   const contents = {'go.mod': 'module example\n', 'go.sum': 'sum\n', 'LICENSE': 'GPL-3.0\n', 'NOTICE': 'Attribution\n', 'SOURCE_PROVENANCE.json': '{}\n', 'HOST_UI_PIN.json': JSON.stringify(pin), 'component.json': JSON.stringify({id: 'telegram', frontend: {entries: ['frontend/index.ts']}}), 'frontend/index.ts': 'export const register = () => import("./view.ts")\n', 'frontend/view.ts': 'export default true\n', 'frontend/locales/en.json': '{}\n', 'frontend/view.test.ts': 'export {}\n'}
   for (const [name, bytes] of Object.entries(contents)) { write('.component-sources/telegram/' + name, bytes); source.files[name] = digest(bytes) }
@@ -58,7 +58,7 @@ test('an immutable headless component does not alter the admitted Frontend tuple
   const manifest = JSON.stringify({id: 'zapret', delivery: 'in-process'})
   const files = Object.fromEntries(['go.mod', 'go.sum', 'LICENSE', 'NOTICE', 'SOURCE_PROVENANCE.json'].map(name => [name, digest(name)]))
   files['component.json'] = digest(manifest)
-  const headless = {...f.source, id: 'zapret', module: 'github.com/MalenkiySolovey/solovey-component-zapret',
+  const headless = {...f.source, id: 'zapret', module: 'github.com/AviaryDevs/solovey-component-zapret',
     manifestSHA256: files['component.json'], frontendSHA256: frontendDigest(files), files}
   f.write('components/zapret/component.json', manifest)
   f.write('components/sources.lock.json', JSON.stringify({...f.sourceLock, sources: [...f.sourceLock.sources, headless]}))
@@ -85,9 +85,14 @@ test('consumer verifies in isolation with no Product siblings, Go, Git, or PATH'
   const isolated = fs.mkdtempSync(path.join(os.tmpdir(), 'isolated frontend '))
   t.after(() => fs.rmSync(isolated, {recursive: true, force: true}))
   fs.cpSync(f.frontend, isolated, {recursive: true})
-  const scripts = path.join(frontendSourceDirectory, 'scripts')
-  fs.mkdirSync(path.join(isolated, 'scripts'))
-  for (const name of ['component-build-inputs.mjs', 'component-source-integrity.mjs']) fs.copyFileSync(path.join(scripts, name), path.join(isolated, 'scripts', name))
+  for (const name of [
+    'scripts/component-build-inputs.mjs', 'scripts/component-source-integrity.mjs',
+    'scripts/source-references.mjs', '.github/solovey-sources.json', 'provenance/source-origin.json',
+  ]) {
+    const destination = path.join(isolated, name)
+    fs.mkdirSync(path.dirname(destination), {recursive: true})
+    fs.copyFileSync(path.join(frontendSourceDirectory, name), destination)
+  }
   const result = JSON.parse(execFileSync(process.execPath, ['scripts/component-build-inputs.mjs', 'verify'], {cwd: isolated, encoding: 'utf8', env: {...process.env, PATH: '', SOLOVEY_UI_INPUTS_SHA256: prepared.manifestSHA256}}))
   assert.deepEqual(result.components, prepared.components)
   assert.equal(result.manifestSHA256, prepared.manifestSHA256)

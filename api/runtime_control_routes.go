@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 	"github.com/gofrs/uuid/v5"
 )

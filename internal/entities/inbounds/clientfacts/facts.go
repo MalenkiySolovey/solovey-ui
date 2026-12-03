@@ -2,8 +2,8 @@
 package clientfacts
 
 import (
-	shared "github.com/MalenkiySolovey/solovey-host/subscriptions/clientfacts"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
+	shared "github.com/AviaryDevs/solovey-host/subscriptions/clientfacts"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
 	"sort"
 )
 

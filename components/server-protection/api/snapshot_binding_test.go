@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionfirewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	protectionfronting "github.com/MalenkiySolovey/solovey-component-server-protection/service/fronting"
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionfirewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	protectionfronting "github.com/AviaryDevs/solovey-component-server-protection/service/fronting"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 )
 
 func TestFirewallBaselineCapabilityAssessmentKeepsUnprovenAdvancedPrimitivesHonest(t *testing.T) {

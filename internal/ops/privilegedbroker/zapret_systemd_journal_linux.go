@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 )
 
 const zapretSystemdResource = "zapret-systemd-mark"

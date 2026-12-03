@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
 )
 
 // backendContent retains the accepted owned-path checks and filesystem

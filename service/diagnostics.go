@@ -5,12 +5,12 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	opsdiagnostics "github.com/MalenkiySolovey/solovey-ui/internal/ops/diagnostics"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	opsdiagnostics "github.com/AviaryDevs/solovey-ui/internal/ops/diagnostics"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 )
 
 type DiagnosticsReport struct {

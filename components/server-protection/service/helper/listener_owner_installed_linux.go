@@ -5,8 +5,8 @@ package helper
 import (
 	"context"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
 )
 
 // supervisorListenerOwnerExecutor is composition only. Installed backend

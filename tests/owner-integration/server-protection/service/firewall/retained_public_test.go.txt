@@ -12,13 +12,13 @@ import (
 	"testing"
 	"time"
 
-	firewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	operations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	resources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionapi "github.com/MalenkiySolovey/solovey-ui/components/server-protection/api"
-	repository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	firewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	operations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	resources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionapi "github.com/AviaryDevs/solovey-ui/components/server-protection/api"
+	repository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 	"github.com/gin-gonic/gin"
 )
 

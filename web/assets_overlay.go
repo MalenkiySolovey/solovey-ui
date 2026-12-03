@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	frontend "github.com/MalenkiySolovey/solovey-backend/http/frontend"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	frontend "github.com/AviaryDevs/solovey-backend/http/frontend"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 type assetsFS struct{ embedded fs.FS }

@@ -5,8 +5,8 @@ package serverprotection
 import (
 	"testing"
 
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
-	sptest "github.com/MalenkiySolovey/solovey-ui/testsupport/serverprotection"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
+	sptest "github.com/AviaryDevs/solovey-ui/testsupport/serverprotection"
 )
 
 func TestArtifactRecoveryProjectionRetainsRuntimeAuthorityGeneration(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
 )
 
 func TestApplyRejectsIncompleteDuplicateAndUnsafePlanChoices(t *testing.T) {

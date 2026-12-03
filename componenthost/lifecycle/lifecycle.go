@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
 	"gorm.io/gorm"
 )
 

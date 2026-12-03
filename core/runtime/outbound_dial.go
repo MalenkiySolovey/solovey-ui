@@ -10,8 +10,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/util/jsonfields"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/util/jsonfields"
 	"github.com/sagernet/sing-box/adapter"
 	C "github.com/sagernet/sing-box/constant"
 	corelog "github.com/sagernet/sing-box/log"

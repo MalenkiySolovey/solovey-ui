@@ -3,9 +3,9 @@ package service
 import (
 	"context"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 type restoreImportPostOpenResult struct {

@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/management"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	"github.com/AviaryDevs/solovey-ui/componenthost/management"
+	"github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 // These integration cases retain the same actual registry, SSH projection and

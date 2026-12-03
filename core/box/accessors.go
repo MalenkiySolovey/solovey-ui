@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
-	"github.com/MalenkiySolovey/solovey-ui/core/tracker"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/core/tracker"
 
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/log"

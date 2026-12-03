@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { headlessSource, prepareComponentSources } from './component-source-inputs.mjs'
 import { prepareBackendSource } from './backend-source-inputs.mjs'
 import { historicalPanelUpdateID } from './component-frontend-manifest.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 prepareBackendSource(repoRoot)
@@ -38,7 +39,7 @@ const componentsDir = path.resolve(repoRoot, readArg('--components-dir', 'compon
 const outputPath = path.resolve(repoRoot, readArg('--out', 'app/components_generated.go'))
 const commandOutputPath = path.resolve(repoRoot, readArg('--cmd-out', 'cmd/optional_commands_generated.go'))
 const brokerOutputPath = path.resolve(repoRoot, readArg('--broker-out', 'cmd/solovey-privileged-broker/components_generated.go'))
-const modulePath = readArg('--module', 'github.com/MalenkiySolovey/solovey-ui')
+const modulePath = readArg('--module', readSourceProjection(repoRoot).modules.product)
 const profile = (readArg('--profile', process.env.SOLOVEY_UI_PROFILE || 'full') || 'full').toLowerCase()
 const selectedArg = readArg('--selected-ids', process.env.SOLOVEY_UI_COMPONENT_IDS || '')
 

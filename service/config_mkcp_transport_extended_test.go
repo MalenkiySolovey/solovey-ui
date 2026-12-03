@@ -8,12 +8,12 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/transportcredentials"
-	sublocal "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/local"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/transportcredentials"
+	sublocal "github.com/AviaryDevs/solovey-ui/internal/subscriptions/local"
 )
 
 func TestMKCPSeedRetainsItsCanonicalOwner(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	configlogging "github.com/MalenkiySolovey/solovey-ui/config/logging"
-	suiLog "github.com/MalenkiySolovey/solovey-ui/logger"
+	configlogging "github.com/AviaryDevs/solovey-ui/config/logging"
+	suiLog "github.com/AviaryDevs/solovey-ui/logger"
 
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing/common"

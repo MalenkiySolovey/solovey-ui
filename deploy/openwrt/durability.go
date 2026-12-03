@@ -9,7 +9,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/mountevidence"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/mountevidence"
 )
 
 const (

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/publicsurface"
-	fallbackservice "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	"github.com/AviaryDevs/solovey-ui/componenthost/publicsurface"
+	fallbackservice "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
 )
 
 // fallbackHealthChecker invokes the runtime directly. It bypasses HTTP and the

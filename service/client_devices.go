@@ -5,14 +5,14 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/accounting"
-	entitytypes "github.com/MalenkiySolovey/solovey-backend/entityidentity"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	clientdevices "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients/devices"
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
+	"github.com/AviaryDevs/solovey-backend/accounting"
+	entitytypes "github.com/AviaryDevs/solovey-backend/entityidentity"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	clientdevices "github.com/AviaryDevs/solovey-ui/internal/entities/clients/devices"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
 	"gorm.io/gorm"
 )
 

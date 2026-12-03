@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
 	"gorm.io/gorm"
 )
 

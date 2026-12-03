@@ -28,11 +28,11 @@ import (
 	"testing"
 	"time"
 
-	neutral "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostref"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/publicsurface"
-	"github.com/MalenkiySolovey/solovey-ui/components/fallback-html/authority"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
+	neutral "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostref"
+	"github.com/AviaryDevs/solovey-ui/componenthost/publicsurface"
+	"github.com/AviaryDevs/solovey-ui/components/fallback-html/authority"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )

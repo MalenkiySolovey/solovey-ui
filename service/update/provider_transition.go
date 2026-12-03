@@ -5,11 +5,11 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 	"gorm.io/gorm"
 )
 

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
 	mDNS "github.com/miekg/dns"
 	"github.com/sagernet/sing-box/adapter"
 	boxoutbound "github.com/sagernet/sing-box/adapter/outbound"

@@ -5,6 +5,7 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import {gzipSync} from 'node:zlib'
 import {productRoot,readFrontendPin,validateFrontendPin,selectFrontendArtifact,unpackFrontendArchive,verifyFrontendReceipt,frontendBlob,resolveFrontendDistribution,verifyFrontendDistributionDirectory,resolveFrontendSource,sha256} from './frontend-artifacts.mjs'
+import {readSourceProjection} from './source-references.mjs'
 const pin=readFrontendPin(), clone=value=>JSON.parse(JSON.stringify(value))
 function fixture(t){const parent=fs.realpathSync.native(os.tmpdir()),root=fs.mkdtempSync(path.join(parent,'solovey artifact-negative '));fs.mkdirSync(path.join(root,'deploy/dependencies'),{recursive:true});fs.copyFileSync(path.join(productRoot,'deploy/dependencies/solovey-frontend.json'),path.join(root,'deploy/dependencies/solovey-frontend.json'));t.after(()=>{const actual=fs.realpathSync.native(root);assert.ok(path.dirname(actual)===parent&&path.basename(actual).startsWith('solovey artifact-negative '));fs.rmSync(actual,{recursive:true,force:true})});return root}
 function encode(files,kind='distribution'){return gzipSync(Buffer.from(JSON.stringify({schema:'solovey.frontend-file-archive/v1',kind,files})),{level:9})}
@@ -22,6 +23,7 @@ test('Product profile selection rejects unqualified UI tuples and runtime URLs',
 })
 test('Zapret is in new Full producer pins only; Core and rollback stay exact',()=>{
  const previous=clone(pin)
+ previous.source.repo=readSourceProjection().frontend.repository
  previous.version='0.1.6'
  previous.profiles.full.componentIDs=previous.profiles.full.componentIDs.filter(id=>id!=='zapret'&&id!=='blockcheck')
  validateFrontendPin(previous)
@@ -35,6 +37,7 @@ test('Zapret is in new Full producer pins only; Core and rollback stay exact',()
 })
 test('BlockCheck requires the new Full producer pin and is absent from other profiles',()=>{
  const previous=clone(pin)
+ previous.source.repo=readSourceProjection().frontend.repository
  previous.version='0.1.22'
  previous.profiles.full.componentIDs=previous.profiles.full.componentIDs.filter(id=>id!=='blockcheck')
  validateFrontendPin(previous)

@@ -7,10 +7,10 @@ import (
 	"errors"
 	"testing"
 
-	hostlifecycle "github.com/MalenkiySolovey/solovey-host/componenthost"
-	"github.com/MalenkiySolovey/solovey-host/hostref"
-	"github.com/MalenkiySolovey/solovey-host/observation"
-	sharedscheduler "github.com/MalenkiySolovey/solovey-host/scheduler"
+	hostlifecycle "github.com/AviaryDevs/solovey-host/componenthost"
+	"github.com/AviaryDevs/solovey-host/hostref"
+	"github.com/AviaryDevs/solovey-host/observation"
+	sharedscheduler "github.com/AviaryDevs/solovey-host/scheduler"
 	"github.com/robfig/cron/v3"
 )
 

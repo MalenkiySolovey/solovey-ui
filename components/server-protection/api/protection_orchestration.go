@@ -2,9 +2,9 @@
 
 package api
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendfacts"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendfacts"
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
 
 import (
 	"context"
@@ -12,12 +12,12 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionfirewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendstore"
-	sshservice "github.com/MalenkiySolovey/solovey-ui/service/sshmanagement"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionfirewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/backendstore"
+	sshservice "github.com/AviaryDevs/solovey-ui/service/sshmanagement"
 	"github.com/gin-gonic/gin"
 )
 

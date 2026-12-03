@@ -24,7 +24,7 @@ func TestBackendHostContextHasPortableTransitiveImportClosure(t *testing.T) {
 	}
 	for _, pattern := range []string{
 		"github.com/gin-gonic/gin",
-		"github.com/MalenkiySolovey/solovey-host/hostref",
+		"github.com/AviaryDevs/solovey-host/hostref",
 	} {
 		for importPath := range goListDependencies(t, root, pattern) {
 			allowed[importPath] = true
@@ -51,7 +51,7 @@ func TestBackendHostContextHasPortableTransitiveImportClosure(t *testing.T) {
 		relative := filepath.Base(path)
 		for _, imported := range fileImports(t, path) {
 			packageInfo, known := targetDependencies[imported]
-			if (known && packageInfo.Standard) || imported == "github.com/gin-gonic/gin" || imported == "github.com/MalenkiySolovey/solovey-host/hostref" {
+			if (known && packageInfo.Standard) || imported == "github.com/gin-gonic/gin" || imported == "github.com/AviaryDevs/solovey-host/hostref" {
 				continue
 			}
 			directViolations = append(directViolations, relative+" imports "+imported)

@@ -9,10 +9,10 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	coretracker "github.com/MalenkiySolovey/solovey-ui/core/tracker"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	coretracker "github.com/AviaryDevs/solovey-ui/core/tracker"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	gormlogger "gorm.io/gorm/logger"
 )
 

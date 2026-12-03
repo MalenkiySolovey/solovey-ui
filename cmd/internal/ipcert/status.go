@@ -3,7 +3,7 @@ package ipcertcmd
 import (
 	"fmt"
 
-	ipcertops "github.com/MalenkiySolovey/solovey-ui/internal/ops/ipcert"
+	ipcertops "github.com/AviaryDevs/solovey-ui/internal/ops/ipcert"
 )
 
 func ipCertStatus() int {

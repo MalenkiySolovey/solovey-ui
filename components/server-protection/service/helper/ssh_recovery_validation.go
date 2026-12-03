@@ -1,7 +1,7 @@
 package helper
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-component-server-protection/service/helpercontract"
+	canonical "github.com/AviaryDevs/solovey-component-server-protection/service/helpercontract"
 	"time"
 )
 

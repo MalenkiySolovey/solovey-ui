@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	telegramservice "github.com/MalenkiySolovey/solovey-ui/components/telegram/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	telegramservice "github.com/AviaryDevs/solovey-ui/components/telegram/service"
 )
 
 type lifetimeTelegramSettings struct{ testTelegramSettings }

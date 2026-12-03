@@ -11,12 +11,12 @@ import (
 	"strings"
 	"testing"
 
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
 )
 
 // This test adapter orders the real semantic owners over exact stable captured

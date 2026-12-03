@@ -19,13 +19,13 @@ import (
 	"strings"
 	"time"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/listenerevidence"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/listenerevidence"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 	"golang.org/x/sys/unix"
 )
 

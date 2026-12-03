@@ -5,17 +5,17 @@ import (
 	"fmt"
 	"os"
 
-	admincmd "github.com/MalenkiySolovey/solovey-ui/cmd/internal/admin"
-	backupcmd "github.com/MalenkiySolovey/solovey-ui/cmd/internal/backup"
-	componentdoctorcmd "github.com/MalenkiySolovey/solovey-ui/cmd/internal/componentdoctor"
-	corecheckcmd "github.com/MalenkiySolovey/solovey-ui/cmd/internal/corecheck"
-	ipcertcmd "github.com/MalenkiySolovey/solovey-ui/cmd/internal/ipcert"
-	providermaintenancecmd "github.com/MalenkiySolovey/solovey-ui/cmd/internal/providermaintenance"
-	settingscmd "github.com/MalenkiySolovey/solovey-ui/cmd/internal/settings"
-	optionalcmd "github.com/MalenkiySolovey/solovey-ui/componenthost/commands"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/database/migration"
+	admincmd "github.com/AviaryDevs/solovey-ui/cmd/internal/admin"
+	backupcmd "github.com/AviaryDevs/solovey-ui/cmd/internal/backup"
+	componentdoctorcmd "github.com/AviaryDevs/solovey-ui/cmd/internal/componentdoctor"
+	corecheckcmd "github.com/AviaryDevs/solovey-ui/cmd/internal/corecheck"
+	ipcertcmd "github.com/AviaryDevs/solovey-ui/cmd/internal/ipcert"
+	providermaintenancecmd "github.com/AviaryDevs/solovey-ui/cmd/internal/providermaintenance"
+	settingscmd "github.com/AviaryDevs/solovey-ui/cmd/internal/settings"
+	optionalcmd "github.com/AviaryDevs/solovey-ui/componenthost/commands"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/database/migration"
 )
 
 func ParseCmd() int {

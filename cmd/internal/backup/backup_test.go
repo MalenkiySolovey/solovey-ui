@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

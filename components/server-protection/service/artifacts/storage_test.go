@@ -1,6 +1,6 @@
 package artifacts
 
-import protectiondata "github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+import protectiondata "github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 
 import (
 	"context"
@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 )
 
 const (

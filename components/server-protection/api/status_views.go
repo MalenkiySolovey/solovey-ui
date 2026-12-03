@@ -3,8 +3,8 @@
 package api
 
 import (
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 func optionalPort(port int) *int {

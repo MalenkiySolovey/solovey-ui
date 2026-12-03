@@ -4,7 +4,7 @@ import (
 	stdatomic "sync/atomic"
 	"time"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 const trackerResetWaitTimeout = 5 * time.Second

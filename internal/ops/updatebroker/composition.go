@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 // Mode is the update lifecycle projected by the selected deployment. Native

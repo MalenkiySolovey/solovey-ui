@@ -8,7 +8,11 @@ export const sourceProjectionPath = '.github/solovey-sources.json'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const coreIDs = ['extended-core', 'official-core', 'sing', 'sing-quic', 'sing-anytls']
 const coreFields = ['fetchModule', 'module', 'upstream', 'web']
-const fields = ['product.image', 'product.web', ...coreIDs.flatMap(id => coreFields.map(field => `${id}.${field}`))].sort()
+const componentIDs = ['blockcheck', 'fallback-html', 'import-xui', 'observability-extra', 'paid-subscriptions',
+  'remote-outbound-subscriptions', 'server-protection', 'telegram', 'zapret']
+const nativeIDs = ['backend', 'contracts', 'host', 'node', 'product', ...componentIDs.map(id => `component-${id}`)]
+const fields = ['frontend.repository', 'product.image', 'product.web', ...nativeIDs.map(id => `${id}.module`),
+  ...coreIDs.flatMap(id => coreFields.map(field => `${id}.${field}`))].sort()
 const slug = '[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9][A-Za-z0-9._-]{0,99}'
 const githubWeb = new RegExp(`^https://github\\.com/(${slug})$`)
 const githubModule = new RegExp(`^github\\.com/${slug}$`)
@@ -51,5 +55,18 @@ export function validateSourceProjection(projection) {
   const image = references['product.image']
   const productRepository = repository(web, 'product')
   assert.equal(image, `ghcr.io/${productRepository.toLowerCase()}`, 'Product image does not match its source repository')
-  return { core, product: { web, image, repository: productRepository } }
+  const frontend = { repository: references['frontend.repository'] }
+  const frontendSlug = repository(`https://github.com/${frontend.repository}`, 'frontend').toLowerCase()
+  assert.ok(!copies.has(frontendSlug) && !authorities.has(frontendSlug), 'Frontend cannot reuse a Core repository')
+  const used = new Set([...copies, ...authorities, frontendSlug])
+  const modules = Object.fromEntries(nativeIDs.map(id => {
+    const module = references[`${id}.module`]
+    assert.match(module, githubModule, `${id}: invalid first-party Go identity`)
+    const slug = repository(`https://${module}`, id).toLowerCase()
+    assert.ok(!used.has(slug), `${id}: repeated native source repository`)
+    used.add(slug)
+    return [id, module]
+  }))
+  assert.equal(modules.product, `github.com/${productRepository}`, 'Product module does not match its source repository')
+  return { core, frontend, modules, product: { web, image, repository: productRepository } }
 }

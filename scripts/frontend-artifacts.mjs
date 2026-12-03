@@ -6,7 +6,10 @@ import {createHash,randomUUID} from 'node:crypto'
 import {gunzipSync} from 'node:zlib'
 import {fileURLToPath} from 'node:url'
 import {inspectDist, verifyDist, publishAssets} from './frontend-assets.mjs'
+import {readSourceProjection} from './source-references.mjs'
 export const productRoot = fileURLToPath(new URL('../', import.meta.url))
+const frontendRepository = readSourceProjection().frontend.repository
+const retainedSource = {repo:'MalenkiySolovey/solovey-frontend', commit:'5b1bc19c33c374aca7fccc7e12f63c36efe68182', version:'0.1.79'}
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 const sha = value => assert.match(value, /^[a-f0-9]{64}$/, 'trusted Frontend SHA256 required')
 const keys = (value, names) => assert.deepEqual(Object.keys(value).sort(), [...names].sort(), 'unknown or missing Frontend identity fields')
@@ -48,7 +51,9 @@ export function validateFrontendPin(pin) {
   assert.equal(pin.schema,'solovey.frontend-product-pin/v1')
   assert.match(pin.version,/^0\.[0-9]+\.[0-9]+$/,'immutable Frontend version required')
   keys(pin.source,['repo','commit','tree','filesSHA256'])
-  assert.equal(pin.source.repo,'MalenkiySolovey/solovey-frontend')
+  assert.ok(pin.source.repo === frontendRepository ||
+    pin.source.repo === retainedSource.repo && pin.source.commit === retainedSource.commit && pin.version === retainedSource.version,
+  'Frontend source identity differs from the projection or the retained release')
   for(const name of ['commit','tree'])assert.match(pin.source[name],/^[a-f0-9]{40}$/,'immutable Frontend source required')
   sha(pin.source.filesSHA256)
   keys(pin.toolchain,['node','npm','packageLockSHA256']);assert.equal(pin.toolchain.node,'25.9.0');assert.equal(pin.toolchain.npm,'11.12.1');sha(pin.toolchain.packageLockSHA256)
@@ -102,13 +107,14 @@ function cacheDirectory(root, cache) {
   return fs.realpathSync.native(directory)
 }
 export async function frontendBlob(pin, filename, trustedHash, {root=productRoot,cache,offline=process.env.SOLOVEY_FRONTEND_OFFLINE==='1'}={}) {
+  validateFrontendPin(pin)
   sha(trustedHash);assert.match(filename,/^[a-z0-9.-]+\.json(?:\.gz)?$/)
   const directory=path.join(cacheDirectory(root,cache),'blobs');fs.mkdirSync(directory,{recursive:true})
   assert.ok(!fs.lstatSync(directory).isSymbolicLink(),'Frontend blob directory cannot be a symlink')
   const target=path.join(directory,trustedHash)
   if(fs.existsSync(target)) {const stat=fs.lstatSync(target);assert.ok(stat.isFile()&&!stat.isSymbolicLink()&&stat.size<=32*1024*1024,'unsafe Frontend cache blob');const bytes=fs.readFileSync(target);assert.equal(sha256(bytes),trustedHash,'cached Frontend blob changed');return bytes}
   assert.ok(!offline,'accepted Frontend artifact unavailable in offline cache: '+trustedHash)
-  const url='https://github.com/MalenkiySolovey/solovey-frontend/releases/download/v'+pin.version+'/'+filename
+  const url='https://github.com/'+frontendRepository+'/releases/download/v'+pin.version+'/'+filename
   const signal=AbortSignal.timeout(60000)
   let response=await fetch(url,{signal})
   if(response.status===618){

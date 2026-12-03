@@ -13,15 +13,15 @@ import (
 	"testing"
 	"time"
 
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/supervisor"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbbackup "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/supervisor"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbbackup "github.com/AviaryDevs/solovey-ui/database/backup"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func openBlockCheckArchiveDB(t *testing.T) {

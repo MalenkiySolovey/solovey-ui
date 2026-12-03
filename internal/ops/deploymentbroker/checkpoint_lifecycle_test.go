@@ -3,7 +3,7 @@ package deploymentbroker
 import (
 	"testing"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestCheckpointDeploymentPrepareAuthorityLivesUntilTypedCheckpointRelease(t *testing.T) {

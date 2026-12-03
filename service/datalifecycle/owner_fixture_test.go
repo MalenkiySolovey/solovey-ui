@@ -6,10 +6,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"github.com/MalenkiySolovey/solovey-backend/storage/durableowner"
-	componentmanifest "github.com/MalenkiySolovey/solovey-host/componenthost/manifest"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	componentregistry "github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-backend/storage/durableowner"
+	componentmanifest "github.com/AviaryDevs/solovey-host/componenthost/manifest"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	componentregistry "github.com/AviaryDevs/solovey-ui/componenthost/registry"
 )
 
 type dropDataFixtureLifecycle struct{ lifecycle.Noop }

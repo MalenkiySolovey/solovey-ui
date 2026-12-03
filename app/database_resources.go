@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 // resetDatabaseResourceOwners refreshes the app-owned registration bundle

@@ -2,8 +2,8 @@
 package backendcore
 
 import (
-	corecontract "github.com/MalenkiySolovey/solovey-host/coreruntime/inboundcontrol"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	corecontract "github.com/AviaryDevs/solovey-host/coreruntime/inboundcontrol"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 )
 
 type Admission struct{}

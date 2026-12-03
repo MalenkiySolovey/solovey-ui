@@ -34,7 +34,7 @@ PKG_SOURCE_DATE:=$(SOLOVEY_UI_SOURCE_DATE)
 PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=MalenkiySolovey
-PKG_URL:=https://github.com/MalenkiySolovey/solovey-ui
+PKG_URL:=https://github.com/AviaryDevs/solovey-ui
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 
 include $(INCLUDE_DIR)/package.mk

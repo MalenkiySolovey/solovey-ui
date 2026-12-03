@@ -7,13 +7,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	neutralfallback "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	managementregistry "github.com/MalenkiySolovey/solovey-ui/componenthost/management"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	neutralfallback "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	managementregistry "github.com/AviaryDevs/solovey-ui/componenthost/management"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 	"github.com/gin-gonic/gin"
 )
 

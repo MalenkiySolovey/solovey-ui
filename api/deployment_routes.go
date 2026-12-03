@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	deploymentservice "github.com/MalenkiySolovey/solovey-ui/service/deployment"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
+	deploymentservice "github.com/AviaryDevs/solovey-ui/service/deployment"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )

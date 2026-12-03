@@ -12,10 +12,10 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	openwrt "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	openwrt "github.com/AviaryDevs/solovey-ui/deploy/openwrt"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 const maxClientExecutableBytes = int64(256 << 20)

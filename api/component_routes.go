@@ -3,11 +3,11 @@ package api
 import (
 	"net/http"
 
-	"github.com/MalenkiySolovey/solovey-backend/componentroutes"
-	"github.com/MalenkiySolovey/solovey-backend/componentview"
-	confighttp "github.com/MalenkiySolovey/solovey-ui/api/config"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/componentroutes"
+	"github.com/AviaryDevs/solovey-backend/componentview"
+	confighttp "github.com/AviaryDevs/solovey-ui/api/config"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-gonic/gin"
 )

@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	neutralfallback "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendcore"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	neutralfallback "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/backendcore"
 )
 
 func TestInventoryManagementReaderRejectsOverlapAndUnknownFacts(t *testing.T) {

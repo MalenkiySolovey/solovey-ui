@@ -9,13 +9,13 @@ import (
 	"net/netip"
 	"runtime"
 
-	"github.com/MalenkiySolovey/solovey-backend/security/ssrf"
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
-	"github.com/MalenkiySolovey/solovey-host/hostref"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	pressure "github.com/MalenkiySolovey/solovey-ui/internal/ops/resourcepressure"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	pressureservice "github.com/MalenkiySolovey/solovey-ui/service/resourcepressure"
+	"github.com/AviaryDevs/solovey-backend/security/ssrf"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
+	"github.com/AviaryDevs/solovey-host/hostref"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	pressure "github.com/AviaryDevs/solovey-ui/internal/ops/resourcepressure"
+	"github.com/AviaryDevs/solovey-ui/service"
+	pressureservice "github.com/AviaryDevs/solovey-ui/service/resourcepressure"
 )
 
 type localProvider struct{}

@@ -6,7 +6,7 @@ package updatebroker
 import (
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 const (

@@ -6,10 +6,10 @@ import (
 	"net/netip"
 	"runtime"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 	"github.com/sagernet/sing-tun"
 	"gorm.io/gorm"
 )

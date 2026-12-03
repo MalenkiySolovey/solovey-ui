@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
 )
 
 func TestOpenWrtManifestWriterUsesCoherentReleaseObjectTuple(t *testing.T) {

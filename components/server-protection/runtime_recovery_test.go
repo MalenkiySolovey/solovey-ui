@@ -2,7 +2,7 @@
 
 package serverprotection
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
 
 import (
 	"context"
@@ -13,16 +13,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
-	firewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	operations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendstore"
-	helper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	repository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/durable"
+	firewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	operations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/backendstore"
+	helper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	repository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 // This component lifetime fixture does not manufacture a SQLite lock. Real

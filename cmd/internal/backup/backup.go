@@ -7,9 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbbackup "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbbackup "github.com/AviaryDevs/solovey-ui/database/backup"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 func Run(args []string, stdout io.Writer, stderr io.Writer) int {

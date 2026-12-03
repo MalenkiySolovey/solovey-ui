@@ -1,8 +1,8 @@
 package maintenance
 
 import (
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 type WALCheckpointJob struct{}

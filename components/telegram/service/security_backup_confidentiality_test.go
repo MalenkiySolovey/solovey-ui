@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	telegramservice "github.com/MalenkiySolovey/solovey-ui/components/telegram/service"
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	telegramservice "github.com/AviaryDevs/solovey-ui/components/telegram/service"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestSecurityTelegramBackupAuditOmitsPayloadPassphraseAndToken(t *testing.T) {

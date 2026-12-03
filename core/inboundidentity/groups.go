@@ -3,7 +3,7 @@ package inboundidentity
 import (
 	"errors"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
 )
 
 func groupMemberTags(kind string, options any) ([]string, error) {

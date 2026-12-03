@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/http/ratelimit"
-	integrationtelegram "github.com/MalenkiySolovey/solovey-ui/componentkit/telegram"
+	"github.com/AviaryDevs/solovey-backend/http/ratelimit"
+	integrationtelegram "github.com/AviaryDevs/solovey-ui/componentkit/telegram"
 )
 
 func TestIsAlreadyRefunded(t *testing.T) {

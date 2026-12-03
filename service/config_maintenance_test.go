@@ -9,12 +9,12 @@ import (
 	"testing"
 	"unsafe"
 
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
 	"github.com/sagernet/sing-box/log"
 )
 

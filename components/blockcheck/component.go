@@ -4,10 +4,10 @@
 package blockcheck
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/durableowner"
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-backend/storage/durableowner"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
 	"github.com/gin-gonic/gin"
 )
 

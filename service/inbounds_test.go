@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	netentitysvc "github.com/MalenkiySolovey/solovey-ui/service/netentity"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	netentitysvc "github.com/AviaryDevs/solovey-ui/service/netentity"
 )
 
 func TestInboundGetAllLoadsUsersForManyInboundsInBatch(t *testing.T) {

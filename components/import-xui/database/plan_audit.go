@@ -3,7 +3,7 @@
 package importxui
 
 import (
-	auditsvc "github.com/MalenkiySolovey/solovey-ui/service/audit"
+	auditsvc "github.com/AviaryDevs/solovey-ui/service/audit"
 	"gorm.io/gorm"
 	"time"
 )

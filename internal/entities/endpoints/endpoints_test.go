@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	clientdevices "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients/devices"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/credentials"
-	"github.com/MalenkiySolovey/solovey-ui/util/secretbox"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	clientdevices "github.com/AviaryDevs/solovey-ui/internal/entities/clients/devices"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/credentials"
+	"github.com/AviaryDevs/solovey-ui/util/secretbox"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

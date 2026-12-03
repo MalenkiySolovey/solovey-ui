@@ -3,9 +3,9 @@ package lifecycle
 import (
 	"context"
 	"fmt"
-	hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
+	hostports "github.com/AviaryDevs/solovey-host/componenthost"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 // PortLifecycle uses the same supervisor and observed lifecycle as legacy

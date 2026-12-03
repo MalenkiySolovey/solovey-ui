@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"time"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
 )
 
 // RunReconciler performs an immediate read-only reconciliation and then uses a

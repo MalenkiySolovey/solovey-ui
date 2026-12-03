@@ -4,12 +4,12 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/credentials"
-	clientfacts "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/credentials"
+	clientfacts "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"gorm.io/gorm"
 )
 

@@ -11,11 +11,11 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-component-zapret/strategy"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	pressureservice "github.com/MalenkiySolovey/solovey-ui/service/resourcepressure"
+	"github.com/AviaryDevs/solovey-component-zapret/strategy"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/service"
+	pressureservice "github.com/AviaryDevs/solovey-ui/service/resourcepressure"
 	"github.com/gin-gonic/gin"
 )
 

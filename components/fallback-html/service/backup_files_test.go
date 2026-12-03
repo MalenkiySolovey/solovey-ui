@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
+	domain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

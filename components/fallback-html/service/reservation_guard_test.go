@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	neutral "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/components/fallback-html/authority"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
+	neutral "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/components/fallback-html/authority"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
 	"gorm.io/gorm"
 )
 

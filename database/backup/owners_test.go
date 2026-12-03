@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/durableowner"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	componentmanifest "github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-backend/storage/durableowner"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	componentmanifest "github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 func TestInstalledOwnerInventoryIncludesDisabledOwnerAndFailsClosedWhenUnavailable(t *testing.T) {

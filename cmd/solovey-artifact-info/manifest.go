@@ -10,8 +10,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 // These packaging-only modes reuse the runtime release owner. Canonicalizing

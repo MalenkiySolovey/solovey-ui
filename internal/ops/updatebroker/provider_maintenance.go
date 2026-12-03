@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/targetcheck"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/targetcheck"
 )
 
 // ProviderMaintenanceV1 freezes the existing Backup/Configuration/Maintenance

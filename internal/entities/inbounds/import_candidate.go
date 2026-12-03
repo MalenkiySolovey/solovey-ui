@@ -5,9 +5,9 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/saveeligibility"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/saveeligibility"
 	"gorm.io/gorm"
 )
 

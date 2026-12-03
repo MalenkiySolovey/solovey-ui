@@ -18,7 +18,7 @@ DEPLOYMENT_MARKER="${SOLOVEY_UI_DEPLOYMENT_MARKER:-${ENV_DIR}/deployment-profile
 HARDENED_DATA_ROOT="${SOLOVEY_UI_HARDENED_DATA_ROOT:-/var/lib/${APP_NAME}}"
 BROKER_STATE_ROOT="${SOLOVEY_UI_BROKER_STATE_ROOT:-/var/lib/${APP_NAME}-broker}"
 BACKUP_ROOT="${SOLOVEY_UI_BACKUP_ROOT:-/var/backups/${APP_NAME}}"
-INSTALL_URL="${SOLOVEY_UI_INSTALL_URL:-https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh}" # solovey:source-default
+INSTALL_URL="${SOLOVEY_UI_INSTALL_URL:-https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh}" # solovey:source-default
 
 usage() {
     cat <<EOF

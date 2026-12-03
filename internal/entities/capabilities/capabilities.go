@@ -3,10 +3,10 @@
 package capabilities
 
 import (
-	entitytypes "github.com/MalenkiySolovey/solovey-backend/entityidentity"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/profile"
+	entitytypes "github.com/AviaryDevs/solovey-backend/entityidentity"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/internal/components/profile"
 )
 
 const Schema = "solovey-ui/entity-capabilities/v1"

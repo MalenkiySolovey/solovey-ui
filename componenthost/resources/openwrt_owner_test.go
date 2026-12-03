@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
 )
 
 func TestOpenWrtApplicationOwnerProjectionIsVersionedAndFingerprinted(t *testing.T) {

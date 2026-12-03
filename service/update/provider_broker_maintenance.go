@@ -5,13 +5,13 @@ import (
 	"errors"
 	"os"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 func (p *BrokerProvider) setCoreConfigurationOwner(owner CoreConfigurationOwner) {

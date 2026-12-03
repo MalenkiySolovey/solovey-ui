@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	validation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	validation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"

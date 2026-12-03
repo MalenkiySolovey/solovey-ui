@@ -1,12 +1,12 @@
 package sqlite
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/bootstrap"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	"github.com/MalenkiySolovey/solovey-ui/config/versionpolicy"
-	dbschema "github.com/MalenkiySolovey/solovey-ui/database/schema"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/bootstrap"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	"github.com/AviaryDevs/solovey-ui/config/versionpolicy"
+	dbschema "github.com/AviaryDevs/solovey-ui/database/schema"
+	"github.com/AviaryDevs/solovey-ui/logger"
 )
 
 func storageInitializer() canonical.Initializer {

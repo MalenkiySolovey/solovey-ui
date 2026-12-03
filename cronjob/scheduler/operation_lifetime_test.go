@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 func TestManagedJobRetainsAdmissionAcrossItsContextLifetime(t *testing.T) {

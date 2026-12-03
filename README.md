@@ -5,9 +5,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MalenkiySolovey/solovey-ui/releases"><img alt="Release" src="https://img.shields.io/github/v/release/MalenkiySolovey/solovey-ui?include_prereleases&label=release"></a>
-  <a href="https://github.com/MalenkiySolovey/solovey-ui/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/MalenkiySolovey/solovey-ui/ci.yml?branch=main&label=ci"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/MalenkiySolovey/solovey-ui"></a>
+  <a href="https://github.com/AviaryDevs/solovey-ui/releases"><img alt="Release" src="https://img.shields.io/github/v/release/AviaryDevs/solovey-ui?include_prereleases&label=release"></a>
+  <a href="https://github.com/AviaryDevs/solovey-ui/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/AviaryDevs/solovey-ui/ci.yml?branch=main&label=ci"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/AviaryDevs/solovey-ui"></a>
 </p>
 
 Install the latest stable version from the official releases. Prereleases require
@@ -64,7 +64,7 @@ behavior.
 ## Install
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh)
 sudo solovey-ui doctor
 sudo solovey-ui status
 ```
@@ -72,7 +72,7 @@ sudo solovey-ui status
 Install a specific release after that version appears on the official releases page:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh) --version v2026.4.0
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh) --version v2026.4.0
 ```
 
 Default paths:
@@ -118,13 +118,13 @@ custom component set.
 
 ```bash
 # Core panel only, no optional components
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh) --profile minimal
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh) --profile minimal
 
 # Full binary, but without selected components
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh) --without telegram,paid-subscriptions
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh) --without telegram,paid-subscriptions
 
 # Full binary with only selected optional components
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh) --with remote-outbound-subscriptions,telegram
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh) --with remote-outbound-subscriptions,telegram
 ```
 
 `--with` and `--without` accept comma-separated component IDs. The installer
@@ -317,7 +317,7 @@ Solovey UI — панель GPL-3.0 для управления сервером
 ## Установка
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh)
 sudo solovey-ui doctor
 sudo solovey-ui status
 ```
@@ -325,7 +325,7 @@ sudo solovey-ui status
 Установка конкретного релиза:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh) --version v2026.3.2-beta.2
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh) --version v2026.3.2-beta.2
 ```
 
 Пути по умолчанию:
@@ -373,13 +373,13 @@ digest образа, непривилегированный процесс, фа
 
 ```bash
 # Только ядро панели, без дополнительных компонентов
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh) --profile minimal
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh) --profile minimal
 
 # Полная версия бинарного файла, но без выбранных компонентов
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh) --without telegram,paid-subscriptions
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh) --without telegram,paid-subscriptions
 
 # Полная версия бинарного файла только с выбранными дополнительными компонентами
-bash <(curl -fsSL https://raw.githubusercontent.com/MalenkiySolovey/solovey-ui/main/install.sh) --with remote-outbound-subscriptions,telegram
+bash <(curl -fsSL https://raw.githubusercontent.com/AviaryDevs/solovey-ui/main/install.sh) --with remote-outbound-subscriptions,telegram
 ```
 
 `--with` и `--without` принимают идентификаторы компонентов через запятую.

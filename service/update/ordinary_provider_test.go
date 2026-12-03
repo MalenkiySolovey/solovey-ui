@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
 )
 
 func TestOrdinaryActivationUsesTheExistingRootProviderAndRollbackBinding(t *testing.T) {

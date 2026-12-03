@@ -2,15 +2,15 @@ package backup
 
 import (
 	"fmt"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
 
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 	"gorm.io/gorm"
 )
 

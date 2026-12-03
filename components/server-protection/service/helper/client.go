@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	canonical "github.com/MalenkiySolovey/solovey-component-server-protection/service/helpercontract"
+	canonical "github.com/AviaryDevs/solovey-component-server-protection/service/helpercontract"
 	"time"
 )
 

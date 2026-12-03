@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	passwordutil "github.com/MalenkiySolovey/solovey-backend/security/password"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	passwordutil "github.com/AviaryDevs/solovey-backend/security/password"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	gormsqlite "gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

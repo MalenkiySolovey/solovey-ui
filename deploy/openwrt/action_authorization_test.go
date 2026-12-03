@@ -2,8 +2,8 @@ package openwrt
 
 import (
 	"errors"
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
 	"strings"
 	"testing"
 )

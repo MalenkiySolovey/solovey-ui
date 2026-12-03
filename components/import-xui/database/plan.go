@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/mapping"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/preview"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/source"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-component-import-xui/mapping"
+	"github.com/AviaryDevs/solovey-component-import-xui/preview"
+	"github.com/AviaryDevs/solovey-component-import-xui/source"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
 	"gorm.io/gorm"
 )
 

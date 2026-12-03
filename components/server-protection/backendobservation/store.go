@@ -11,13 +11,13 @@ import (
 	"sync/atomic"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/events"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/observationio"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/scoring"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/publicsurface"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/events"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/observationio"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/scoring"
+	"github.com/AviaryDevs/solovey-ui/componenthost/publicsurface"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 )
 
 type Source struct{}

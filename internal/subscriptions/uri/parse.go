@@ -1,9 +1,9 @@
 package uri
 
 import (
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"net/url"
 	"strconv"
 	"strings"

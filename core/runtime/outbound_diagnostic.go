@@ -8,7 +8,7 @@ import (
 	"net/netip"
 	"slices"
 
-	"github.com/MalenkiySolovey/solovey-backend/security/ssrf"
+	"github.com/AviaryDevs/solovey-backend/security/ssrf"
 	"github.com/miekg/dns"
 	"github.com/sagernet/sing-box/adapter"
 	C "github.com/sagernet/sing-box/constant"

@@ -5,8 +5,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-ui/service"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 	"github.com/gin-gonic/gin"
 )
 

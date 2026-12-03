@@ -7,10 +7,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
-	protectionrepository "github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
-	protectionfirewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
+	protectionrepository "github.com/AviaryDevs/solovey-component-server-protection/service/durable"
+	protectionfirewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
 	"github.com/gin-gonic/gin"
 )
 

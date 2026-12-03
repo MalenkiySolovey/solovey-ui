@@ -1,6 +1,6 @@
 package firewall
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
 
 import (
 	"context"
@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	hostsurface "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	hostsurface "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
 )
 
 func TestLocalIdentityMetadataPreservesFirewallPlanAndActionScope(t *testing.T) {

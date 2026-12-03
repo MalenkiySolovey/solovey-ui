@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 	"github.com/gin-gonic/gin"
 )
 

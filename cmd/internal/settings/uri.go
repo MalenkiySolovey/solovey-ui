@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/shirou/gopsutil/v4/net"
 )
 

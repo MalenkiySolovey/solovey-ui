@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 const hardenedDockerMountInfo = `36 25 0:32 / / ro,relatime - overlay overlay ro

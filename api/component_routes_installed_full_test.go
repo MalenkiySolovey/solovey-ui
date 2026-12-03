@@ -12,11 +12,11 @@ import (
 
 	"net/http/httptest"
 
-	"github.com/MalenkiySolovey/solovey-backend/componentroutes"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-backend/componentroutes"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/componenthost/enabledstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
 	"github.com/gin-gonic/gin"
 )
 

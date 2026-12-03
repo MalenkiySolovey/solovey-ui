@@ -1,6 +1,6 @@
 package nftables
 
-import canonical "github.com/MalenkiySolovey/solovey-host/network/nftcontract"
+import canonical "github.com/AviaryDevs/solovey-host/network/nftcontract"
 
 import (
 	"bytes"
@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	networkplan "github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	networkplan "github.com/AviaryDevs/solovey-ui/network/planner"
 )
 
 const managedTable = networkplan.ProtectionTableCLI

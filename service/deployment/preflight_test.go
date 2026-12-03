@@ -3,7 +3,7 @@ package deployment
 import (
 	"testing"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 type unrecognizedPreflightProvider struct{ *fakeProvider }

@@ -4,7 +4,7 @@
 package schedule
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-component-telegram/settings"
+	canonical "github.com/AviaryDevs/solovey-component-telegram/settings"
 	"github.com/robfig/cron/v3"
 )
 

@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	paid "github.com/MalenkiySolovey/solovey-component-paid-subscriptions"
-	paidstore "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/store"
-	integrationtelegram "github.com/MalenkiySolovey/solovey-ui/componentkit/telegram"
-	paidsettings "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/settings"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	paid "github.com/AviaryDevs/solovey-component-paid-subscriptions"
+	paidstore "github.com/AviaryDevs/solovey-component-paid-subscriptions/store"
+	integrationtelegram "github.com/AviaryDevs/solovey-ui/componentkit/telegram"
+	paidsettings "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/settings"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestStarsRefundRemoteSuccessLocalFailureRetriesSameIntentOnce(t *testing.T) {

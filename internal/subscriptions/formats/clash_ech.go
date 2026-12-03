@@ -7,7 +7,7 @@ import (
 	"errors"
 	"strings"
 
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 )
 
 // Mihomo ECHOptions.Parse consumes one base64 ECHConfigList, not PEM. Preserve

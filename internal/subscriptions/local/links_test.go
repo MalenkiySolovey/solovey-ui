@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	suburi "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri"
-	uricodec "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
+	suburi "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri"
+	uricodec "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
 )
 
 func TestResolveClientLinksExternalModeSkipsLocal(t *testing.T) {

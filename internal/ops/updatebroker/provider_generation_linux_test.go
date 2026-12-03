@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 func writeGenerationIdentityFixture(t *testing.T, host *Host, name string, identity ReleaseIdentityV1) {

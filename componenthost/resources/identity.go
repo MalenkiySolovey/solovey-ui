@@ -1,6 +1,6 @@
 package resources
 
-import canonical "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
+import canonical "github.com/AviaryDevs/solovey-host/componenthost/resources"
 
 const ResourceIdentitySchemaV1 = canonical.ResourceIdentitySchemaV1
 const ResourceObservationUnknown = canonical.ResourceObservationUnknown

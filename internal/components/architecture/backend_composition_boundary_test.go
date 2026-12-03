@@ -13,7 +13,7 @@ func TestComponentRouteInputHasNoProductOwnerClosure(t *testing.T) {
 	for _, name := range []string{"backend/componentroutes", "backend/componentview", "backend/actions", "backend/security/clientidentity"} {
 		allowed[backendModulePath+"/"+strings.TrimPrefix(name, "backend/")] = true
 	}
-	for _, target := range []string{"github.com/gin-gonic/gin", "github.com/MalenkiySolovey/solovey-host/componenthost", "github.com/MalenkiySolovey/solovey-host/operationref", "github.com/MalenkiySolovey/solovey-host/componenthost/manifest"} {
+	for _, target := range []string{"github.com/gin-gonic/gin", "github.com/AviaryDevs/solovey-host/componenthost", "github.com/AviaryDevs/solovey-host/operationref", "github.com/AviaryDevs/solovey-host/componenthost/manifest"} {
 		for name := range goListDependencies(t, root, target) {
 			allowed[name] = true
 		}

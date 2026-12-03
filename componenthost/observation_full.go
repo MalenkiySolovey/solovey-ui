@@ -3,10 +3,10 @@
 package componenthost
 
 import (
-	hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
-	"github.com/MalenkiySolovey/solovey-host/observation"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
-	auditsvc "github.com/MalenkiySolovey/solovey-ui/service/audit"
+	hostports "github.com/AviaryDevs/solovey-host/componenthost"
+	"github.com/AviaryDevs/solovey-host/observation"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
+	auditsvc "github.com/AviaryDevs/solovey-ui/service/audit"
 )
 
 // ObservationPorts is filled by the selected Product composition, not Host.

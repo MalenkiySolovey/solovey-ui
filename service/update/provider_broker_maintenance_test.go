@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
 )
 
 func TestProviderMaintenanceModeBelongsToOneUpdateOperation(t *testing.T) {

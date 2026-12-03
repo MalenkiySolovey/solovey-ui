@@ -8,10 +8,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/settings/store"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
-	"github.com/MalenkiySolovey/solovey-host/componenthost/durable"
+	"github.com/AviaryDevs/solovey-backend/settings/store"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
+	"github.com/AviaryDevs/solovey-host/componenthost/durable"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

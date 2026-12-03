@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions/customerbot"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions/provider"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions/customerbot"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions/provider"
 )
 
 // recordingTransport is a fake Telegram Bot API transport. It records each call

@@ -3,7 +3,7 @@ package deployment
 import (
 	"context"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 	"gorm.io/gorm"
 )
 

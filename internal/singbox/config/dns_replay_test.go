@@ -12,10 +12,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 )
 
 // These exact bytes were captured by the accepted-source storage owner, not by

@@ -6,11 +6,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	feature "github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions/domain"
-	"github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/backendoutbounds"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	entityorder "github.com/MalenkiySolovey/solovey-ui/internal/entities/order"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	feature "github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions/domain"
+	"github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/backendoutbounds"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	entityorder "github.com/AviaryDevs/solovey-ui/internal/entities/order"
 	"gorm.io/gorm"
 )
 

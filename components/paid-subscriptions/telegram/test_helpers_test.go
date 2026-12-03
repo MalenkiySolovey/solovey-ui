@@ -5,8 +5,8 @@ package telegram
 import (
 	"testing"
 
-	paidcore "github.com/MalenkiySolovey/solovey-component-paid-subscriptions"
-	paidtest "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/testutil"
+	paidcore "github.com/AviaryDevs/solovey-component-paid-subscriptions"
+	paidtest "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/testutil"
 	"gorm.io/gorm"
 )
 

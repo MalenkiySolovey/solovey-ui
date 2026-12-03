@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
 	"github.com/sagernet/sing-box/option"
 	"gorm.io/gorm"
 )

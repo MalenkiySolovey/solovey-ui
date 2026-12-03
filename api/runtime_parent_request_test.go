@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
 	"github.com/gin-gonic/gin"
 )
 

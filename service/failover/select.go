@@ -1,6 +1,6 @@
 package failover
 
-import entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
+import entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
 
 type MemberHealth struct {
 	ConsecutiveUp   int

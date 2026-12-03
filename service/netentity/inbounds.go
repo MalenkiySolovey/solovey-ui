@@ -3,15 +3,15 @@ package netentity
 import (
 	"encoding/json"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-backend/entityidentity"
+	"github.com/AviaryDevs/solovey-backend/entityidentity"
 	"reflect"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/sessionidentity"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/sessionidentity"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 
 	"gorm.io/gorm"
 )

@@ -3,13 +3,13 @@ package scheduler
 import (
 	"context"
 	"fmt"
-	sharedscheduler "github.com/MalenkiySolovey/solovey-host/scheduler"
+	sharedscheduler "github.com/AviaryDevs/solovey-host/scheduler"
 	"sync"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/cronjob/jobs/maintenance"
-	runtimejobs "github.com/MalenkiySolovey/solovey-ui/cronjob/jobs/runtime"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/cronjob/jobs/maintenance"
+	runtimejobs "github.com/AviaryDevs/solovey-ui/cronjob/jobs/runtime"
 	"github.com/robfig/cron/v3"
 )
 

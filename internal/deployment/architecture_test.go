@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const deploymentModule = "github.com/MalenkiySolovey/solovey-ui"
+const deploymentModule = "github.com/AviaryDevs/solovey-ui"
 
 func TestDeploymentArchitectureKeepsDomainServiceAndBrokerBoundaries(t *testing.T) {
 	root := repositoryRoot(t)

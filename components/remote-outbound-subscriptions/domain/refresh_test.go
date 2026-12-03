@@ -9,8 +9,8 @@ import (
 	"gorm.io/gorm"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	subcanonical "github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	subcanonical "github.com/AviaryDevs/solovey-host/subscriptions/canonical"
 )
 
 func TestSourceDialOverridePreservesCaptureAndRestoresSourceValues(t *testing.T) {

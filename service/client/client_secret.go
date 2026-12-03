@@ -3,8 +3,8 @@ package client
 import (
 	"strconv"
 
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func (s *Service) RotateSubSecret(id string) (string, error) {

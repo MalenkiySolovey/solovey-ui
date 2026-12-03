@@ -4,22 +4,22 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	opsdoctor "github.com/MalenkiySolovey/solovey-ui/internal/ops/doctor"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	opsdoctor "github.com/AviaryDevs/solovey-ui/internal/ops/doctor"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 type DoctorService struct {

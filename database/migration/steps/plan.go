@@ -3,7 +3,7 @@ package steps
 import (
 	"fmt"
 
-	dbschema "github.com/MalenkiySolovey/solovey-ui/database/schema"
+	dbschema "github.com/AviaryDevs/solovey-ui/database/schema"
 
 	"gorm.io/gorm"
 )

@@ -4,9 +4,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 )
 

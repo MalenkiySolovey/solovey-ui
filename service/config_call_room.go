@@ -3,8 +3,8 @@ package service
 import (
 	"context"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 )
 
 // UseCallRoom shares config/restore serialization. The callback must only copy

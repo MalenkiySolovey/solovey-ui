@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 APP_NAME="solovey-ui"
-REPO="${SOLOVEY_UI_REPO:-MalenkiySolovey/solovey-ui}" # solovey:source-default
+REPO="${SOLOVEY_UI_REPO:-AviaryDevs/solovey-ui}" # solovey:source-default
 INSTALL_URL="${SOLOVEY_UI_INSTALL_URL:-https://raw.githubusercontent.com/${REPO}/main/install.sh}"
 VERSION="${SOLOVEY_UI_SMOKE_VERSION:-}"
 PURGE_AFTER="${SOLOVEY_UI_SMOKE_PURGE_AFTER:-0}"

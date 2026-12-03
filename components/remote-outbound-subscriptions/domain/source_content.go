@@ -7,8 +7,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/secretref"
-	"github.com/MalenkiySolovey/solovey-ui/internal/secrets/ownerdb"
+	"github.com/AviaryDevs/solovey-ui/componenthost/secretref"
+	"github.com/AviaryDevs/solovey-ui/internal/secrets/ownerdb"
 	"gorm.io/gorm"
 )
 

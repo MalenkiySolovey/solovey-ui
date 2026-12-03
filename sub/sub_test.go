@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	sublocal "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/local"
-	subserver "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/server"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	sublocal "github.com/AviaryDevs/solovey-ui/internal/subscriptions/local"
+	subserver "github.com/AviaryDevs/solovey-ui/internal/subscriptions/server"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )

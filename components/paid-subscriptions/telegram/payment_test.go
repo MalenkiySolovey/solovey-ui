@@ -9,12 +9,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions"
-	paidprovider "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/provider"
-	paidstore "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/store"
-	paidsettings "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/settings"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions"
+	paidprovider "github.com/AviaryDevs/solovey-component-paid-subscriptions/provider"
+	paidstore "github.com/AviaryDevs/solovey-component-paid-subscriptions/store"
+	paidsettings "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/settings"
 )
 
 func TestCreateOrderRejectsInvalidTTLBeforePersistence(t *testing.T) {

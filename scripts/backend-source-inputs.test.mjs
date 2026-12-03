@@ -71,5 +71,5 @@ test('declared native protection suite resolves Product and independent Backend 
  assert.ok(tags,'native provider build tags missing')
  const selected=execFileSync('go',['list','-tags',tags,...patterns],{cwd:root,encoding:'utf8',env:{...process.env,GOWORK:'off',GOFLAGS:'-mod=readonly -modfile=go.extended.mod'},maxBuffer:4*1024*1024}).trim().split(/\r?\n/)
  assert.ok(selected.includes(backendModule+'/operations/coordination'),'canonical durable operation owner is not exercised')
- assert.ok(selected.includes('github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker'),'Product privilege boundary is not exercised')
+ assert.ok(selected.includes('github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker'),'Product privilege boundary is not exercised')
 })

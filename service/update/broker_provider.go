@@ -14,13 +14,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	backupdb "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	backupdb "github.com/AviaryDevs/solovey-ui/database/backup"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 type BrokerProvider struct {

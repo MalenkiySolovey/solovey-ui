@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectiondecision "github.com/MalenkiySolovey/solovey-component-server-protection/service/decision"
-	protectionevents "github.com/MalenkiySolovey/solovey-component-server-protection/service/events"
-	neutralfallback "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectiondecision "github.com/AviaryDevs/solovey-component-server-protection/service/decision"
+	protectionevents "github.com/AviaryDevs/solovey-component-server-protection/service/events"
+	neutralfallback "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

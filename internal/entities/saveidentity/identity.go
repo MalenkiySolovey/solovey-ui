@@ -2,7 +2,7 @@
 package saveidentity
 
 import (
-	owner "github.com/MalenkiySolovey/solovey-backend/storage/saveidentity"
+	owner "github.com/AviaryDevs/solovey-backend/storage/saveidentity"
 	"gorm.io/gorm"
 )
 

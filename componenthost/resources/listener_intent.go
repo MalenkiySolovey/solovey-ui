@@ -1,7 +1,7 @@
 package resources
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/resources"
 )
 
 const ConfiguredListenIntentSchemaV1 = canonical.ConfiguredListenIntentSchemaV1

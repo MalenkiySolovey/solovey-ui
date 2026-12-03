@@ -1,6 +1,6 @@
 package deploymentidentity
 
-import canonical "github.com/MalenkiySolovey/solovey-host/componenthost/deploymentidentity"
+import canonical "github.com/AviaryDevs/solovey-host/componenthost/deploymentidentity"
 
 import "errors"
 

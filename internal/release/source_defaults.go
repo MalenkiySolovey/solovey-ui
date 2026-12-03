@@ -9,7 +9,7 @@ func ProductionSources() map[Channel]Source {
 		sources[channel] = Source{
 			ID:                 "solovey-production-" + name,
 			Origin:             "https://github.com",
-			ManifestPath:       "/" + productionRepository + "/releases/download/channel-" + name + "/solovey-ui-release.json",
+			ManifestPath:       "/" + productionRepository + "/releases/download/channel-" + name + productionChannelSuffix + "/solovey-ui-release.json",
 			ExpectedProvenance: "github-actions",
 			RedirectOrigins:    []string{"https://release-assets.githubusercontent.com"},
 		}

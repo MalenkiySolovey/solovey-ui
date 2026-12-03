@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 func validTargetV2(t *testing.T, providerID, targetID, endpointID string, now time.Time) FallbackTargetV2 {

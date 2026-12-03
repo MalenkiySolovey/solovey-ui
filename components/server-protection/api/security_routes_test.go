@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionfronting "github.com/MalenkiySolovey/solovey-component-server-protection/service/fronting"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostmanagement "github.com/MalenkiySolovey/solovey-ui/componenthost/management"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionfronting "github.com/AviaryDevs/solovey-component-server-protection/service/fronting"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostmanagement "github.com/AviaryDevs/solovey-ui/componenthost/management"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 )
 
 func TestMVPAPIExactScopesAndRedactedAuditPayload(t *testing.T) {

@@ -6,7 +6,7 @@ package service
 // adapter. A free candidate grants no durable reservation or bind authority.
 import (
 	"context"
-	"github.com/MalenkiySolovey/solovey-ui/network/bind"
+	"github.com/AviaryDevs/solovey-ui/network/bind"
 	"net"
 	"strconv"
 	"strings"

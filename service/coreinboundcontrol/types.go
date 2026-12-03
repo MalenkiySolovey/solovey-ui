@@ -1,7 +1,7 @@
 package coreinboundcontrol
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-host/coreruntime/inboundcontrol"
+	canonical "github.com/AviaryDevs/solovey-host/coreruntime/inboundcontrol"
 )
 
 const (

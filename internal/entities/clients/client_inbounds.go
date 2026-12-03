@@ -2,9 +2,9 @@ package entityclients
 
 import (
 	"encoding/json"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-backend/users"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/users"
+	"github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 )
 

@@ -3,8 +3,8 @@
 package targetcheck
 
 import (
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
 )
 
 const (

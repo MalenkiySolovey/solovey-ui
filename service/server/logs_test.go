@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	opsdiagnostics "github.com/MalenkiySolovey/solovey-ui/internal/ops/diagnostics"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	opsdiagnostics "github.com/AviaryDevs/solovey-ui/internal/ops/diagnostics"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 func TestGetLogsFilteredValidatesAndFilters(t *testing.T) {

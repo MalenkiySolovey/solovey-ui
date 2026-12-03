@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"testing"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 // This runs the installer operation and real manifest publication/reader. The

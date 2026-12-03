@@ -6,15 +6,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	tokenuse "github.com/MalenkiySolovey/solovey-backend/security/tokenuse"
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/restart"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	auditsvc "github.com/MalenkiySolovey/solovey-ui/service/audit"
+	tokenuse "github.com/AviaryDevs/solovey-backend/security/tokenuse"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/restart"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	auditsvc "github.com/AviaryDevs/solovey-ui/service/audit"
 )
 
 const defaultCoreStartCooldown = 15 * time.Second

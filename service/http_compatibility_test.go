@@ -3,10 +3,10 @@ package service
 import (
 	"bytes"
 	"encoding/json"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	formats "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/formats"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	formats "github.com/AviaryDevs/solovey-ui/internal/subscriptions/formats"
 	"testing"
 )
 

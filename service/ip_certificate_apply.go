@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	ipcertops "github.com/MalenkiySolovey/solovey-ui/internal/ops/ipcert"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	ipcertops "github.com/AviaryDevs/solovey-ui/internal/ops/ipcert"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 // ipCertPanelRestartDelay gives the HTTP response time to flush before the

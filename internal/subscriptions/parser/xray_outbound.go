@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
 )
 
 func xrayProtocolOutbounds(protocol string, outbound map[string]interface{}, index int) []map[string]interface{} {

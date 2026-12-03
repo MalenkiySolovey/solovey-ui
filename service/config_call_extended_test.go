@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 )
 
 func TestCallCompleteCandidateKeepsCredentialsAndEffectsTransactional(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
 	"github.com/sagernet/sing-box/adapter"
 )
 

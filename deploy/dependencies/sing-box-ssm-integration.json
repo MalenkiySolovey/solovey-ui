@@ -14,11 +14,11 @@
     "repository": "https://github.com/SagerNet/sing-box"
   },
   "replacement": {
-    "module": "github.com/MalenkiySolovey/sing-box",
+    "module": "github.com/AviaryDevs/sing-box",
     "version": "v1.14.3-0.20261126015043-d127962a18c5",
     "commit": "d127962a18c5a4ad5d56af0f4ed80a71bdb6e55f",
-    "repository": "https://github.com/MalenkiySolovey/sing-box",
-    "sum": "h1:mqTtL4AtY8ei7ogmUZu8hc14qI19IKGovXb82g6VZBc=",
+    "repository": "https://github.com/AviaryDevs/sing-box",
+    "sum": "h1:sZxKih0vFZSqtOAI3ojm4WIBqJEfBNHM4sKpVLFwmG8=",
     "goModSum": "h1:O4q0spxb+xwV/p9HYR+Es1cMjK3bBvYl6k08V9rSpwU="
   },
   "license": "GPL-3.0-or-later",
@@ -39,7 +39,7 @@
         "protocol/naive/quic/inbound_lifecycle.go"
       ],
       "companion": {
-        "module": "github.com/MalenkiySolovey/sing-quic",
+        "module": "github.com/AviaryDevs/sing-quic",
         "version": "v0.7.1-0.20261010045634-b2eea8ca8762",
         "commit": "b2eea8ca8762dd1e438171e2f7b56f9715c30cbb"
       },

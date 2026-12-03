@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func TestProductionSourcesPreserveChannelAndOriginPolicy(t *testing.T) {
@@ -15,7 +15,7 @@ func TestProductionSourcesPreserveChannelAndOriginPolicy(t *testing.T) {
 	for _, channel := range []Channel{ChannelMain, ChannelBeta} {
 		source := sources[channel]
 		if source.ID != "solovey-production-"+string(channel) || source.ExpectedProvenance != "github-actions" ||
-			source.ManifestPath != "/"+productionRepository+"/releases/download/channel-"+string(channel)+"/solovey-ui-release.json" {
+			source.ManifestPath != "/"+productionRepository+"/releases/download/channel-"+string(channel)+"-v2/solovey-ui-release.json" {
 			t.Fatalf("unexpected %s source: %+v", channel, source)
 		}
 		origin, err := source.Validate()

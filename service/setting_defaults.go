@@ -1,10 +1,10 @@
 package service
 
 import (
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	settingsschema "github.com/MalenkiySolovey/solovey-backend/settings/schema"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	settingsschema "github.com/AviaryDevs/solovey-backend/settings/schema"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 )
 
 var defaultValueMap = settingcatalog.MergeDefaultMaps(

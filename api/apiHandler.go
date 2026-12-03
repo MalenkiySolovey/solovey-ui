@@ -3,15 +3,15 @@ package api
 import (
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-backend/hostcontext"
-	authhttp "github.com/MalenkiySolovey/solovey-backend/http/auth"
-	"github.com/MalenkiySolovey/solovey-backend/http/databaseoperation"
-	realtimehttp "github.com/MalenkiySolovey/solovey-backend/http/realtime"
-	confighttp "github.com/MalenkiySolovey/solovey-ui/api/config"
-	dbtransferhttp "github.com/MalenkiySolovey/solovey-ui/api/dbtransfer"
-	failoverhttp "github.com/MalenkiySolovey/solovey-ui/api/failover"
-	telemetryhttp "github.com/MalenkiySolovey/solovey-ui/api/telemetry"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/hostcontext"
+	authhttp "github.com/AviaryDevs/solovey-backend/http/auth"
+	"github.com/AviaryDevs/solovey-backend/http/databaseoperation"
+	realtimehttp "github.com/AviaryDevs/solovey-backend/http/realtime"
+	confighttp "github.com/AviaryDevs/solovey-ui/api/config"
+	dbtransferhttp "github.com/AviaryDevs/solovey-ui/api/dbtransfer"
+	failoverhttp "github.com/AviaryDevs/solovey-ui/api/failover"
+	telemetryhttp "github.com/AviaryDevs/solovey-ui/api/telemetry"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-gonic/gin"
 )

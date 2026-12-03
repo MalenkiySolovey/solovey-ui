@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"time"
 
-	integrationtelegram "github.com/MalenkiySolovey/solovey-ui/componentkit/telegram"
-	paidsettings "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/settings"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	integrationtelegram "github.com/AviaryDevs/solovey-ui/componentkit/telegram"
+	paidsettings "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/settings"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 type paidSettings struct {

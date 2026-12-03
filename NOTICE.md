@@ -26,9 +26,9 @@ prefixes are Go module resolution metadata.
 
 | Module requested by the product | Actual resolved integration | Exact source commit |
 |---|---|---|
-| `github.com/sagernet/sing-box@v1.14.2` | `github.com/MalenkiySolovey/sing-box@v1.14.3-0.20261126015043-d127962a18c5` | `d127962a18c5a4ad5d56af0f4ed80a71bdb6e55f` |
-| `github.com/sagernet/sing-quic@v0.7.1-0.20260924092235-6a3a24d65b99` | `github.com/MalenkiySolovey/sing-quic@v0.7.1-0.20261010045634-b2eea8ca8762` | `b2eea8ca8762dd1e438171e2f7b56f9715c30cbb` |
-| `github.com/anytls/sing-anytls@v0.0.11` | `github.com/MalenkiySolovey/sing-anytls@v0.0.12-0.20261011014237-8f440972b353` | `8f440972b353f7ace3bbfbac9cf291938de5ab19` |
+| `github.com/sagernet/sing-box@v1.14.2` | `github.com/AviaryDevs/sing-box@v1.14.3-0.20261126015043-d127962a18c5` | `d127962a18c5a4ad5d56af0f4ed80a71bdb6e55f` |
+| `github.com/sagernet/sing-quic@v0.7.1-0.20260924092235-6a3a24d65b99` | `github.com/AviaryDevs/sing-quic@v0.7.1-0.20261010045634-b2eea8ca8762` | `b2eea8ca8762dd1e438171e2f7b56f9715c30cbb` |
+| `github.com/anytls/sing-anytls@v0.0.11` | `github.com/AviaryDevs/sing-anytls@v0.0.12-0.20261011014237-8f440972b353` | `8f440972b353f7ace3bbfbac9cf291938de5ab19` |
 
 All three maintained source integrations are GPL-3.0-or-later. Original notices
 and authorship remain intact. Integration additions are Copyright (C) 2026
@@ -102,9 +102,9 @@ The separately compiled `shtorm-extended` flavor uses Shtorm
 `v1.14.3-extended-2.7.3`, source
 `d9442d14b19ddd02605bf3ee893a171947038e19`, with runtime semantics v1.14.3.
 Its actual maintained engine is
-`github.com/MalenkiySolovey/sing-box-extended@v0.0.0-20261201132938-93a6b5253918`,
+`github.com/AviaryDevs/sing-box-extended@v0.0.0-20261201132938-93a6b5253918`,
 commit `93a6b5253918400a6e6bdeaae397a4563144d309`. Its maintained QUIC
-integration uses the same `MalenkiySolovey/sing-quic` repository as Official,
+integration uses the same `AviaryDevs/sing-quic` repository as Official,
 independently pinned at `9034c2c10c6331aca496fd9f2dc3a1546bc6f61b`.
 `deploy/dependencies/sing-box-extended-integration.json` records exact authority
 bases, source checksums, build trees and linear Git queue identities. Detailed
@@ -113,7 +113,7 @@ repositories. The `v0.0.0` pseudo-version prefix reflects a copy without version
 tags and does not change the selected runtime semantic baseline.
 The shared AnyTLS integration retains its separate source identity above.
 
-Extended also selects `github.com/MalenkiySolovey/sing` at
+Extended also selects `github.com/AviaryDevs/sing` at
 `954ed9e938c74b69f54557a8e789fed35f9cd870`, based on `shtorm-7/sing`
 `v0.9.7-extended-1.2.1` / `fe045639087fe73d1412b99f09486bbef96433db`,
 under GPL-3.0-or-later. Its isolated cached-packet ownership and atomic TLS

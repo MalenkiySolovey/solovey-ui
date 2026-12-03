@@ -6,13 +6,13 @@ import (
 	"encoding/json"
 
 	"filippo.io/edwards25519"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/credentials"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	entityorder "github.com/MalenkiySolovey/solovey-ui/internal/entities/order"
-	"github.com/MalenkiySolovey/solovey-ui/internal/secrets/ownerdb"
-	"github.com/MalenkiySolovey/solovey-ui/util/secretbox"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/credentials"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	entityorder "github.com/AviaryDevs/solovey-ui/internal/entities/order"
+	"github.com/AviaryDevs/solovey-ui/internal/secrets/ownerdb"
+	"github.com/AviaryDevs/solovey-ui/util/secretbox"
 	"gorm.io/gorm"
 )
 

@@ -113,10 +113,6 @@ jobs:
             *) echo "tag=v$TAG" >> "$GITHUB_OUTPUT" ;;
           esac
 
-      - name: Normalize image name
-        id: image
-        run: echo "name=${IMAGE_NAME,,}" >> "$GITHUB_OUTPUT"
-
       - name: Validate release trust root
         env:
           SUI_RELEASE_TRUST_ROOTS_B64: ${{ vars.SUI_RELEASE_TRUST_ROOTS_B64 }}
@@ -152,7 +148,7 @@ jobs:
             index,manifest:org.opencontainers.image.revision=${{ steps.source.outputs.commit }}
             index,manifest:org.opencontainers.image.version=${{ steps.source.outputs.version }}
             index,manifest:org.opencontainers.image.source=${{ steps.source.outputs.source }}
-          tags: ${{ steps.image.outputs.name }}:preflight-${{ matrix.platform_name }}${{ steps.source.outputs.artifact_suffix }}
+          tags: ${{ steps.source.outputs.image }}:preflight-${{ matrix.platform_name }}${{ steps.source.outputs.artifact_suffix }}
           build-args: |
             CORE_PROVIDER=${{ steps.source.outputs.provider }}
             SUI_RELEASE_TRUST_ROOTS_B64=${{ vars.SUI_RELEASE_TRUST_ROOTS_B64 }}
@@ -198,7 +194,7 @@ jobs:
             index,manifest:org.opencontainers.image.revision=${{ steps.source.outputs.commit }}
             index,manifest:org.opencontainers.image.version=${{ steps.source.outputs.version }}
             index,manifest:org.opencontainers.image.source=${{ steps.source.outputs.source }}
-          tags: ${{ steps.image.outputs.name }}
+          tags: ${{ steps.source.outputs.image }}
           build-args: |
             CORE_PROVIDER=${{ steps.source.outputs.provider }}
             SUI_RELEASE_TRUST_ROOTS_B64=${{ vars.SUI_RELEASE_TRUST_ROOTS_B64 }}
@@ -257,10 +253,6 @@ jobs:
             *) echo "tag=v$TAG" >> "$GITHUB_OUTPUT" ;;
           esac
 
-      - name: Normalize image name
-        id: image
-        run: echo "name=${IMAGE_NAME,,}" >> "$GITHUB_OUTPUT"
-
       - name: Download amd64 image digest
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
@@ -279,7 +271,7 @@ jobs:
           DIGESTS=""
           for digest_file in *; do
             [ -f "$digest_file" ] || continue
-            DIGESTS="${DIGESTS} ${{ steps.image.outputs.name }}@sha256:${digest_file}"
+            DIGESTS="${DIGESTS} ${{ steps.source.outputs.image }}@sha256:${digest_file}"
           done
           [ "$(find . -maxdepth 1 -type f | wc -l)" = 2 ] || { echo "complete amd64/arm64 image digests are required" >&2; exit 1; }
           CHANNEL=latest
@@ -289,6 +281,6 @@ jobs:
             --annotation "index:org.opencontainers.image.revision=${{ steps.source.outputs.commit }}" \
             --annotation "index:org.opencontainers.image.version=${{ steps.source.outputs.version }}" \
             --annotation "index:org.opencontainers.image.source=${{ steps.source.outputs.source }}" \
-            -t "${{ steps.image.outputs.name }}:${{ steps.vars.outputs.tag }}${{ steps.source.outputs.artifact_suffix }}" \
-            -t "${{ steps.image.outputs.name }}:${CHANNEL}${{ steps.source.outputs.artifact_suffix }}" \
+            -t "${{ steps.source.outputs.image }}:${{ steps.vars.outputs.tag }}${{ steps.source.outputs.artifact_suffix }}" \
+            -t "${{ steps.source.outputs.image }}:${CHANNEL}${{ steps.source.outputs.artifact_suffix }}" \
             $DIGESTS

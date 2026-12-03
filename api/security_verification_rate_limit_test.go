@@ -4,7 +4,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/http/securityroutes"
+	"github.com/AviaryDevs/solovey-backend/http/securityroutes"
 	"github.com/gin-gonic/gin"
 )
 

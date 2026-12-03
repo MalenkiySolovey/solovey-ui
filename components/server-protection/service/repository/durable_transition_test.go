@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	sqlite3 "github.com/mattn/go-sqlite3"
 	"gorm.io/gorm"
 )

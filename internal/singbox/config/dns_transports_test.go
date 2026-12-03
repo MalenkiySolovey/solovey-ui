@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	capabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	capabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
 )
 
 func TestNativeDNSReferencesUseSelectedProvider(t *testing.T) {

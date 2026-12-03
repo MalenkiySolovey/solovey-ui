@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 func TestMVPAPIInventoryProfileAndMissingApplyCapability(t *testing.T) {

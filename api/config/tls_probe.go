@@ -3,7 +3,7 @@ package config
 import (
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/tlsprobe"
+	"github.com/AviaryDevs/solovey-ui/internal/tlsprobe"
 
 	"github.com/gin-gonic/gin"
 )

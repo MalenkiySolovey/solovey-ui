@@ -11,13 +11,13 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/assembly"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/enabledstate"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/assembly"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 	"gorm.io/gorm"
 )
 

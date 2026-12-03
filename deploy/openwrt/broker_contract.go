@@ -4,8 +4,8 @@ import (
 	"errors"
 	"path"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 const (

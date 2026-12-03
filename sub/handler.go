@@ -1,10 +1,10 @@
 package sub
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	canonical "github.com/MalenkiySolovey/solovey-backend/subscriptions"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	canonical "github.com/AviaryDevs/solovey-backend/subscriptions"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

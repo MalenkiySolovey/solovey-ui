@@ -6,10 +6,10 @@ package settings
 import (
 	"context"
 
-	canonical "github.com/MalenkiySolovey/solovey-component-telegram/settings"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/secretref"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	canonical "github.com/AviaryDevs/solovey-component-telegram/settings"
+	"github.com/AviaryDevs/solovey-ui/componenthost/secretref"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 const (

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 type inputProbe struct {

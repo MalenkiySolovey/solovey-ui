@@ -5,18 +5,18 @@ package componentmanagement
 import (
 	"context"
 
-	operationcoordination "github.com/MalenkiySolovey/solovey-backend/operations/coordination"
-	host "github.com/MalenkiySolovey/solovey-host/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/state"
-	"github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/config/versionpolicy"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
-	componentprofile "github.com/MalenkiySolovey/solovey-ui/internal/components/profile"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
+	operationcoordination "github.com/AviaryDevs/solovey-backend/operations/coordination"
+	host "github.com/AviaryDevs/solovey-host/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/componenthost/state"
+	"github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/config/versionpolicy"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
+	componentprofile "github.com/AviaryDevs/solovey-ui/internal/components/profile"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service/datalifecycle"
 )
 
 func New(data *datalifecycle.Manager) host.Manager {

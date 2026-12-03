@@ -6,13 +6,13 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	dbschema "github.com/MalenkiySolovey/solovey-ui/database/schema"
-	clientfacts "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/transportcredentials"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	dbschema "github.com/AviaryDevs/solovey-ui/database/schema"
+	clientfacts "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/transportcredentials"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"gorm.io/gorm"
 )
 

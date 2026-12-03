@@ -3,9 +3,9 @@ package parser
 import (
 	"context"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/conversion"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/parseport"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-host/subscriptions/conversion"
+	"github.com/AviaryDevs/solovey-host/subscriptions/parseport"
 	"testing"
 )
 

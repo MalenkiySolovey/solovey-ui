@@ -38,9 +38,9 @@ func TestSharedHostCompatibilityPathsOnlyForwardToCanonicalSource(t *testing.T) 
 				if err != nil {
 					t.Fatal(err)
 				}
-				if name == "github.com/MalenkiySolovey/solovey-host/"+canonical && imported.Name != nil && imported.Name.Name == "canonical" {
+				if name == "github.com/AviaryDevs/solovey-host/"+canonical && imported.Name != nil && imported.Name.Name == "canonical" {
 					found = true
-				} else if name != "time" && name != "encoding/json" && name != "net/http" && !(canonical == "componenthost/resources" && name == "context") && !(relative == "componenthost/resources/local_proxy_contracts.go" && name == "github.com/MalenkiySolovey/solovey-host/componenthost/hostsurface") {
+				} else if name != "time" && name != "encoding/json" && name != "net/http" && !(canonical == "componenthost/resources" && name == "context") && !(relative == "componenthost/resources/local_proxy_contracts.go" && name == "github.com/AviaryDevs/solovey-host/componenthost/hostsurface") {
 					t.Errorf("compatibility path imports another implementation: %s", name)
 				}
 			}

@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
 )
 
 type Strategy string

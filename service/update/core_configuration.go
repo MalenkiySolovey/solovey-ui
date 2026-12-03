@@ -3,7 +3,7 @@ package update
 import (
 	"context"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
 )
 
 // CoreConfigurationOwner is the existing ConfigService lifecycle boundary.

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
 )
 
 func TestOldDerivedTransportPathReadAndExplicitOverride(t *testing.T) {

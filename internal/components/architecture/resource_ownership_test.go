@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/resources"
 )
 
 func TestResourceCapabilityHasOneSemanticApplicationOwner(t *testing.T) {

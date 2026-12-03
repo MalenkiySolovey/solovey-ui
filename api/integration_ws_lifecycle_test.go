@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	realtimehttp "github.com/MalenkiySolovey/solovey-backend/http/realtime"
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	passwordutil "github.com/MalenkiySolovey/solovey-backend/security/password"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
+	realtimehttp "github.com/AviaryDevs/solovey-backend/http/realtime"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	passwordutil "github.com/AviaryDevs/solovey-backend/security/password"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
 
 	"github.com/coder/websocket"
 	"github.com/gin-contrib/sessions"

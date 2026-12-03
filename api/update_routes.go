@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/service"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )

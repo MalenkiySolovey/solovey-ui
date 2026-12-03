@@ -1,8 +1,8 @@
 package update
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 )
 
 func ProjectChange(operation model.UpdateOperation) operationcoordination.Change {

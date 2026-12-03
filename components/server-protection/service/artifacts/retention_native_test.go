@@ -1,6 +1,6 @@
 package artifacts
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendstore"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendstore"
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

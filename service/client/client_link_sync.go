@@ -1,8 +1,8 @@
 package client
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
 
 	"gorm.io/gorm"
 )

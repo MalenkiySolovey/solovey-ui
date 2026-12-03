@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestSettingFixtureDrainsAuditBeforeRetiringDatabase(t *testing.T) {

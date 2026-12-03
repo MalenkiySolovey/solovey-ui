@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/database/schema"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/database/schema"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 func verifyArtifactFixture(manifest release.Manifest, now time.Time) (release.Verified, []byte, release.TrustStore, error) {

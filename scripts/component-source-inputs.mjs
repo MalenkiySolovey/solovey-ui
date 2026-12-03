@@ -7,21 +7,26 @@ import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {digest, frontendDigest, safeSourcePath, validateSourceLock as validateFrontendLock, verifySourceFiles as verifyFrontendSourceFiles, regularSourceTree, verifyUIAPIInputs} from './frontend-source.mjs'
 import {frontendSourceDirectory} from './frontend-source.mjs'
+import {readSourceProjection} from './source-references.mjs'
 
 export {digest, frontendDigest, safeSourcePath, regularSourceTree}
 
 const emptyFrontendDigest = frontendDigest({})
 export const headlessSource = source => source.frontendSHA256 === emptyFrontendDigest
+const {modules} = readSourceProjection()
 
 export function validateSourceLock(lock) {
   assert.deepEqual(Object.keys(lock).sort(), ['schema', 'sources'])
   assert.ok(Array.isArray(lock.sources) && lock.sources.length <= 64, 'invalid source input count')
   assert.equal(new Set(lock.sources.map(source => source.id)).size, lock.sources.length, 'duplicate component source')
+  for (const source of lock.sources) {
+    const module = modules[`component-${source.id}`]
+    assert.ok(module && source.module === module, `component source differs from the pinned projection: ${source.id}`)
+  }
   validateFrontendLock({...lock, sources: lock.sources.filter(source => !headlessSource(source))})
   for (const source of lock.sources.filter(headlessSource)) {
     assert.deepEqual(Object.keys(source).sort(), ['id','module','version','sourceCommit','sourceTree','moduleChecksum','goModChecksum','manifestSHA256','frontendSHA256','files'].sort())
     assert.match(source.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-    assert.equal(source.module, `github.com/MalenkiySolovey/solovey-component-${source.id}`)
     for (const field of ['sourceCommit', 'sourceTree']) assert.match(source[field], /^[0-9a-f]{40}$/)
     // A headless producer can be pinned after source acceptance without a tag.
     // The Go resolver still verifies the canonical timestamp and full origin.

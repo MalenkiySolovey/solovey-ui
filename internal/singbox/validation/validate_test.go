@@ -3,7 +3,7 @@ package validation
 import (
 	"encoding/json"
 	"fmt"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
 	"net"
 	"os"
 	"path/filepath"

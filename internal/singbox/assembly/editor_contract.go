@@ -1,9 +1,9 @@
 package assembly
 
 import (
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
 )
 
 // EditorContract collects the existing domain owners' presentation facts at

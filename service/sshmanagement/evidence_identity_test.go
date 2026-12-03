@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	clientidentity "github.com/MalenkiySolovey/solovey-backend/security/clientidentity"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	clientidentity "github.com/AviaryDevs/solovey-backend/security/clientidentity"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 func TestPanelRecoveryBindsDirectAndTrustedProxyIdentity(t *testing.T) {

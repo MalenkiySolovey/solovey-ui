@@ -68,7 +68,7 @@ test('recovery uses the exact Product checkout for OCI source and package, inclu
   const projection = new URL('../.github/solovey-sources.json', import.meta.url)
   const { version, references } = JSON.parse(fs.readFileSync(projection, 'utf8'))
   const web = 'https://github.com/ExampleNewOwner/solovey-ui', image = 'ghcr.io/examplenewowner/solovey-ui'
-  Object.assign(references, { 'product.web': web, 'product.image': image })
+  Object.assign(references, { 'product.web': web, 'product.image': image, 'product.module': web.slice('https://'.length) })
   const payload = { version, references }
   const registryProjectionSHA256 = createHash('sha256').update(JSON.stringify(payload)).digest('hex')
   fs.mkdirSync(path.join(checkout, '.github'))

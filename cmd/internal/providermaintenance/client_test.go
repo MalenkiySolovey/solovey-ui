@@ -15,8 +15,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 )
 
 func planFixture() plan {

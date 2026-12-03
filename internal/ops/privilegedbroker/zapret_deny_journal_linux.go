@@ -9,8 +9,8 @@ import (
 	"errors"
 	"net/netip"
 
-	"github.com/MalenkiySolovey/solovey-ui/network/nftables"
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-ui/network/nftables"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 )
 
 // Broker-local receipts, never registered as RPC verbs. The create intent

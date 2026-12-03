@@ -1,7 +1,7 @@
 package dbtransfer
 
 import (
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/backupcodec"
+	"github.com/AviaryDevs/solovey-ui/componenthost/backupcodec"
 	"github.com/gin-gonic/gin"
 )
 

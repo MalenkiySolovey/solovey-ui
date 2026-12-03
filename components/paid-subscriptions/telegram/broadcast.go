@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	commerce "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/store"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	commerce "github.com/AviaryDevs/solovey-component-paid-subscriptions/store"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 // broadcastThrottle paces sends to stay well under Telegram's ~30 msg/s limit.

@@ -8,8 +8,8 @@ import (
 	"net/netip"
 	"strconv"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/listenerevidence"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/listenerevidence"
 )
 
 func platformNginxOwnsListeners(ctx context.Context, pids []int, expected []NginxListener) error {

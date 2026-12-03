@@ -9,13 +9,13 @@ import (
 	"sync"
 	"time"
 
-	protectionfirewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	protectionfronting "github.com/MalenkiySolovey/solovey-component-server-protection/service/fronting"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	neutralfallback "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	backendfronting "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendfronting"
+	protectionfirewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	protectionfronting "github.com/AviaryDevs/solovey-component-server-protection/service/fronting"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	neutralfallback "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	backendfronting "github.com/AviaryDevs/solovey-ui/components/server-protection/backendfronting"
 )
 
 const productionFrontingPlanCacheLimitV2 = 128

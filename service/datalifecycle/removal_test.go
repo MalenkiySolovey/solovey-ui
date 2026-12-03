@@ -5,9 +5,9 @@ package datalifecycle
 import (
 	"context"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	componentmanifest "github.com/MalenkiySolovey/solovey-host/componenthost/manifest"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	componentmanifest "github.com/AviaryDevs/solovey-host/componenthost/manifest"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"path/filepath"

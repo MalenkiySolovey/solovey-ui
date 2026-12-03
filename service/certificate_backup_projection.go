@@ -7,7 +7,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 	"gorm.io/gorm"
 )
 

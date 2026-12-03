@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	"github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 )
 
 func main() {

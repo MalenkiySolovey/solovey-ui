@@ -3,11 +3,11 @@ package service
 import (
 	"strconv"
 
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	settingsmanager "github.com/MalenkiySolovey/solovey-backend/settings/manager"
-	settingsschema "github.com/MalenkiySolovey/solovey-backend/settings/schema"
-	settingscrypto "github.com/MalenkiySolovey/solovey-ui/internal/settings/crypto"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	settingsmanager "github.com/AviaryDevs/solovey-backend/settings/manager"
+	settingsschema "github.com/AviaryDevs/solovey-backend/settings/schema"
+	settingscrypto "github.com/AviaryDevs/solovey-ui/internal/settings/crypto"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 var encryptedSettingKeys = settingcatalog.MergeKeySets(ipCertEncryptedSettingKeys)

@@ -3,7 +3,7 @@ package uri
 import (
 	"encoding/base64"
 	"encoding/json"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
 	"testing"
 )
 

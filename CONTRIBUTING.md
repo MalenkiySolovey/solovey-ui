@@ -40,7 +40,7 @@ Pinned OpenWrt capability checks use
 checks protect platform contracts; supported hardware/storage combinations are
 documented with their deployment owner.
 
-Classic and Nexus share one source owner, `MalenkiySolovey/solovey-frontend`.
+Classic and Nexus share one source owner, `AviaryDevs/solovey-frontend`.
 Edit frontend features there. Product admits the immutable producer identity in
 `deploy/dependencies/solovey-frontend.json`; component source acceptance remains
 in `components/sources.lock.json`. Run these commands from the Product root

@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 )
 

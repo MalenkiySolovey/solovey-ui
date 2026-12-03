@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	hostcore "github.com/MalenkiySolovey/solovey-host/coreruntime"
-	"github.com/MalenkiySolovey/solovey-host/hostref"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+	hostcore "github.com/AviaryDevs/solovey-host/coreruntime"
+	"github.com/AviaryDevs/solovey-host/hostref"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
 	"github.com/sagernet/sing-box/daemon"
 )
 

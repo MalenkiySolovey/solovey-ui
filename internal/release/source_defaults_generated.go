@@ -3,9 +3,11 @@
 package release
 
 const (
-	productionRepository = "MalenkiySolovey/solovey-ui"
-	officialCoreCopy     = "https://github.com/MalenkiySolovey/sing-box"
-	officialCoreUpstream = "https://github.com/SagerNet/sing-box"
-	extendedCoreCopy     = "https://github.com/MalenkiySolovey/sing-box-extended"
-	extendedCoreUpstream = "https://github.com/shtorm-7/sing-box-extended"
+	productionRepository    = "AviaryDevs/solovey-ui"
+	productionChannelSuffix = "-v2"
+	PanelModule             = "github.com/AviaryDevs/solovey-ui"
+	officialCoreCopy        = "https://github.com/AviaryDevs/sing-box"
+	officialCoreUpstream    = "https://github.com/SagerNet/sing-box"
+	extendedCoreCopy        = "https://github.com/AviaryDevs/sing-box-extended"
+	extendedCoreUpstream    = "https://github.com/shtorm-7/sing-box-extended"
 )

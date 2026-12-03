@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
-	canonical "github.com/MalenkiySolovey/solovey-backend/security/tokenuse"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	canonical "github.com/AviaryDevs/solovey-backend/security/tokenuse"
+	"github.com/AviaryDevs/solovey-ui/logger"
 	"time"
 )
 

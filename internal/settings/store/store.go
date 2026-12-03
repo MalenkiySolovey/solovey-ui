@@ -1,9 +1,9 @@
 package store
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-backend/settings/store"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	settingscrypto "github.com/MalenkiySolovey/solovey-ui/internal/settings/crypto"
+	canonical "github.com/AviaryDevs/solovey-backend/settings/store"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	settingscrypto "github.com/AviaryDevs/solovey-ui/internal/settings/crypto"
 	"gorm.io/gorm"
 )
 

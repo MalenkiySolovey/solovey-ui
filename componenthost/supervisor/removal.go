@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/state"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/componenthost/state"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 // TryAdmitRemoval excludes Start and migrations while the installed-state owner

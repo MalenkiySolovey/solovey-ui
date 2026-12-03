@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 
 	M "github.com/sagernet/sing/common/metadata"
 )

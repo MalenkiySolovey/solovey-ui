@@ -5,11 +5,12 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {readSourceProjection} from './source-references.mjs'
 
 export const root=fileURLToPath(new URL('../',import.meta.url))
 const modfiles=['go.mod','go.extended.mod']
 const legacyShim=true
-const modulePath='github.com/MalenkiySolovey/solovey-contracts'
+const modulePath=readSourceProjection().modules.contracts
 const normalize=value=>value.replaceAll('\r\n','\n')
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const read=(directory,name)=>normalize(fs.readFileSync(path.join(directory,name),'utf8'))
@@ -23,7 +24,7 @@ export function validateEnvironment(env) {
 
 export function validatePin(pin) {
   assert.equal(pin.schema,'solovey.contracts.consumer-pin/v1')
-  assert.equal(pin.canonicalRepository,'MalenkiySolovey/solovey-contracts','wrong schema source')
+  assert.equal(pin.canonicalRepository,modulePath.slice('github.com/'.length),'wrong schema source')
   assert.equal(pin.module,modulePath,'wrong module source')
   assert.match(pin.version,/^v\d+\.\d+\.\d+$/,'immutable semantic module version required')
   assert.match(pin.sourceCommit,/^[a-f0-9]{40}$/)
@@ -52,7 +53,8 @@ export function validateResolution(metadata,pin) {
   if(metadata.Origin) {
     assert.equal(metadata.Origin.VCS,'git')
     assert.equal(metadata.Origin.Hash,pin.sourceCommit,'producer source commit mismatch')
-    assert.equal(metadata.Origin.URL,`https://github.com/${pin.canonicalRepository}`)
+    if(metadata.Origin.URL!==undefined)
+      assert.equal(metadata.Origin.URL,`https://github.com/${pin.canonicalRepository}`)
   }
 }
 

@@ -17,9 +17,9 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
-	openwrt "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
+	openwrt "github.com/AviaryDevs/solovey-ui/deploy/openwrt"
 )
 
 const (

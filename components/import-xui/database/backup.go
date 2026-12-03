@@ -11,10 +11,10 @@ import (
 	"sort"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 func WritePreImportBackup(now int64) (string, error) {

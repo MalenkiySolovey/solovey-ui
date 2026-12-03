@@ -1,8 +1,8 @@
 package config
 
 import (
-	subexternal "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/external"
-	suburi "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri"
+	subexternal "github.com/AviaryDevs/solovey-ui/internal/subscriptions/external"
+	suburi "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri"
 
 	"github.com/gin-gonic/gin"
 )

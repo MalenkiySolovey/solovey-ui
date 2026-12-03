@@ -1,9 +1,9 @@
 package store
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions/provider"
-	commerce "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/store"
+	"github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions/provider"
+	commerce "github.com/AviaryDevs/solovey-component-paid-subscriptions/store"
 	"gorm.io/gorm"
 )
 

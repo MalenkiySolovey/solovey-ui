@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	openwrt "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	openwrt "github.com/AviaryDevs/solovey-ui/deploy/openwrt"
 )
 
 func main() {

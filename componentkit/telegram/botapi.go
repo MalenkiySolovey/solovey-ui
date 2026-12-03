@@ -3,7 +3,7 @@
 package telegram
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-host/componentkit/telegram"
+	canonical "github.com/AviaryDevs/solovey-host/componentkit/telegram"
 	"time"
 )
 

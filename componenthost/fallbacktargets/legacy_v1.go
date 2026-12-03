@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 // legacyProviderV2 keeps the V1 API as a projection over the sole V2 provider

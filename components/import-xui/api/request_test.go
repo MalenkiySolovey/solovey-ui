@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/httpconn"
+	"github.com/AviaryDevs/solovey-ui/internal/httpconn"
 
 	"github.com/gin-gonic/gin"
 )

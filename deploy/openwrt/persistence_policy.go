@@ -1,6 +1,6 @@
 package openwrt
 
-import "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt/persistencepolicy"
+import "github.com/AviaryDevs/solovey-ui/deploy/openwrt/persistencepolicy"
 
 // ApprovedPersistentFilesystem projects the canonical OpenWrt backing policy.
 func ApprovedPersistentFilesystem(value string) bool {

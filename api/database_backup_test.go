@@ -10,14 +10,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	datalifecycle "github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
+	"github.com/AviaryDevs/solovey-ui/service"
+	datalifecycle "github.com/AviaryDevs/solovey-ui/service/datalifecycle"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )

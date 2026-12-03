@@ -1,6 +1,6 @@
 package nativefallback
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendstore"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendstore"
 
 import (
 	"context"
@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

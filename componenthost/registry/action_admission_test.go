@@ -3,9 +3,9 @@ package registry
 import (
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 func TestComponentActionAdmissionRejectsUnownedAndCoreActions(t *testing.T) {

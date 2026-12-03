@@ -14,8 +14,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	processevidence "github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	processevidence "github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 	"golang.org/x/sys/unix"
 )
 

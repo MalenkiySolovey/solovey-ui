@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	subexternal "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/external"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	subexternal "github.com/AviaryDevs/solovey-ui/internal/subscriptions/external"
 )
 
 var ErrSourceHealthCheck = errors.New("SUBSCRIPTION_HEALTH_CHECK_INVALID")

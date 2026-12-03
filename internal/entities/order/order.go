@@ -2,7 +2,7 @@ package order
 
 import (
 	"encoding/json"
-	owner "github.com/MalenkiySolovey/solovey-backend/storage/entityorder"
+	owner "github.com/AviaryDevs/solovey-backend/storage/entityorder"
 	"gorm.io/gorm"
 )
 

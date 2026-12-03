@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/parser"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/parser"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri"
 )
 
 func TestEndpointIRNativeGroupsUseCanonicalMembersInClientJSON(t *testing.T) {

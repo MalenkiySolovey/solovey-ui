@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/redact"
+	"github.com/AviaryDevs/solovey-ui/util/redact"
 	"github.com/sagernet/sing-box/daemon"
 	"google.golang.org/protobuf/types/known/emptypb"
 )

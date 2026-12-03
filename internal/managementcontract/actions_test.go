@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	wire "github.com/MalenkiySolovey/solovey-contracts/management/v1"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	wire "github.com/AviaryDevs/solovey-contracts/management/v1"
 )
 
 func TestCurrentActionCatalogParity(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	datalifecycle "github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
+	"github.com/AviaryDevs/solovey-ui/service"
+	datalifecycle "github.com/AviaryDevs/solovey-ui/service/datalifecycle"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )

@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	boundary "github.com/MalenkiySolovey/solovey-ui/internal/managementcontract"
-	"github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	boundary "github.com/AviaryDevs/solovey-ui/internal/managementcontract"
+	"github.com/AviaryDevs/solovey-ui/service/datalifecycle"
+	"github.com/AviaryDevs/solovey-ui/service/update"
 )
 
 func TestActualDataOwnerChangeJobAndRecoveryProjection(t *testing.T) {

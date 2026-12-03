@@ -2,7 +2,7 @@
 
 package componenthost
 
-import hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
+import hostports "github.com/AviaryDevs/solovey-host/componenthost"
 
 type ObservationPorts struct{}
 

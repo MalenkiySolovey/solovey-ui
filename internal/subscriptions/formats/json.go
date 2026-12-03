@@ -4,13 +4,13 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	subcanonical "github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds/composition"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	subcanonical "github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/outbounds/composition"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 )
 
 const defaultJson = `

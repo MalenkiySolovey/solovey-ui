@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func registerNativeHandlers(*broker.Registry) (func(context.Context) error, error) {

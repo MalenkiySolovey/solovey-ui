@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

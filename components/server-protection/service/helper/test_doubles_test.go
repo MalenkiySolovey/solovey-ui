@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
 )
 
 type MockInvoker struct {

@@ -13,9 +13,9 @@ import (
 	"time"
 	"unsafe"
 
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

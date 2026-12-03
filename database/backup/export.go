@@ -2,11 +2,11 @@ package backup
 
 import (
 	"context"
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/backup"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/backup"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
+	"github.com/AviaryDevs/solovey-ui/logger"
 )
 
 func backupExporter() canonical.Exporter {

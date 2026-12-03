@@ -12,7 +12,7 @@ func TestBearerHTTPAdmissionHasNoDatabaseOrProductRuntimeClosure(t *testing.T) {
 	for _, name := range []string{"backend/http/bearer", "backend/http/response", "backend/security", "backend/audit"} {
 		allowed[backendModulePath+"/"+strings.TrimPrefix(name, "backend/")] = true
 	}
-	for _, target := range []string{"github.com/gin-gonic/gin", "github.com/MalenkiySolovey/solovey-host/auditrecord", "github.com/MalenkiySolovey/solovey-host/redact"} {
+	for _, target := range []string{"github.com/gin-gonic/gin", "github.com/AviaryDevs/solovey-host/auditrecord", "github.com/AviaryDevs/solovey-host/redact"} {
 		for name := range goListDependencies(t, root, target) {
 			allowed[name] = true
 		}

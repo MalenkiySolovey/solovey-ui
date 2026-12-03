@@ -13,10 +13,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
-	fallbackservice "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
+	fallbackservice "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )

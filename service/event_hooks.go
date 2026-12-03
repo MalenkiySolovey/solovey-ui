@@ -4,8 +4,8 @@ import (
 	"sort"
 	"sync"
 
-	clientidentity "github.com/MalenkiySolovey/solovey-backend/security/clientidentity"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	clientidentity "github.com/AviaryDevs/solovey-backend/security/clientidentity"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 type PanelEventNotifier func(event string, fields map[string]string)

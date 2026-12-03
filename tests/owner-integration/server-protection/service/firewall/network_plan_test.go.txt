@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	operations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	operationcoordination "github.com/MalenkiySolovey/solovey-host/operationref"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	helper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	networkplan "github.com/MalenkiySolovey/solovey-ui/network/planner"
+	operations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	operationcoordination "github.com/AviaryDevs/solovey-host/operationref"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	helper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	networkplan "github.com/AviaryDevs/solovey-ui/network/planner"
 )
 
 func TestNetworkPlannerChecksCurrentInputsAfterCandidateValidation(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
 )
 
 func TestNginxInvokerModelsTypedSequenceIdempotencyAndRestore(t *testing.T) {

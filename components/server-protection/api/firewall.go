@@ -2,7 +2,7 @@
 
 package api
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
 
 import (
 	"context"
@@ -10,16 +10,16 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionfirewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	protectionobservation "github.com/MalenkiySolovey/solovey-component-server-protection/service/observation"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionhealth "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendhealth"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
-	networkplan "github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionfirewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	protectionobservation "github.com/AviaryDevs/solovey-component-server-protection/service/observation"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionhealth "github.com/AviaryDevs/solovey-ui/components/server-protection/backendhealth"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
+	networkplan "github.com/AviaryDevs/solovey-ui/network/planner"
 	"github.com/gin-gonic/gin"
 )
 

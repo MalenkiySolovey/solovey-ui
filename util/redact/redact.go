@@ -1,7 +1,7 @@
 // Package redact preserves the public sink-redaction import path.
 package redact
 
-import canonical "github.com/MalenkiySolovey/solovey-host/redact"
+import canonical "github.com/AviaryDevs/solovey-host/redact"
 
 const Marker = canonical.Marker
 

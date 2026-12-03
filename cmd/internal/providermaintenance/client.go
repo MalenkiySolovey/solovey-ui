@@ -21,9 +21,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 )
 
 const maxResponseBytes = 1 << 20

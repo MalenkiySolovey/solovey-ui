@@ -1,8 +1,8 @@
 package failover
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
 	"gorm.io/gorm"
 )
 

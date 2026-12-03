@@ -4,10 +4,10 @@
 package zapret
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/durableowner"
-	feature "github.com/MalenkiySolovey/solovey-component-zapret"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-backend/storage/durableowner"
+	feature "github.com/AviaryDevs/solovey-component-zapret"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
 )
 
 func init() {

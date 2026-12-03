@@ -3,13 +3,13 @@ package service
 import (
 	"context"
 
-	"github.com/MalenkiySolovey/solovey-backend/accounting"
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	coretracker "github.com/MalenkiySolovey/solovey-ui/core/tracker"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/accounting"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	coretracker "github.com/AviaryDevs/solovey-ui/core/tracker"
+	"github.com/AviaryDevs/solovey-ui/logger"
 )
 
 type onlines struct {

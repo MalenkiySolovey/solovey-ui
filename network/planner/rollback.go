@@ -1,6 +1,6 @@
 package planner
 
-import canonical "github.com/MalenkiySolovey/solovey-host/network/planning"
+import canonical "github.com/AviaryDevs/solovey-host/network/planning"
 
 // RollbackIntent describes compensation of proven owned state, not a new
 // forward policy. The existing broker/checkpoint owner must still authenticate

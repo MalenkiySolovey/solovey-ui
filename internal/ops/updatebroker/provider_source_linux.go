@@ -6,8 +6,8 @@ import (
 	"errors"
 	"path/filepath"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 // verifyPreparedProvider observes the same opened executable object before and

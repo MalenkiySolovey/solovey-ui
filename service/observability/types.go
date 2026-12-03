@@ -2,7 +2,7 @@
 
 package observability
 
-import canonical "github.com/MalenkiySolovey/solovey-component-observability-extra/history"
+import canonical "github.com/AviaryDevs/solovey-component-observability-extra/history"
 
 type ObservabilityBucket = canonical.ObservabilityBucket
 type ObservabilityMetric = canonical.ObservabilityMetric

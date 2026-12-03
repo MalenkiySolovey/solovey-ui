@@ -5,7 +5,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
 
 	"github.com/sagernet/sing-box/adapter"
 	tun "github.com/sagernet/sing-tun"

@@ -4,7 +4,7 @@ import (
 	"context"
 	"net"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
 
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing/common/network"

@@ -13,6 +13,13 @@ Prereleases use `YYYY.RELEASE.PATCH-beta.N`, are published with
 Select prereleases by explicit version; GitHub's latest-release endpoint resolves
 stable releases.
 
+Current builds use the `channel-main-v2` and `channel-beta-v2` transport tags.
+The signed channel names, trust roots, and sequence rules did not change. The
+original channel tags remain distinct for older clients. A repository redirect
+changes the owner in the URL, not the channel tag. Do not replace an original
+channel's signed set with a release it cannot verify. Qualify any transition
+and rollback before updating either original channel.
+
 `scripts/release-train.json` and the preflight validator guard the reviewed
 release channel. Promotion requires the supported platform/storage contracts to
 remain accepted and every blocking candidate gate to pass. Source and host tests
@@ -37,17 +44,17 @@ envelope is invalid, expired, or has at most three days left. The audit uses
 only the public trust roots and never signs or publishes.
 
 From the canonical Product repository, use the existing release workflow on
-`main` with the exact latest stable tag (example for the current stable):
+`main` with the exact latest stable tag served by the current channel:
 
 ```sh
-gh workflow run release.yml --ref main -f tag=v2026.5.1 -f renew_main=true -f preflight_only=false
+gh workflow run release.yml --ref main -f tag=vYYYY.RELEASE.PATCH -f renew_main=true -f preflight_only=false
 ```
 
 This mode authenticates the live channel and the immutable version envelope,
 checks the signed artifact identities against both releases, and reissues the
 same payload with a higher sequence and a fresh seven-day validity window. It
 uses the existing signer and release concurrency group. It replaces only
-`solovey-ui-release.json` and its checksum on `channel-main`, verifies the two
+`solovey-ui-release.json` and its checksum on `channel-main-v2`, verifies the two
 public downloads, and logs the sequence, expiry, and envelope SHA-256. It
 cannot build or publish a version, change beta, or rotate a signer.
 

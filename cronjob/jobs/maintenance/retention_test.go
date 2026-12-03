@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	ipmonitor "github.com/MalenkiySolovey/solovey-backend/accounting/ipmonitor"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/cronjob/internal/testutil"
+	ipmonitor "github.com/AviaryDevs/solovey-backend/accounting/ipmonitor"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/cronjob/internal/testutil"
 )
 
 func TestCronJobTestDBIsIsolatedBetweenInitializations(t *testing.T) {

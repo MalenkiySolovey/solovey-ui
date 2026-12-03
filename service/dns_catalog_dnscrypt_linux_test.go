@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
 	"github.com/ameshkov/dnscrypt/v2"
 	"github.com/miekg/dns"
 	"github.com/sagernet/sing-box/adapter"

@@ -3,9 +3,9 @@ package service
 import (
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	backendsecuritysessions "github.com/MalenkiySolovey/solovey-backend/security/sessions"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	backendsecuritysessions "github.com/AviaryDevs/solovey-backend/security/sessions"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 )
 
 const (

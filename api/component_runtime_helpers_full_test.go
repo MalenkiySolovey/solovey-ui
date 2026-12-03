@@ -5,7 +5,7 @@ package api
 import (
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func registerFixtureSettingsContributionForTest(t *testing.T) {

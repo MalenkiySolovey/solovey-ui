@@ -13,14 +13,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	protectiondeployment "github.com/MalenkiySolovey/solovey-ui/components/server-protection/deploymentadapter"
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	deploymentdomain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
-	servicedeployment "github.com/MalenkiySolovey/solovey-ui/service/deployment"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	protectiondeployment "github.com/AviaryDevs/solovey-ui/components/server-protection/deploymentadapter"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	deploymentdomain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
+	servicedeployment "github.com/AviaryDevs/solovey-ui/service/deployment"
 )
 
 // TestDockerComponentStartUsesInjectedRuntimeRoot is an opt-in real-container

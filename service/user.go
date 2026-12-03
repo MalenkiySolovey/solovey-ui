@@ -3,12 +3,12 @@ package service
 import (
 	"context"
 
-	backendaccounts "github.com/MalenkiySolovey/solovey-backend/security/accounts"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	entityidentity "github.com/MalenkiySolovey/solovey-ui/internal/entities/identity"
-	entityorder "github.com/MalenkiySolovey/solovey-ui/internal/entities/order"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	backendaccounts "github.com/AviaryDevs/solovey-backend/security/accounts"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	entityidentity "github.com/AviaryDevs/solovey-ui/internal/entities/identity"
+	entityorder "github.com/AviaryDevs/solovey-ui/internal/entities/order"
+	"github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 )
 

@@ -3,11 +3,11 @@
 package remoteoutboundsubscriptions
 
 import (
-	settingsschema "github.com/MalenkiySolovey/solovey-backend/settings/schema"
-	subconversion "github.com/MalenkiySolovey/solovey-host/subscriptions/conversion"
-	remotesettings "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/internal/settings"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	settingsschema "github.com/AviaryDevs/solovey-backend/settings/schema"
+	subconversion "github.com/AviaryDevs/solovey-host/subscriptions/conversion"
+	remotesettings "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/internal/settings"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func registerSettingContribution() func() {

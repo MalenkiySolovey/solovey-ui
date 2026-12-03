@@ -3,7 +3,7 @@ package ipcert
 import (
 	"encoding/json"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func PatchTLSServerBlock(serverJSON json.RawMessage, certPath, keyPath string) (json.RawMessage, error) {

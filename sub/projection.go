@@ -2,11 +2,11 @@ package sub
 
 import (
 	"encoding/json"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	canonical "github.com/MalenkiySolovey/solovey-backend/subscriptions"
-	localsub "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/local"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	canonical "github.com/AviaryDevs/solovey-backend/subscriptions"
+	localsub "github.com/AviaryDevs/solovey-ui/internal/subscriptions/local"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 type subscriptionProjection struct{ settings *service.SettingService }

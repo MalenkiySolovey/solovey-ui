@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/logger"
 )
 
 type diagnosticRoundTripFunc func(*http.Request) (*http.Response, error)

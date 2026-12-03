@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/ops/resourcepressure"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	domain "github.com/AviaryDevs/solovey-ui/internal/ops/resourcepressure"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

@@ -105,7 +105,7 @@ run_test 'Layer D current SSH owner read model' \
     './service/sshmanagement'
 run_test 'Layer D exact socket coverage classification' \
     '^TestExactSocketCoverageAvoidsOnlyProvenFalseDualStackAmbiguity$' \
-    'github.com/MalenkiySolovey/solovey-component-server-protection/service/resources'
+    'github.com/AviaryDevs/solovey-component-server-protection/service/resources'
 run_test 'Layer F current SSH HTTP composition' \
     '^TestSSHCurrentHTTPExposesOneCurrentOwnerWithoutWorkflowHistory$' \
     './api'
@@ -117,7 +117,7 @@ run_test 'Layer E typed authentication event' \
     './service'
 run_test 'Layer E trusted-source domain contract' \
     '^Test(TrustedSourceNormalizationAndFamily|TrustedSourceRejectsUnusableAndAmbiguousAddresses|BroadTrustedSourceRequiresExactTypedConfirmation)$' \
-    'github.com/MalenkiySolovey/solovey-component-server-protection/service/policy'
+    'github.com/AviaryDevs/solovey-component-server-protection/service/policy'
 run_test 'Layer E trusted-source API contract' \
     '^Test(TrustedSourceCreateNormalizesRejectsDuplicatesAndExpiredInput|BroadTrustedSourceRequiresTypedConfirmation|TrustedSourceProposalPreservesClientIdentityAuthority)$' \
     './components/server-protection/api'
