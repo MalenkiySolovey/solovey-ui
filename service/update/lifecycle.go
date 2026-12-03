@@ -55,15 +55,16 @@ const (
 )
 
 var (
-	ErrSigningUnavailable  = errors.New("release signing trust is unavailable")
-	ErrNotNewer            = errors.New("installed version is up to date")
-	ErrProviderUnavailable = errors.New("native update provider is unavailable")
-	ErrRevisionMismatch    = errors.New("update operation revision mismatch")
-	ErrOperationConflict   = errors.New("another update operation is active")
-	ErrReleaseChanged      = errors.New("verified release identity changed")
-	ErrRecoveryRequired    = errors.New("update operation requires recovery")
-	ErrRestartPending      = errors.New("update activation restart is pending")
-	ErrResourcePressure    = errors.New("resource pressure blocks update preparation")
+	ErrSigningUnavailable       = errors.New("release signing trust is unavailable")
+	ErrNotNewer                 = errors.New("installed version is up to date")
+	ErrProviderUnavailable      = errors.New("native update provider is unavailable")
+	ErrRevisionMismatch         = errors.New("update operation revision mismatch")
+	ErrOperationConflict        = errors.New("another update operation is active")
+	ErrReleaseChanged           = errors.New("verified release identity changed")
+	ErrRecoveryRequired         = errors.New("update operation requires recovery")
+	ErrRestartPending           = errors.New("update activation restart is pending")
+	ErrResourcePressure         = errors.New("resource pressure blocks update preparation")
+	errActivationOutcomePending = errors.New("update activation outcome awaits broker reconciliation")
 )
 
 const activationHealthDeadline = updatebroker.ProviderActivationHealthDeadline
@@ -259,6 +260,7 @@ type LifecycleManager struct {
 	configuration    CoreConfigurationOwner
 	maintenance      providerDatabaseMaintenance
 	beginMaintenance func(context.Context) (providerDatabaseMaintenance, error)
+	retryActivation  bool
 	retryRollback    bool
 }
 
@@ -674,10 +676,17 @@ func (m *LifecycleManager) activateLocked(ctx context.Context, request RevisionR
 		return operation, err
 	}
 	activationErr := m.provider.Activate(ctx, operation)
+	if errors.Is(activationErr, errActivationOutcomePending) {
+		// The durable ACTIVATING row is the only authority here. The prior
+		// process may already have lost broker admission; do not mutate again.
+		m.retryActivation = true
+		return operation, nil
+	}
 	restartPending := errors.Is(activationErr, ErrRestartPending)
 	if activationErr != nil && !restartPending {
 		return m.rollbackAfterFailure(ctx, operation, "update_activation_failed", activationErr)
 	}
+	m.retryActivation = true
 	operation, err = m.advance(ctx, operation, StateVerifyingActive, "active_release_verifying", "")
 	if err != nil || restartPending {
 		return operation, err
@@ -694,6 +703,7 @@ func (m *LifecycleManager) activateLocked(ctx context.Context, request RevisionR
 	}
 	applied, err := m.advance(ctx, operation, StateApplied, "update_applied", "")
 	if err == nil {
+		m.retryActivation = false
 		err = m.cleanupTerminal(ctx, applied)
 	}
 	return applied, err
@@ -848,6 +858,7 @@ func (m *LifecycleManager) reconcileStartupLocked(ctx context.Context) error {
 	}
 	operation, err := m.repo.active(ctx)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
+		m.retryActivation = false
 		return nil
 	}
 	if err != nil {
@@ -863,12 +874,31 @@ func (m *LifecycleManager) reconcileStartupLocked(ctx context.Context) error {
 		}
 		return ErrRecoveryRequired
 	}
+	m.retryActivation = activationInProgress(operation)
 	state, reconcileErr := m.provider.Reconcile(ctx, operation)
+	if m.retryActivation && errors.Is(reconcileErr, errActivationOutcomePending) {
+		started, err := m.repo.phaseStartedAt(ctx, operation, StateActivating)
+		if err != nil {
+			return err
+		}
+		if m.now().Sub(time.Unix(started, 0)) < activationHealthDeadline {
+			return nil
+		}
+		// No generation was proven current. The health deadline must not
+		// turn an unconfirmed activation into authority for rollback.
+		_, err = m.advance(ctx, operation, StateRecoveryRequired, "startup_reconciliation_ambiguous", "update_activation_outcome_unconfirmed")
+		if err != nil {
+			return err
+		}
+		m.retryActivation = false
+		return ErrRecoveryRequired
+	}
 	if reconcileErr != nil || state == StateRecoveryRequired || state == StateUnknown {
 		_, updateErr := m.advance(ctx, operation, StateRecoveryRequired, "startup_reconciliation_ambiguous", "update_reconciliation_ambiguous")
 		if updateErr != nil {
 			return updateErr
 		}
+		m.retryActivation = false
 		return ErrRecoveryRequired
 	}
 	if state == StateVerifyingActive {
@@ -922,6 +952,9 @@ func (m *LifecycleManager) reconcileStartupLocked(ctx context.Context) error {
 		}
 	}
 	operation, err = m.advance(ctx, operation, state, "startup_reconciled", "")
+	if err == nil {
+		m.retryActivation = false
+	}
 	if err == nil && state == StateApplied {
 		err = m.cleanupTerminal(ctx, operation)
 	}
@@ -932,6 +965,10 @@ func (m *LifecycleManager) reconcileStartupLocked(ctx context.Context) error {
 		m.endProviderMaintenance()
 	}
 	return err
+}
+
+func activationInProgress(operation model.UpdateOperation) bool {
+	return State(operation.State) == StateActivating || State(operation.State) == StateVerifyingActive
 }
 
 type ErrHealthCheckFailed struct{ ReasonCodes []string }
@@ -1078,6 +1115,7 @@ func (m *LifecycleManager) performRollback(ctx context.Context, operation model.
 		if err != nil {
 			return operation, err
 		}
+		m.retryActivation = false
 	} else {
 		started, startedErr := m.repo.phaseStartedAt(ctx, operation, StateRollingBack)
 		if startedErr != nil {

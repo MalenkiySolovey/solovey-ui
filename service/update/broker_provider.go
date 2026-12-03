@@ -502,7 +502,7 @@ func (p *BrokerProvider) Activate(ctx context.Context, operation model.UpdateOpe
 		return err
 	}
 	if result.ProviderRevision != contract.ProviderRevision || result.ActiveSequence != operation.Sequence || result.ActiveDigest != operation.ManifestDigest {
-		return ErrRevisionMismatch
+		return errors.Join(ErrRevisionMismatch, errActivationOutcomePending)
 	}
 	if result.RestartRequired {
 		// The broker has rotated its client manifest to the new generation.
@@ -606,14 +606,17 @@ func (p *BrokerProvider) Reconcile(ctx context.Context, operation model.UpdateOp
 	var result contract.ObservationV1
 	_, err := p.Client.Invoke(ctx, broker.Call{Verb: broker.VerbUpdateObserve, OperationID: operation.OperationID + "-reconcile",
 		Timeout: 15 * time.Second, Payload: contract.EmptyV1{}}, &result)
-	if err != nil || result.ProviderRevision != contract.ProviderRevision {
-		if !p.providerMaintenanceFor(operation) && State(operation.State) == StateRollingBack && err != nil {
+	if err != nil {
+		if !p.providerMaintenanceFor(operation) && State(operation.State) == StateRollingBack {
 			return StateRollingBack, nil
 		}
-		if p.providerMaintenanceFor(operation) && (State(operation.State) == StateActivating || State(operation.State) == StateVerifyingActive) {
-			return StateVerifyingActive, nil
+		if activationInProgress(operation) {
+			return State(operation.State), errActivationOutcomePending
 		}
 		return StateRecoveryRequired, ErrProviderUnavailable
+	}
+	if result.ProviderRevision != contract.ProviderRevision {
+		return StateRecoveryRequired, ErrRevisionMismatch
 	}
 	if p.providerMaintenanceFor(operation) && !providerProofMatchesOperation(operation, result) {
 		return StateRecoveryRequired, ErrRecoveryRequired
@@ -637,19 +640,29 @@ func reconcileBrokerObservation(operation model.UpdateOperation, result contract
 			return StateRecoveryRequired, ErrRecoveryRequired
 		}
 	}
-	if State(operation.State) == StateRollingBack && (result.RollbackAvailable && result.RollbackOperationID == operation.OperationID &&
-		result.RollbackManifestDigest == operation.ManifestDigest && result.RollbackRef == updateRef(operation, "rollback") ||
-		result.PreparedRollbackAvailable && result.PreparedRollbackOperationID == operation.OperationID &&
-			result.PreparedRollbackManifestDigest == operation.ManifestDigest && result.PreparedRollbackRef == updateRef(operation, "rollback")) {
+	ref := updateRef(operation, "rollback")
+	live := result.RollbackAvailable && result.RollbackOperationID == operation.OperationID &&
+		result.RollbackManifestDigest == operation.ManifestDigest && result.RollbackRef == ref
+	prepared := result.PreparedRollbackAvailable && result.PreparedRollbackOperationID == operation.OperationID &&
+		result.PreparedRollbackManifestDigest == operation.ManifestDigest && result.PreparedRollbackRef == ref
+	if State(operation.State) == StateRollingBack && (live || prepared) {
 		return StateRollingBack, nil
 	}
+	if result.OrdinaryUpdate != nil {
+		identity := releaseIdentityFromOperation(operation)
+		identity.CoreProvider = result.OrdinaryUpdate.CoreProvider
+		if !result.OrdinaryUpdate.Matches(operation.OperationID, identity) {
+			return StateRecoveryRequired, ErrRecoveryRequired
+		}
+	}
+	active := operation.Sequence != 0 && result.ActiveSequence == operation.Sequence && result.ActiveDigest == operation.ManifestDigest
 	switch {
-	case result.VerifiedSequence == operation.Sequence && result.VerifiedDigest == operation.ManifestDigest && result.ManagementReady:
+	case active && live && result.VerifiedSequence == operation.Sequence && result.VerifiedDigest == operation.ManifestDigest && result.ManagementReady:
 		return StateApplied, nil
-	case result.ActiveSequence == operation.Sequence && result.ActiveDigest == operation.ManifestDigest:
+	case active && (live || prepared):
 		return StateVerifyingActive, nil
-	case result.PreparedRollbackAvailable && result.PreparedRollbackOperationID == operation.OperationID &&
-		result.PreparedRollbackManifestDigest == operation.ManifestDigest && result.PreparedRollbackRef == updateRef(operation, "rollback"):
+	case prepared && result.ActiveSequence == result.PreparedRollbackTargetSequence &&
+		result.ActiveDigest == result.PreparedRollbackTargetDigest && result.MaxActivatedSequence < operation.Sequence:
 		return StateRollbackPending, nil
 	default:
 		return StateRecoveryRequired, ErrRecoveryRequired
@@ -678,8 +691,22 @@ func (p *BrokerProvider) mutate(ctx context.Context, verb broker.Verb, operation
 		Timeout:  2 * time.Minute, Payload: payload}, target)
 	if err != nil {
 		var public *broker.PublicError
-		if errors.As(err, &public) && (public.Code == broker.CodeFence || public.Code == broker.CodeRevision || public.Code == broker.CodeIdempotency) {
-			return ErrRevisionMismatch
+		if errors.As(err, &public) {
+			switch public.Code {
+			case broker.CodeFence, broker.CodeRevision, broker.CodeIdempotency:
+				return ErrRevisionMismatch
+			case broker.CodeInvalidRequest, broker.CodeUnauthorized, broker.CodeUnsupported,
+				broker.CodeCapability, broker.CodeDeadline, broker.CodeValidation:
+				return ErrProviderUnavailable
+			default:
+				// A handler or receipt failure can be reported after activation's
+				// durable state was already published.
+				if verb == broker.VerbUpdateActivate {
+					return errActivationOutcomePending
+				}
+			}
+		} else if verb == broker.VerbUpdateActivate && errors.Is(err, broker.ErrOutcomeUnconfirmed) {
+			return errActivationOutcomePending
 		}
 		return ErrProviderUnavailable
 	}

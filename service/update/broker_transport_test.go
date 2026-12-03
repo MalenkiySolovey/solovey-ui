@@ -18,17 +18,24 @@ func TestBrokerActivationRequiresMatchingRestartConfirmation(t *testing.T) {
 	reply := contract.ActivateResultV1{ProviderRevision: contract.ProviderRevision, ActiveSequence: operation.Sequence,
 		ActiveDigest: operation.ManifestDigest, RestartRequired: true}
 	for _, tc := range []struct {
-		name    string
-		mutate  func(*contract.ActivateResultV1)
-		refused bool
-		want    error
+		name      string
+		mutate    func(*contract.ActivateResultV1)
+		refused   broker.ErrorCode
+		closeWire bool
+		wrongWire bool
+		uncertain bool
+		want      error
 	}{
 		{name: "restart", want: ErrRestartPending},
 		{name: "no restart", mutate: func(r *contract.ActivateResultV1) { r.RestartRequired = false }},
-		{name: "wrong revision", mutate: func(r *contract.ActivateResultV1) { r.ProviderRevision = "changed" }, want: ErrRevisionMismatch},
-		{name: "wrong sequence", mutate: func(r *contract.ActivateResultV1) { r.ActiveSequence++ }, want: ErrRevisionMismatch},
-		{name: "wrong digest", mutate: func(r *contract.ActivateResultV1) { r.ActiveDigest = lifecycleDigest("other") }, want: ErrRevisionMismatch},
-		{name: "broker refusal", refused: true, want: ErrProviderUnavailable},
+		{name: "wrong revision", mutate: func(r *contract.ActivateResultV1) { r.ProviderRevision = "changed" }, uncertain: true, want: ErrRevisionMismatch},
+		{name: "wrong sequence", mutate: func(r *contract.ActivateResultV1) { r.ActiveSequence++ }, uncertain: true, want: ErrRevisionMismatch},
+		{name: "wrong digest", mutate: func(r *contract.ActivateResultV1) { r.ActiveDigest = lifecycleDigest("other") }, uncertain: true, want: ErrRevisionMismatch},
+		{name: "definite refusal", refused: broker.CodeUnauthorized, want: ErrProviderUnavailable},
+		{name: "in-flight execution failure", refused: broker.CodeExecution, uncertain: true, want: errActivationOutcomePending},
+		{name: "receipt failure", refused: broker.CodeRecoveryRequired, uncertain: true, want: errActivationOutcomePending},
+		{name: "reply lost after request", closeWire: true, uncertain: true, want: errActivationOutcomePending},
+		{name: "reply for another request", wrongWire: true, uncertain: true, want: errActivationOutcomePending},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			result := reply
@@ -50,11 +57,16 @@ func TestBrokerActivationRequiresMatchingRestartConfirmation(t *testing.T) {
 					done <- err
 					return
 				}
+				if tc.closeWire {
+					done <- serverSide.Close()
+					return
+				}
 				response := broker.Response{ProtocolVersion: broker.ProtocolVersion, CapabilityRevision: broker.CapabilityRevision,
-					RequestID: request.RequestID, OperationID: request.OperationID, Verb: broker.VerbUpdateActivate, OK: !tc.refused,
+					RequestID: request.RequestID, OperationID: request.OperationID, Verb: broker.VerbUpdateActivate, OK: tc.refused == "",
 					Payload: payload, PayloadDigest: digest}
-				if tc.refused {
-					response.Code = broker.CodeExecution
+				response.Code = tc.refused
+				if tc.wrongWire {
+					response.RequestID += "-old"
 				}
 				done <- broker.WriteFrame(serverSide, response, broker.MaxResponseBytes)
 			}()
@@ -64,11 +76,18 @@ func TestBrokerActivationRequiresMatchingRestartConfirmation(t *testing.T) {
 			if err := <-done; err != nil {
 				t.Fatal(err)
 			}
-			if !errors.Is(actual, tc.want) {
+			if !errors.Is(actual, tc.want) || errors.Is(actual, errActivationOutcomePending) != tc.uncertain {
 				t.Fatalf("activate error = %v, want %v", actual, tc.want)
 			}
 		})
 	}
+	t.Run("unavailable before dispatch", func(t *testing.T) {
+		provider := &BrokerProvider{Client: &broker.Client{Role: broker.RolePanel, BootID: "update-wire-fixture",
+			Dial: func(context.Context, string) (net.Conn, error) { return nil, net.ErrClosed }}}
+		if err := provider.Activate(t.Context(), operation); !errors.Is(err, ErrProviderUnavailable) || errors.Is(err, errActivationOutcomePending) {
+			t.Fatalf("pre-dispatch failure = %v", err)
+		}
+	})
 }
 
 func TestUpdateMutationWireEnvelopePassesBrokerAuthorityValidation(t *testing.T) {

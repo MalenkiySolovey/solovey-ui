@@ -650,6 +650,60 @@ func TestActivationRestartDefersVerificationToStartup(t *testing.T) {
 	}
 }
 
+func TestUnconfirmedActivationReconcilesWithoutResending(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		observed State
+		want     State
+		rollback int
+	}{
+		{name: "exact activation", observed: StateVerifyingActive, want: StateApplied},
+		{name: "exact unswitched checkpoint", observed: StateRollbackPending, want: StateRolledBack, rollback: 1},
+		{name: "unavailable until deadline", want: StateRecoveryRequired},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fixture := newLifecycleFixture(t)
+			ctx := t.Context()
+			fixture.provider.activateErr = errActivationOutcomePending
+			prepared, err := fixture.manager.Prepare(ctx, fixture.prepareRequest("activation-unknown"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			pending, err := fixture.manager.Activate(ctx, RevisionRequest{prepared.OperationID, prepared.Revision})
+			if err != nil || State(pending.State) != StateActivating || !fixture.manager.retryActivation ||
+				fixture.provider.activateCalls != 1 || fixture.provider.verifyCalls != 0 || fixture.provider.rollbackCalls != 0 {
+				t.Fatalf("unconfirmed result %s (rev %d), err=%v", pending.State, pending.Revision, err)
+			}
+			fixture.manager.retryActivation = false // Startup must recover from the database without the old process flag.
+			fixture.provider.reconcileErr = errActivationOutcomePending
+			if err := fixture.manager.ReconcileStartup(ctx); err != nil || !fixture.manager.retryActivation {
+				t.Fatalf("temporarily unavailable at startup: %v", err)
+			}
+			stored, err := fixture.manager.Operation(ctx, pending.OperationID)
+			if err != nil || State(stored.State) != StateActivating || stored.Revision != pending.Revision || fixture.provider.rollbackCalls != 0 {
+				t.Fatalf("unobserved operation changed: %#v, err=%v", stored, err)
+			}
+			if tc.observed != "" {
+				fixture.provider.reconcileErr, fixture.provider.reconcileState = nil, tc.observed
+			} else {
+				deadline := fixture.manager.now().Add(activationHealthDeadline + time.Second)
+				fixture.manager.now = func() time.Time { return deadline }
+			}
+			if err := fixture.manager.ReconcileStartup(ctx); (tc.want == StateRecoveryRequired && !errors.Is(err, ErrRecoveryRequired)) ||
+				(tc.want != StateRecoveryRequired && err != nil) {
+				t.Fatalf("reconciled result err=%v, want state=%s", err, tc.want)
+			}
+			stored, err = fixture.manager.Operation(ctx, pending.OperationID)
+			if err != nil || State(stored.State) != tc.want || fixture.provider.activateCalls != 1 || fixture.provider.rollbackCalls != tc.rollback {
+				t.Fatalf("reconciled state=%s err=%v activations=%d rollbacks=%d", stored.State, err, fixture.provider.activateCalls, fixture.provider.rollbackCalls)
+			}
+			if tc.want == StateApplied && fixture.provider.verifyCalls != 1 {
+				t.Fatal("reconciled activation was not verified by the current process")
+			}
+		})
+	}
+}
+
 func TestRestartPendingReconcilesOrTimesOutToRollback(t *testing.T) {
 	t.Run("successful startup reconciliation", func(t *testing.T) {
 		fixture := newLifecycleFixture(t)
