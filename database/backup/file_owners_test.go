@@ -34,8 +34,35 @@ func TestLogicalFilesActualExportRehearsalRestoreAndRollback(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "restored")
 	publicationCalls := 0
 	failPublication := false
+	var staged string
+	previousHook := backupTempPathHook
+	backupTempPathHook = func(path string) { staged = path }
+	t.Cleanup(func() { backupTempPathHook = previousHook })
+	exportRejected := errors.New("injected owner export rejection")
+	rejectExport := true
 	RegisterFileOwner("test-owner", FileOwner{
 		Export: func(context.Context, *gorm.DB) ([]OwnerFile, error) {
+			// The staging path exists, but a separate reader must not see a
+			// partially committed checkpoint while an owner is still exporting.
+			probe, err := gorm.Open(sqlite.Open(sqliteReadOnlyDSN(staged)), &gorm.Config{})
+			if err != nil {
+				return nil, err
+			}
+			pool, err := probe.DB()
+			if err != nil {
+				return nil, err
+			}
+			defer pool.Close()
+			var tables int64
+			if err := probe.Raw("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'").Scan(&tables).Error; err != nil {
+				return nil, err
+			}
+			if tables != 0 {
+				return nil, errors.New("backup schema was committed before the owner export completed")
+			}
+			if rejectExport {
+				return nil, exportRejected
+			}
 			return []OwnerFile{{Key: "fixture", Data: []byte("portable file")}}, nil
 		},
 		Restore: func(_ context.Context, _ *gorm.DB, files []OwnerFile, publish bool) error {
@@ -59,6 +86,13 @@ func TestLogicalFilesActualExportRehearsalRestoreAndRollback(t *testing.T) {
 	if err := dbsqlite.DB().Create(&model.Setting{Key: "logical-fixture", Value: "snapshot"}).Error; err != nil {
 		t.Fatal(err)
 	}
+	if _, err := Export(""); !errors.Is(err, exportRejected) {
+		t.Fatalf("expected owner export rejection, got %v", err)
+	}
+	if _, err := os.Stat(staged); !os.IsNotExist(err) {
+		t.Fatalf("failed export did not remove staging file: %v", err)
+	}
+	rejectExport = false
 	data, err := Export("")
 	if err != nil {
 		t.Fatal(err)
