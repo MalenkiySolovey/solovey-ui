@@ -19,9 +19,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - phase: repaired-bridge
+            commit: f49e263edca56639cbebdf12258f6f509c014df3
+            version: '2026.5.2-aviary.1.2'
           - phase: rollback-candidate
-            commit: 665b4c880a958699ad6c11e224e6480d63ce6b1b
-            version: '2026.5.2-aviary.3'
+            commit: 21f16db4e8818ce15a3010ccdd779f7bcfaefa97
+            version: '2026.5.2-aviary.4'
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
