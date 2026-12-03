@@ -273,6 +273,7 @@ func TestPublicationActivateAndRollbackExposeOneExactFullOrCoreGeneration(t *tes
 	}{
 		{"full-to-core", "full", "core"},
 		{"core-to-full", "core", "full"},
+		{"full-to-full", "full", "full"},
 	} {
 		t.Run(transition.name, func(t *testing.T) {
 			root, err := os.MkdirTemp("/", "solovey-update-publication-generation-")
@@ -323,6 +324,16 @@ func TestPublicationActivateAndRollbackExposeOneExactFullOrCoreGeneration(t *tes
 			if err := host.OwnerManifest(context.Background(), oldRoot, transition.oldProfile); err != nil {
 				t.Fatal(err)
 			}
+			publishOwner := host.OwnerManifest
+			priorClient := seedManifest.Clients[0].Executable
+			host.OwnerManifest = func(ctx context.Context, releaseRoot, profile string) error {
+				manifest, err := broker.LoadManifest(host.Manifest)
+				if err != nil || len(manifest.Clients) != 1 || manifest.Clients[0].Executable != priorClient {
+					t.Error("broker client rotated before the application owner manifest was ready")
+					return context.Canceled // The authority watcher cancels the retiring request.
+				}
+				return publishOwner(ctx, releaseRoot, profile)
+			}
 			operationID := "update-operation:publication-" + transition.name
 			preparedRef := SemanticReference("prepared", operationID, targetIdentity.ManifestDigest)
 			rollbackRef := SemanticReference("rollback", operationID, targetIdentity.ManifestDigest)
@@ -341,6 +352,7 @@ func TestPublicationActivateAndRollbackExposeOneExactFullOrCoreGeneration(t *tes
 				t.Fatal(err)
 			}
 			assertPublicationAuthorityGeneration(t, host, ownerPath, targetIdentity)
+			priorClient = filepath.Join(targetRoot, "solovey-ui")
 
 			rollbackPayload, rollbackDigest, err := broker.MarshalPayload(RollbackRequestV1{Release: targetIdentity, RollbackRef: rollbackRef, ReasonCode: "publication-test"})
 			if err != nil {
