@@ -466,13 +466,15 @@ func (h *Host) activate(ctx context.Context, envelope broker.Request, peer broke
 	if err := h.activateLink(releaseName); err != nil {
 		return nil, broker.Failure(broker.CodeExecution, "release activation could not be committed")
 	}
-	if err := h.rewriteClientManifest(releaseRoot); err != nil {
-		h.restoreActivation(ctx, previousRelease)
-		return nil, broker.Failure(broker.CodeExecution, "broker client manifest could not be rotated")
-	}
+	// Rotating the client manifest retires this request's generation and
+	// may cancel its context. Finish the owner writer before that boundary.
 	if h.OwnerManifest == nil || h.OwnerManifest(ctx, releaseRoot, request.Release.BinaryProfile) != nil {
 		h.restoreActivation(ctx, previousRelease)
 		return nil, broker.Failure(broker.CodeExecution, "application owner manifest could not be rotated")
+	}
+	if err := h.rewriteClientManifest(releaseRoot); err != nil {
+		h.restoreActivation(ctx, previousRelease)
+		return nil, broker.Failure(broker.CodeExecution, "broker client manifest could not be rotated")
 	}
 	state.ActiveRelease, state.ActiveSequence, state.ActiveDigest = releaseName, request.Release.Sequence, request.Release.ManifestDigest
 	state.ActiveLocalCheckpoint = LocalGenerationCheckpointV1{}
@@ -627,8 +629,8 @@ func (h *Host) rollbackCheckpoint(ctx context.Context, operationID string, reque
 		return nil, broker.Failure(broker.CodeRecoveryRequired, "ordinary rollback provider could not be restored")
 	}
 	rollbackProfile, profileErr := releaseBinaryProfile(rollbackRoot)
-	if err := h.verifyReleaseExecutables(rollbackRoot); err != nil || h.activateLink(rollbackRelease) != nil || h.rewriteClientManifest(rollbackRoot) != nil ||
-		profileErr != nil || h.OwnerManifest == nil || h.OwnerManifest(ctx, rollbackRoot, rollbackProfile) != nil {
+	if err := h.verifyReleaseExecutables(rollbackRoot); err != nil || profileErr != nil || h.activateLink(rollbackRelease) != nil ||
+		h.OwnerManifest == nil || h.OwnerManifest(ctx, rollbackRoot, rollbackProfile) != nil || h.rewriteClientManifest(rollbackRoot) != nil {
 		h.restoreActivation(ctx, previousRelease)
 		return nil, broker.Failure(broker.CodeExecution, "update rollback could not be committed")
 	}
@@ -968,10 +970,11 @@ func (h *Host) restoreActivation(_ context.Context, releaseName string) {
 	defer cancel()
 	root := filepath.Join(h.ReleaseRoot, releaseName)
 	profile, profileErr := releaseBinaryProfile(root)
-	if h.verifyReleaseExecutables(root) != nil || profileErr != nil || h.activateLink(releaseName) != nil || h.rewriteClientManifest(root) != nil || h.OwnerManifest == nil {
+	if h.verifyReleaseExecutables(root) != nil || profileErr != nil || h.activateLink(releaseName) != nil || h.OwnerManifest == nil {
 		return
 	}
 	_ = h.OwnerManifest(cleanupContext, root, profile)
+	_ = h.rewriteClientManifest(root)
 }
 
 func writeOwnerManifest(ctx context.Context, releaseRoot, profile string) error {
