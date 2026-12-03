@@ -34,7 +34,7 @@ func TestRollbackPreparedRollbackPreservesLiveAuthorityAcrossFailureAndRollback(
 		fixture.stageAndPrepare(t, operationID, fixture.next)
 		assertRollbackPreparedAndLiveAuthority(t, fixture.host, operationID, fixture.next, fixture.applied, fixture.predecessor)
 
-		fixture.host.OwnerManifest = func(_ context.Context, releaseRoot, _ string) error {
+		fixture.host.OwnerManifest = func(_ context.Context, releaseRoot, _, _ string) error {
 			if filepath.Base(releaseRoot) == releaseDirectoryName(fixture.next) {
 				return errors.New("forced owner publication failure")
 			}
@@ -71,7 +71,7 @@ func TestRollbackPreparedRollbackPreservesLiveAuthorityAcrossFailureAndRollback(
 
 		restarted := NewHost()
 		restarted.InboxRoot, restarted.ReleaseRoot, restarted.StatePath, restarted.Manifest = fixture.host.InboxRoot, fixture.host.ReleaseRoot, fixture.host.StatePath, fixture.host.Manifest
-		restarted.OwnerManifest = func(context.Context, string, string) error { return nil }
+		restarted.OwnerManifest = func(context.Context, string, string, string) error { return nil }
 		fixture.host = restarted
 		if reopened := fixture.load(t); reopened.MaxActivatedSequence != fixture.next.Sequence || reopened.ActiveSequence != fixture.applied.Sequence {
 			t.Fatalf("restart lost rollback/high-water separation: %#v", reopened)
@@ -150,7 +150,7 @@ func newRollbackBrokerFixture(t *testing.T) *rollbackBrokerFixture {
 	host := NewHost()
 	host.InboxRoot, host.ReleaseRoot = filepath.Join(root, "inbox"), filepath.Join(root, "releases")
 	host.StatePath, host.Manifest = filepath.Join(root, "state", "update-state.json"), filepath.Join(root, "authority", "broker-clients.json")
-	host.OwnerManifest = func(context.Context, string, string) error { return nil }
+	host.OwnerManifest = func(context.Context, string, string, string) error { return nil }
 	host.Restart = nil
 	for _, directory := range []string{filepath.Dir(host.StatePath), filepath.Dir(host.Manifest), filepath.Join(root, "archives")} {
 		if err := os.MkdirAll(directory, 0o755); err != nil {

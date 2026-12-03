@@ -45,7 +45,7 @@ func newMaintenanceRuntimeFixture(t *testing.T) *maintenanceRuntimeFixture {
 	t.Cleanup(func() { _ = os.RemoveAll(root) })
 	host := NewHost()
 	host.ReleaseRoot, host.StatePath, host.Manifest = filepath.Join(root, "releases"), filepath.Join(root, "state.json"), filepath.Join(root, "broker-clients.json")
-	host.OwnerManifest = func(context.Context, string, string) error { return nil }
+	host.OwnerManifest = func(context.Context, string, string, string) error { return nil }
 	host.Restart = func(int) { t.Error("provider maintenance used the legacy stack restart") }
 	if err := os.MkdirAll(host.ReleaseRoot, 0o755); err != nil {
 		t.Fatal(err)

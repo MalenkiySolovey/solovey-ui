@@ -28,7 +28,7 @@ func TestOwnerManifestRunsOnlyTheActivatedReleaseWriter(t *testing.T) {
 	if err := os.WriteFile(writer, []byte(script), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeOwnerManifest(context.Background(), root, "full"); err != nil {
+	if err := writeOwnerManifest(context.Background(), root, "full", ""); err != nil {
 		t.Fatal(err)
 	}
 	if data, err := os.ReadFile(marker); err != nil || string(data) != "ok" {

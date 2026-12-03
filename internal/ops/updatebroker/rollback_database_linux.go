@@ -192,7 +192,7 @@ func (runtime *nativeMaintenanceRuntime) finishDatabaseRollback(ctx context.Cont
 		}
 		root := filepath.Join(h.ReleaseRoot, intent.After.ActiveRelease)
 		profile, err := releaseBinaryProfile(root)
-		if err != nil || h.OwnerManifest == nil || h.OwnerManifest(ctx, root, profile) != nil ||
+		if err != nil || h.OwnerManifest == nil || h.OwnerManifest(ctx, root, profile, filepath.Join(h.ReleaseRoot, current)) != nil ||
 			h.rewriteClientManifest(root) != nil || h.persistState(intent.After) != nil {
 			return errMaintenanceRecovery
 		}

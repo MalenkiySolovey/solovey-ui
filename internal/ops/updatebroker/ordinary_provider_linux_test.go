@@ -131,7 +131,7 @@ func testOrdinaryUpdateActualLifecycle(t *testing.T, installer, priorMaintenance
 	t.Cleanup(func() { _ = os.RemoveAll(root) })
 	host := NewHost()
 	host.ReleaseRoot, host.InboxRoot, host.StatePath, host.Manifest = filepath.Join(root, "releases"), filepath.Join(root, "inbox"), filepath.Join(root, "state.json"), filepath.Join(root, "broker-clients.json")
-	host.OwnerManifest, host.Restart = func(context.Context, string, string) error { return nil }, nil
+	host.OwnerManifest, host.Restart = func(context.Context, string, string, string) error { return nil }, nil
 	if err := os.Mkdir(host.ReleaseRoot, 0755); err != nil {
 		t.Fatal(err)
 	}

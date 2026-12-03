@@ -77,7 +77,7 @@ type Host struct {
 	Manifest              string
 	Now                   func() time.Time
 	Restart               func(panelPID int)
-	OwnerManifest         func(context.Context, string, string) error
+	OwnerManifest         func(ctx context.Context, releaseRoot, profile, rollbackSource string) error
 	saveStateFn           func(diskState) error
 	atomicOps             updateAtomicOps
 	generationOps         updateGenerationOps
@@ -468,13 +468,15 @@ func (h *Host) activate(ctx context.Context, envelope broker.Request, peer broke
 	if err := h.activateLink(releaseName); err != nil {
 		return nil, broker.Failure(broker.CodeExecution, "release activation could not be committed")
 	}
+	// Rotating the client manifest retires this request's generation and
+	// may cancel its context. Finish the owner writer before that boundary.
+	if h.OwnerManifest == nil || h.OwnerManifest(ctx, releaseRoot, request.Release.BinaryProfile, "") != nil {
+		h.restoreActivation(ctx, previousRelease)
+		return nil, broker.Failure(broker.CodeExecution, "application owner manifest could not be rotated")
+	}
 	if err := h.rewriteClientManifest(releaseRoot); err != nil {
 		h.restoreActivation(ctx, previousRelease)
 		return nil, broker.Failure(broker.CodeExecution, "broker client manifest could not be rotated")
-	}
-	if h.OwnerManifest == nil || h.OwnerManifest(ctx, releaseRoot, request.Release.BinaryProfile) != nil {
-		h.restoreActivation(ctx, previousRelease)
-		return nil, broker.Failure(broker.CodeExecution, "application owner manifest could not be rotated")
 	}
 	state.ActiveRelease, state.ActiveSequence, state.ActiveDigest = releaseName, request.Release.Sequence, request.Release.ManifestDigest
 	state.ActiveLocalCheckpoint = LocalGenerationCheckpointV1{}
@@ -639,8 +641,8 @@ func (h *Host) rollbackCheckpoint(ctx context.Context, operationID string, reque
 		return nil, broker.Failure(broker.CodeRecoveryRequired, "ordinary rollback provider could not be restored")
 	}
 	rollbackProfile, profileErr := releaseBinaryProfile(rollbackRoot)
-	if err := h.verifyReleaseExecutables(rollbackRoot); err != nil || h.activateLink(rollbackRelease) != nil || h.rewriteClientManifest(rollbackRoot) != nil ||
-		profileErr != nil || h.OwnerManifest == nil || h.OwnerManifest(ctx, rollbackRoot, rollbackProfile) != nil {
+	if err := h.verifyReleaseExecutables(rollbackRoot); err != nil || profileErr != nil || h.activateLink(rollbackRelease) != nil ||
+		h.OwnerManifest == nil || h.OwnerManifest(ctx, rollbackRoot, rollbackProfile, "") != nil || h.rewriteClientManifest(rollbackRoot) != nil {
 		h.restoreActivation(ctx, previousRelease)
 		return nil, broker.Failure(broker.CodeExecution, "update rollback could not be committed")
 	}
@@ -987,30 +989,47 @@ func (h *Host) restoreActivation(_ context.Context, releaseName string) {
 	defer cancel()
 	root := filepath.Join(h.ReleaseRoot, releaseName)
 	profile, profileErr := releaseBinaryProfile(root)
-	if h.verifyReleaseExecutables(root) != nil || profileErr != nil || h.activateLink(releaseName) != nil || h.rewriteClientManifest(root) != nil || h.OwnerManifest == nil {
+	if h.verifyReleaseExecutables(root) != nil || profileErr != nil || h.activateLink(releaseName) != nil || h.OwnerManifest == nil {
 		return
 	}
-	_ = h.OwnerManifest(cleanupContext, root, profile)
+	_ = h.OwnerManifest(cleanupContext, root, profile, "")
+	_ = h.rewriteClientManifest(root)
 }
 
-func writeOwnerManifest(ctx context.Context, releaseRoot, profile string) error {
+func writeOwnerManifest(ctx context.Context, releaseRoot, profile, rollbackSource string) error {
 	if profile == "core" {
 		return removeUpdateAuthority(deploymentidentity.InstalledContractPath, productionUpdateRemovalOps)
 	}
 	if profile != "full" {
 		return errors.New("release binary profile is invalid")
 	}
-	writers := []string{filepath.Join(releaseRoot, "solovey-owner-manifest")}
-	if executable, err := os.Readlink("/proc/self/exe"); err == nil && filepath.IsAbs(executable) {
-		writers = append(writers, filepath.Join(filepath.Dir(executable), "solovey-owner-manifest"))
+	const writerName = "solovey-owner-manifest"
+	if rollbackSource != "" {
+		for _, root := range []string{releaseRoot, rollbackSource} {
+			if filepath.Dir(root) != NativeReleaseRoot || root != filepath.Clean(root) || !releaseDirectoryPattern.MatchString(filepath.Base(root)) {
+				return errors.New("owner manifest rollback release is invalid")
+			}
+		}
+		// The source writer understands an explicit predecessor even when that
+		// predecessor's writer only knows how to read current.
+		return runOwnerManifest(ctx, []string{filepath.Join(rollbackSource, writerName), filepath.Join(releaseRoot, writerName)},
+			"--rollback-target", filepath.Base(releaseRoot))
 	}
+	writers := []string{filepath.Join(releaseRoot, writerName)}
+	if executable, err := os.Readlink("/proc/self/exe"); err == nil && filepath.IsAbs(executable) {
+		writers = append(writers, filepath.Join(filepath.Dir(executable), writerName))
+	}
+	return runOwnerManifest(ctx, writers)
+}
+
+func runOwnerManifest(ctx context.Context, writers []string, args ...string) error {
 	for _, writer := range writers {
 		object, err := executableobject.Open(writer, executableobject.Policy{MaxBytes: 256 << 20, RequireRegular: true, RequireExecutable: true,
 			RequireRootOwner: true, ForbiddenMode: 0o022, RequireTrustedAncestry: true, AncestryOwner: 0, AncestryForbiddenMode: 0o022})
 		if err != nil {
 			continue
 		}
-		command := exec.CommandContext(ctx, object.ExecPath(0))
+		command := exec.CommandContext(ctx, object.ExecPath(0), args...)
 		command.ExtraFiles = []*os.File{object.File()}
 		command.Env = []string{"LANG=C", "LC_ALL=C"}
 		command.Stdout = io.Discard
