@@ -277,11 +277,11 @@ func newSharedLifecycle() *LifecycleManager {
 	trust, _ := configupdate.ReleaseTrustStore()
 	sources := map[release.Channel]release.Source{
 		release.ChannelMain: {ID: "solovey-production-main", Origin: "https://github.com",
-			ManifestPath:       "/MalenkiySolovey/solovey-ui/releases/download/channel-main/solovey-ui-release.json",
+			ManifestPath:       "/AviaryDevs/solovey-ui/releases/download/channel-main-v2/solovey-ui-release.json",
 			ExpectedProvenance: "github-actions",
 			RedirectOrigins:    []string{"https://release-assets.githubusercontent.com"}},
 		release.ChannelBeta: {ID: "solovey-production-beta", Origin: "https://github.com",
-			ManifestPath:       "/MalenkiySolovey/solovey-ui/releases/download/channel-beta/solovey-ui-release.json",
+			ManifestPath:       "/AviaryDevs/solovey-ui/releases/download/channel-beta-v2/solovey-ui-release.json",
 			ExpectedProvenance: "github-actions",
 			RedirectOrigins:    []string{"https://release-assets.githubusercontent.com"}},
 	}
