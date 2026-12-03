@@ -22,6 +22,20 @@ var arm64Level = regexp.MustCompile(`^v(?:8\.[0-9]|9\.[0-5])(?:,lse)?(?:,crypto)
 // it. Its verifier also recognizes the exact successor namespace.
 const aviaryNamespace = "github.com/AviaryDevs/"
 
+// UsesAviaryCoreSources distinguishes the canonical v2 successor from old
+// and mixed source sets. It describes a manifest; it does not authenticate it.
+func (m Manifest) UsesAviaryCoreSources() bool {
+	if m.Schema != SchemaV2 || len(m.CoreProviders) == 0 {
+		return false
+	}
+	for _, source := range m.CoreProviders {
+		if !strings.HasPrefix(source.Module, aviaryNamespace) {
+			return false
+		}
+	}
+	return true
+}
+
 func ValidateCoreProviderSource(source CoreProviderSource) error {
 	name, upstream := "Official", "https://github.com/SagerNet/sing-box"
 	copyName := "sing-box"

@@ -1088,6 +1088,11 @@ func validateManifestCompatibility(verified release.Verified) error {
 	}
 	for _, owner := range installed {
 		if _, included := components[owner.ID]; !included {
+			// The canonical successor embeds Panel Update. Keep the legacy
+			// component installed on this bridge so its UI still works on rollback.
+			if owner.ID == "panel-update-ui" && manifest.UsesAviaryCoreSources() {
+				continue
+			}
 			return fmt.Errorf("installed component %s is absent from the release", owner.ID)
 		}
 	}
