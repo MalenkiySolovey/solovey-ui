@@ -195,38 +195,39 @@ func PrepareExportContextInDirectory(ctx context.Context, exclude, dir string) (
 			models = append(models, table.model)
 		}
 	}
-	if err = backupDB.AutoMigrate(models...); err != nil {
-		return "", nil, err
-	}
-
-	for _, table := range tables {
-		if table.alwaysExclude {
-			continue
+	// Only the unpublished destination is written here. Commit its schema,
+	// rows and manifest together rather than syncing every Full-profile index.
+	if err := backupDB.WithContext(ctx).Transaction(func(destination *gorm.DB) error {
+		if err := destination.AutoMigrate(models...); err != nil {
+			return err
 		}
-		if excludedTables[table.name] {
-			continue
+		for _, table := range tables {
+			if table.alwaysExclude || excludedTables[table.name] {
+				continue
+			}
+			tableSource := sourceSnapshot
+			if table.name == "tls" {
+				tableSource = sourceSnapshot.Where("id <> ?", 0)
+			}
+			var copyErr error
+			if table.opaque {
+				copyErr = copyOpaqueTable(ctx, tableSource, destination, table.name)
+			} else {
+				copyErr = copyBackupTable(tableSource, destination, table.model)
+			}
+			if copyErr != nil {
+				return copyErr
+			}
 		}
-		tableSource := sourceSnapshot
-		if table.name == "tls" {
-			tableSource = sourceSnapshot.Where("id <> ?", 0)
+		if err := entitytls.EnsureSentinel(destination); err != nil {
+			return err
 		}
-		if table.opaque {
-			err = copyOpaqueTable(ctx, tableSource, backupDB, table.name)
-		} else {
-			err = copyBackupTable(tableSource, backupDB, table.model)
-		}
+		files, err := exportOwnerFiles(ctx, sourceSnapshot, destination)
 		if err != nil {
-			return "", nil, err
+			return err
 		}
-	}
-	if err := entitytls.EnsureSentinel(backupDB); err != nil {
-		return "", nil, err
-	}
-	files, err := exportOwnerFiles(ctx, sourceSnapshot, backupDB)
-	if err != nil {
-		return "", nil, err
-	}
-	if err := writeBackupManifest(ctx, backupDB, tables, excludedTables, files); err != nil {
+		return writeBackupManifest(ctx, destination, tables, excludedTables, files)
+	}); err != nil {
 		return "", nil, err
 	}
 	if err := walCheckpointWithFallback(backupDB); err != nil {
