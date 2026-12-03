@@ -100,6 +100,11 @@ func TestProviderMaintenanceObservationCannotPromoteSameManifestCheckpoint(t *te
 	state.ActiveRelease, state.PreparedRollbackRelease = filepath.Base(filepath.Dir(self)), filepath.Base(filepath.Dir(self))
 	state.ActiveSequence, state.PreparedRollbackSequence, state.MaxActivatedSequence = identity.Sequence, identity.Sequence, identity.Sequence
 	state.ActiveDigest, state.PreparedRollbackDigest, state.MaxActivatedDigest = identity.ManifestDigest, identity.ManifestDigest, identity.ManifestDigest
+	current := filepath.Join(host.ReleaseRoot, "current")
+	if err := os.Symlink(state.ActiveRelease, current); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Remove(current) })
 	if err := host.saveState(state); err != nil {
 		t.Fatal(err)
 	}
@@ -109,6 +114,17 @@ func TestProviderMaintenanceObservationCannotPromoteSameManifestCheckpoint(t *te
 	got, err := host.loadState()
 	if err != nil || got != state || !got.hasBoundPreparedRollback() || got.VerifiedSequence != 0 {
 		t.Fatal("running old provider consumed a same-envelope transition checkpoint", err)
+	}
+	if err := os.Remove(current); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(releaseDirectoryName(identity), current); err != nil {
+		t.Fatal(err)
+	}
+	_, err = host.observe(t.Context(), broker.Request{}, broker.PeerIdentity{PID: os.Getpid(), Executable: self})
+	var public *broker.PublicError
+	if !errors.As(err, &public) || public.Code != broker.CodeRecoveryRequired {
+		t.Fatalf("generation drift should require recovery, got %v", err)
 	}
 	projection := got.ProviderMaintenance.observation()
 	if projection == nil || ValidateProviderMaintenanceObservation(*projection) != nil || projection.Input != state.ProviderMaintenance.Input || projection.TargetProvider != identity.CoreProvider {
