@@ -63,8 +63,17 @@ jobs:
           GPG_TTY=/dev/null ./naiveproxy/src/build/linux/sysroot_scripts/generate_keyring.sh
           bash "$GITHUB_WORKSPACE/harness/scripts/cronet-openwrt-sysroot.sh" "$cronet" amd64
           go run ./cmd/build-naive --target=linux/amd64 --libc=musl download-toolchain
+          compiler_env="$RUNNER_TEMP/aviary-compiler-env"
           go run ./cmd/build-naive --target=linux/amd64 --libc=musl env |
-            sed -n 's/^export \(.*\)/\1/p' >> "$GITHUB_ENV"
+            while IFS= read -r line; do
+              line="${line#export }"
+              case "$line" in
+                CC=*|CXX=*|CGO_CFLAGS=*|CGO_LDFLAGS=*|QEMU_LD_PREFIX=*) printf '%s\n' "$line" ;;
+              esac
+            done > "$compiler_env"
+          grep -q '^CC=.' "$compiler_env"
+          grep -q '^CXX=.' "$compiler_env"
+          cat "$compiler_env" >> "$GITHUB_ENV"
 
       - name: Build and package Full and Core on both providers
         working-directory: product
