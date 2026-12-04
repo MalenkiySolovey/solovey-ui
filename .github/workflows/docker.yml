@@ -55,10 +55,9 @@ jobs:
     steps:
       - name: Require canonical release owner for publication
         env:
-          CALLER_WORKFLOW: ${{ github.workflow }}
           PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
         run: |
-          if [ "$PREFLIGHT_ONLY" != true ] && [ "$CALLER_WORKFLOW" != 'Release Solovey UI' ]; then
+          if [[ "$PREFLIGHT_ONLY" != true && "$GITHUB_WORKFLOW_REF" != "$GITHUB_REPOSITORY/.github/workflows/release.yml@"* ]]; then
             echo 'Docker publication belongs to release.yml; standalone Docker runs must use preflight_only=true' >&2
             exit 1
           fi
@@ -87,9 +86,9 @@ jobs:
           PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
         run: |
           set -euo pipefail
-          if [ -n "$SOURCE_COMMIT" ]; then
+          # release.yml supplies the verified tag commit even for workflow_dispatch.
+          if [ "$PREFLIGHT_ONLY" != true ] || [ -n "$SOURCE_COMMIT" ]; then
             [[ "$SOURCE_COMMIT" =~ ^[a-f0-9]{40}$ ]] && [ "$(git rev-parse HEAD)" = "$SOURCE_COMMIT" ] || { echo 'source_commit must match the exact checked-out commit' >&2; exit 1; }
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then [ "$PREFLIGHT_ONLY" = true ] || exit 1; fi
           fi
           node scripts/release-oci.mjs "$RELEASE_TAG_INPUT" "$(git rev-parse HEAD)" "$CORE_PROVIDER" >> "$GITHUB_OUTPUT"
 
