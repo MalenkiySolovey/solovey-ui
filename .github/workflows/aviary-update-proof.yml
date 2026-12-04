@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   linux-fixture:
-    if: github.repository_id == '1267393624' && github.ref == 'refs/heads/codex/aviary-update-proof'
+    if: github.repository_id == '1267393624' && github.repository == 'MalenkiySolovey/solovey-ui' && github.ref == 'refs/heads/codex/aviary-update-proof'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
@@ -85,3 +85,49 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 4
+
+  legacy-package-read:
+    if: github.repository_id == '1267393624' && github.repository == 'AviaryDevs/solovey-ui' && github.ref == 'refs/heads/codex/aviary-update-proof'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      packages: read
+    steps:
+      - name: Read both original image indexes with the Product workflow token
+        env:
+          PACKAGE_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, json, os
+          from urllib.parse import urlencode
+          from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          registry = 'https://ghcr.io'
+          image = 'malenkiysolovey/solovey-ui'
+          client = build_opener(ProxyHandler({}), NoRedirect())
+          credential = base64.b64encode((os.environ['GITHUB_ACTOR'] + ':' + os.environ['PACKAGE_TOKEN']).encode()).decode()
+          query = urlencode({'service': 'ghcr.io', 'scope': f'repository:{image}:pull'})
+          with client.open(Request(f'{registry}/token?{query}', headers={'Authorization': f'Basic {credential}'}), timeout=30) as response:
+              token = json.load(response)['token']
+          assert isinstance(token, str) and token
+          accept = ', '.join(['application/vnd.oci.image.index.v1+json', 'application/vnd.docker.distribution.manifest.list.v2+json'])
+          for tag, sha in {
+              'v2026.5.1': 'b9740bd62bae812b188da701d59a5589be88b55b27f39e1317c4080a999180ab',
+              'v2026.5.1-shtorm-extended': 'feb982237143b02e95d003f9d2fbf28973ec9c346bf2382fd86112fd6ddc7fc9',
+          }.items():
+              digest = f'sha256:{sha}'
+              for ref in (tag, digest):
+                  request = Request(f'{registry}/v2/{image}/manifests/{ref}', headers={
+                      'Authorization': f'Bearer {token}', 'Accept': accept, 'Accept-Encoding': 'identity'})
+                  with client.open(request, timeout=30) as result:
+                      data = result.read(1024 * 1024 + 1)
+                      assert result.status == 200 and result.headers['Docker-Content-Digest'] == digest
+                  assert len(data) <= 1024 * 1024 and hashlib.sha256(data).hexdigest() == sha
+              print(f'{image}:{tag} matches {digest}; authenticated read only')
+          PY
