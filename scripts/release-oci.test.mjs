@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
+import os from 'node:os'
 import test from 'node:test'
 import { releaseOCIIdentity, releaseOCIFlavor } from './release-oci.mjs'
 import { readSourceProjection } from './source-references.mjs'
@@ -14,6 +15,10 @@ const YAML = require('yaml')
 const { product } = readSourceProjection()
 const run = (args, env = {}) => spawnSync(process.execPath, ['scripts/release-oci.mjs', ...args], {
   encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'false', ...env },
+})
+const workflow = YAML.parse(fs.readFileSync('.github/workflows/docker.yml', 'utf8'))
+const runGate = (step, env) => spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run], {
+  encoding: 'utf8', env: { ...process.env, ...env },
 })
 
 test('OCI version and revision bind the exact release and source, including prereleases', () => {
@@ -75,8 +80,54 @@ test('OCI workflow refuses a mismatched repository or image before emitting rele
   }
 })
 
+test('reusable Docker publication accepts the exact tag-resolved SHA on dispatch and tag pushes', t => {
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  const tag = `v${fs.readFileSync('config/identity/version', 'utf8').trim()}`
+  const step = workflow.jobs.build.steps.find(step => step.id === 'source')
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'release-oci-gate-'))
+  const outputPath = path.join(scratch, 'github-output')
+  t.after(() => { fs.rmSync(outputPath, { force: true }); fs.rmdirSync(scratch) })
+  const env = {
+    GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY_ID: '1267393624', GITHUB_REPOSITORY: product.repository,
+    IMAGE_NAME: product.image, GITHUB_OUTPUT: outputPath, CORE_PROVIDER: 'sing-box',
+    RELEASE_TAG_INPUT: tag, GITHUB_EVENT_NAME: 'workflow_dispatch', PREFLIGHT_ONLY: 'false', SOURCE_COMMIT: commit,
+  }
+  const runSource = overrides => {
+    fs.writeFileSync(outputPath, '')
+    const result = runGate(step, { ...env, ...overrides })
+    return { ...result, output: fs.readFileSync(outputPath, 'utf8') }
+  }
+  for (const event of ['workflow_dispatch', 'push']) {
+    const result = runSource({ GITHUB_EVENT_NAME: event })
+    assert.equal(result.status, 0, `${event}: ${result.error ?? result.stderr}`)
+    assert.ok(result.output.split(/\r?\n/).includes(`commit=${commit}`))
+    assert.ok(result.output.split(/\r?\n/).includes(`image=${product.image}`))
+  }
+  for (const sourceCommit of ['', commit.slice(0, -1), '0'.repeat(40)]) {
+    const result = runSource({ SOURCE_COMMIT: sourceCommit })
+    assert.equal(result.status, 1, result.stderr)
+    assert.match(result.stderr, /source_commit must match the exact checked-out commit/)
+    assert.equal(result.output, '')
+  }
+  const preflight = runSource({ PREFLIGHT_ONLY: 'true', SOURCE_COMMIT: '' })
+  assert.equal(preflight.status, 0, preflight.stderr)
+})
+
+test('only the canonical release workflow may call the publishing Docker path', () => {
+  const step = workflow.jobs['publication-authority'].steps[0]
+  const env = { GITHUB_REPOSITORY: product.repository, PREFLIGHT_ONLY: 'false' }
+  for (const ref of ['refs/heads/main', 'refs/tags/v2026.6.1']) {
+    const result = runGate(step, { ...env, GITHUB_WORKFLOW_REF: `${product.repository}/.github/workflows/release.yml@${ref}` })
+    assert.equal(result.status, 0, `${ref}: ${result.error ?? result.stderr}`)
+  }
+  const standalone = { ...env, GITHUB_WORKFLOW_REF: `${product.repository}/.github/workflows/docker.yml@refs/heads/main` }
+  const denied = runGate(step, standalone)
+  assert.equal(denied.status, 1, denied.stderr)
+  assert.match(denied.stderr, /Docker publication belongs to release.yml/)
+  assert.equal(runGate(step, { ...standalone, PREFLIGHT_ONLY: 'true' }).status, 0)
+})
+
 test('both platform producers and the final multiarch index consume the same validated identity', () => {
-  const workflow = YAML.parse(fs.readFileSync('.github/workflows/docker.yml', 'utf8'))
   assert.equal(workflow.env.IMAGE_NAME, 'ghcr.io/${{ github.repository }}')
   const expected = {
     version: '${{ steps.source.outputs.version }}',
