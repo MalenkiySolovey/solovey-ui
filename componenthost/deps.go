@@ -2,10 +2,10 @@ package componenthost
 
 import (
 	"context"
-	"github.com/MalenkiySolovey/solovey-backend/componentroutes"
-	hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
+	"github.com/AviaryDevs/solovey-backend/componentroutes"
+	hostports "github.com/AviaryDevs/solovey-host/componenthost"
 
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-gonic/gin"
 )

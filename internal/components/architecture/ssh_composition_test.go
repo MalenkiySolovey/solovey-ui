@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	sshbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
+	sshbroker "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
 )
 
 // The cross-package guard proves the actual public type boundary. Registry

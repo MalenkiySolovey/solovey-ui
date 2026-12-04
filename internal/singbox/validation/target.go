@@ -4,11 +4,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 
-	panelidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/targetcheck"
+	panelidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/targetcheck"
 )
 
 const MaxTargetConfigBytes = targetcheck.MaxConfigBytes

@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	openwrt "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt"
+	openwrt "github.com/AviaryDevs/solovey-ui/deploy/openwrt"
 )
 
 func TestReadinessSuccessHandsTheSameProcdPIDToPanelExec(t *testing.T) {

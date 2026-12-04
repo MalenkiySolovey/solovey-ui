@@ -1,8 +1,8 @@
 package service
 
 import (
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	servicefailover "github.com/MalenkiySolovey/solovey-ui/service/failover"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	servicefailover "github.com/AviaryDevs/solovey-ui/service/failover"
 )
 
 // FailoverStatusEntries returns the live status of every failover group. It

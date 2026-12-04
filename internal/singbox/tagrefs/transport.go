@@ -3,8 +3,8 @@ package tagrefs
 import (
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
 )
 
 func transportDownloadDetour(options map[string]any) string {

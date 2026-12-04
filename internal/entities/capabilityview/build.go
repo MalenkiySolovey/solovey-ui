@@ -10,8 +10,8 @@ import (
 	"errors"
 	"regexp"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry/facts"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/core/registry/facts"
 )
 
 const (

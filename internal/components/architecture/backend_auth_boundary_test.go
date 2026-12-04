@@ -9,7 +9,7 @@ import (
 func TestBackendSecurityValuesHaveNoStorageOrRuntimeDependency(t *testing.T) {
 	root := moduleRoot(t)
 	allowed := map[string]bool{backendModulePath + "/security": true, backendModulePath + "/audit": true}
-	for name := range goListDependencies(t, root, "github.com/MalenkiySolovey/solovey-host/auditrecord") {
+	for name := range goListDependencies(t, root, "github.com/AviaryDevs/solovey-host/auditrecord") {
 		allowed[name] = true
 	}
 	for _, target := range []string{backendModulePath + "/security", backendModulePath + "/audit"} {
@@ -32,7 +32,7 @@ func TestAuthenticationRoutesHaveNarrowTransitiveOwnerClosure(t *testing.T) {
 	for _, name := range []string{"backend/http/auth", "backend/security", "backend/audit", "backend/security/clientidentity"} {
 		allowed[backendModulePath+"/"+strings.TrimPrefix(name, "backend/")] = true
 	}
-	for _, target := range []string{"github.com/gin-gonic/gin", "github.com/MalenkiySolovey/solovey-host/auditrecord", "github.com/MalenkiySolovey/solovey-host/redact"} {
+	for _, target := range []string{"github.com/gin-gonic/gin", "github.com/AviaryDevs/solovey-host/auditrecord", "github.com/AviaryDevs/solovey-host/redact"} {
 		for name := range goListDependencies(t, root, target) {
 			allowed[name] = true
 		}

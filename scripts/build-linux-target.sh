@@ -85,7 +85,8 @@ if [[ "$core_provider" != 'sing-box' ]]; then
 	provider_args=$(node "$(dirname "${BASH_SOURCE[0]}")/core-provider-build.mjs" go-args --provider "$core_provider")
 	mapfile -t provider_go_args <<< "$provider_args"
 fi
-panel_ldflags="-buildid= -w -s -checklinkname=0 -linkmode external -extldflags '-static' -X github.com/MalenkiySolovey/solovey-ui/config/update.ArtifactPlatform=${platform} -X github.com/MalenkiySolovey/solovey-ui/config/update.ReleaseTrustRootsBase64=${trust_roots}"
+panel_module=$(node "$(dirname "${BASH_SOURCE[0]}")/core-provider-build.mjs" product-module --provider "$core_provider")
+panel_ldflags="-buildid= -w -s -checklinkname=0 -linkmode external -extldflags '-static' -X ${panel_module}/config/update.ArtifactPlatform=${platform} -X ${panel_module}/config/update.ReleaseTrustRootsBase64=${trust_roots}"
 
 mkdir -p "$out"
 panel_name='solovey-ui'

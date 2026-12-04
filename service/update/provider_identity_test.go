@@ -5,10 +5,10 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func TestBrokerProjectionBindsTheCompleteAuthenticatedProviderSource(t *testing.T) {

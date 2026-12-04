@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	subcanonical "github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	subcanonical "github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func TestSourceUserAgentUsesOriginalResourceAndRejectsHeaderInjection(t *testing.T) {

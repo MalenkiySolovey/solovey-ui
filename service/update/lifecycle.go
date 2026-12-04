@@ -12,23 +12,23 @@ import (
 	"sync"
 	"time"
 
-	operationcoordination "github.com/MalenkiySolovey/solovey-backend/operations/coordination"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	configupdate "github.com/MalenkiySolovey/solovey-ui/config/update"
-	"github.com/MalenkiySolovey/solovey-ui/config/versionpolicy"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/database/schema"
-	componentprofile "github.com/MalenkiySolovey/solovey-ui/internal/components/profile"
-	deploymentdomain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/preflight"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	deploymentservice "github.com/MalenkiySolovey/solovey-ui/service/deployment"
+	operationcoordination "github.com/AviaryDevs/solovey-backend/operations/coordination"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	configupdate "github.com/AviaryDevs/solovey-ui/config/update"
+	"github.com/AviaryDevs/solovey-ui/config/versionpolicy"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/database/schema"
+	componentprofile "github.com/AviaryDevs/solovey-ui/internal/components/profile"
+	deploymentdomain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/preflight"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	deploymentservice "github.com/AviaryDevs/solovey-ui/service/deployment"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -55,15 +55,16 @@ const (
 )
 
 var (
-	ErrSigningUnavailable  = errors.New("release signing trust is unavailable")
-	ErrNotNewer            = errors.New("installed version is up to date")
-	ErrProviderUnavailable = errors.New("native update provider is unavailable")
-	ErrRevisionMismatch    = errors.New("update operation revision mismatch")
-	ErrOperationConflict   = errors.New("another update operation is active")
-	ErrReleaseChanged      = errors.New("verified release identity changed")
-	ErrRecoveryRequired    = errors.New("update operation requires recovery")
-	ErrRestartPending      = errors.New("update activation restart is pending")
-	ErrResourcePressure    = errors.New("resource pressure blocks update preparation")
+	ErrSigningUnavailable       = errors.New("release signing trust is unavailable")
+	ErrNotNewer                 = errors.New("installed version is up to date")
+	ErrProviderUnavailable      = errors.New("native update provider is unavailable")
+	ErrRevisionMismatch         = errors.New("update operation revision mismatch")
+	ErrOperationConflict        = errors.New("another update operation is active")
+	ErrReleaseChanged           = errors.New("verified release identity changed")
+	ErrRecoveryRequired         = errors.New("update operation requires recovery")
+	ErrRestartPending           = errors.New("update activation restart is pending")
+	ErrResourcePressure         = errors.New("resource pressure blocks update preparation")
+	errActivationOutcomePending = errors.New("update activation outcome awaits broker reconciliation")
 )
 
 const activationHealthDeadline = updatebroker.ProviderActivationHealthDeadline
@@ -199,14 +200,6 @@ const (
 	updateHistoryLogicalBytes  = 8 << 20
 )
 
-// databaseRollbackCoordinator is deliberately optional and owner-local. A
-// self-managed broker is the only provider that can install the exact logical
-// SQLite snapshot; the lifecycle coordinates the durable rebind around it.
-type databaseRollbackCoordinator interface {
-	CompleteDatabaseRollback(context.Context) error
-	AbortDatabaseRollback() error
-}
-
 type PreflightResult struct {
 	RollbackAvailable bool
 	BackupRef         string
@@ -267,6 +260,8 @@ type LifecycleManager struct {
 	configuration    CoreConfigurationOwner
 	maintenance      providerDatabaseMaintenance
 	beginMaintenance func(context.Context) (providerDatabaseMaintenance, error)
+	retryActivation  bool
+	retryRollback    bool
 }
 
 var lifecycleShared = newSharedLifecycle()
@@ -275,16 +270,7 @@ func SharedLifecycle() *LifecycleManager { return lifecycleShared }
 
 func newSharedLifecycle() *LifecycleManager {
 	trust, _ := configupdate.ReleaseTrustStore()
-	sources := map[release.Channel]release.Source{
-		release.ChannelMain: {ID: "solovey-production-main", Origin: "https://github.com",
-			ManifestPath:       "/MalenkiySolovey/solovey-ui/releases/download/channel-main/solovey-ui-release.json",
-			ExpectedProvenance: "github-actions",
-			RedirectOrigins:    []string{"https://release-assets.githubusercontent.com"}},
-		release.ChannelBeta: {ID: "solovey-production-beta", Origin: "https://github.com",
-			ManifestPath:       "/MalenkiySolovey/solovey-ui/releases/download/channel-beta/solovey-ui-release.json",
-			ExpectedProvenance: "github-actions",
-			RedirectOrigins:    []string{"https://release-assets.githubusercontent.com"}},
-	}
+	sources := release.ProductionSources()
 	fetcher := release.Fetcher{}
 	brokerProvider := NewBrokerProvider(nil, fetcher, sources[release.ChannelMain])
 	brokerProvider.Sources = sources
@@ -689,11 +675,20 @@ func (m *LifecycleManager) activateLocked(ctx context.Context, request RevisionR
 	if err != nil {
 		return operation, err
 	}
-	if err := m.provider.Activate(ctx, operation); err != nil {
-		return m.rollbackAfterFailure(ctx, operation, "update_activation_failed", err)
+	activationErr := m.provider.Activate(ctx, operation)
+	if errors.Is(activationErr, errActivationOutcomePending) {
+		// The durable ACTIVATING row is the only authority here. The prior
+		// process may already have lost broker admission; do not mutate again.
+		m.retryActivation = true
+		return operation, nil
 	}
+	restartPending := errors.Is(activationErr, ErrRestartPending)
+	if activationErr != nil && !restartPending {
+		return m.rollbackAfterFailure(ctx, operation, "update_activation_failed", activationErr)
+	}
+	m.retryActivation = true
 	operation, err = m.advance(ctx, operation, StateVerifyingActive, "active_release_verifying", "")
-	if err != nil {
+	if err != nil || restartPending {
 		return operation, err
 	}
 	verified, verifyErr := m.provider.VerifyActive(ctx, operation)
@@ -708,6 +703,7 @@ func (m *LifecycleManager) activateLocked(ctx context.Context, request RevisionR
 	}
 	applied, err := m.advance(ctx, operation, StateApplied, "update_applied", "")
 	if err == nil {
+		m.retryActivation = false
 		err = m.cleanupTerminal(ctx, applied)
 	}
 	return applied, err
@@ -862,6 +858,7 @@ func (m *LifecycleManager) reconcileStartupLocked(ctx context.Context) error {
 	}
 	operation, err := m.repo.active(ctx)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
+		m.retryActivation = false
 		return nil
 	}
 	if err != nil {
@@ -877,12 +874,31 @@ func (m *LifecycleManager) reconcileStartupLocked(ctx context.Context) error {
 		}
 		return ErrRecoveryRequired
 	}
+	m.retryActivation = activationInProgress(operation)
 	state, reconcileErr := m.provider.Reconcile(ctx, operation)
+	if m.retryActivation && errors.Is(reconcileErr, errActivationOutcomePending) {
+		started, err := m.repo.phaseStartedAt(ctx, operation, StateActivating)
+		if err != nil {
+			return err
+		}
+		if m.now().Sub(time.Unix(started, 0)) < activationHealthDeadline {
+			return nil
+		}
+		// No generation was proven current. The health deadline must not
+		// turn an unconfirmed activation into authority for rollback.
+		_, err = m.advance(ctx, operation, StateRecoveryRequired, "startup_reconciliation_ambiguous", "update_activation_outcome_unconfirmed")
+		if err != nil {
+			return err
+		}
+		m.retryActivation = false
+		return ErrRecoveryRequired
+	}
 	if reconcileErr != nil || state == StateRecoveryRequired || state == StateUnknown {
 		_, updateErr := m.advance(ctx, operation, StateRecoveryRequired, "startup_reconciliation_ambiguous", "update_reconciliation_ambiguous")
 		if updateErr != nil {
 			return updateErr
 		}
+		m.retryActivation = false
 		return ErrRecoveryRequired
 	}
 	if state == StateVerifyingActive {
@@ -936,6 +952,9 @@ func (m *LifecycleManager) reconcileStartupLocked(ctx context.Context) error {
 		}
 	}
 	operation, err = m.advance(ctx, operation, state, "startup_reconciled", "")
+	if err == nil {
+		m.retryActivation = false
+	}
 	if err == nil && state == StateApplied {
 		err = m.cleanupTerminal(ctx, operation)
 	}
@@ -946,6 +965,10 @@ func (m *LifecycleManager) reconcileStartupLocked(ctx context.Context) error {
 		m.endProviderMaintenance()
 	}
 	return err
+}
+
+func activationInProgress(operation model.UpdateOperation) bool {
+	return State(operation.State) == StateActivating || State(operation.State) == StateVerifyingActive
 }
 
 type ErrHealthCheckFailed struct{ ReasonCodes []string }
@@ -1082,6 +1105,7 @@ func (m *LifecycleManager) rollbackAfterFailure(ctx context.Context, operation m
 }
 
 func (m *LifecycleManager) performRollback(ctx context.Context, operation model.UpdateOperation, reason string) (model.UpdateOperation, error) {
+	m.retryRollback = false
 	if !rollbackAllowedFrom(State(operation.State)) {
 		return operation, ErrRevisionMismatch
 	}
@@ -1091,6 +1115,7 @@ func (m *LifecycleManager) performRollback(ctx context.Context, operation model.
 		if err != nil {
 			return operation, err
 		}
+		m.retryActivation = false
 	} else {
 		started, startedErr := m.repo.phaseStartedAt(ctx, operation, StateRollingBack)
 		if startedErr != nil {
@@ -1103,48 +1128,26 @@ func (m *LifecycleManager) performRollback(ctx context.Context, operation model.
 			}
 			return recovery, ErrRecoveryRequired
 		}
+		reason = operation.ReasonCode
 		operation, err = m.advance(ctx, operation, StateRollingBack, "update_rollback_runtime_probe", reason)
 		if err != nil {
 			return operation, err
 		}
 	}
 	verified, rollbackErr := m.provider.Rollback(ctx, operation)
+	if errors.Is(rollbackErr, errRollbackBrokerReplyPending) {
+		m.retryRollback = true
+		return operation, nil
+	}
 	if errors.Is(rollbackErr, ErrRestartPending) {
 		return operation, nil
 	}
 	if rollbackErr != nil || !verified {
-		if coordinator, ok := m.provider.(databaseRollbackCoordinator); ok {
-			_ = coordinator.AbortDatabaseRollback()
-		}
 		recovery, updateErr := m.advance(ctx, operation, StateRecoveryRequired, "update_rollback_ambiguous", "update_rollback_ambiguous")
 		if updateErr != nil {
 			return recovery, updateErr
 		}
 		return recovery, ErrRecoveryRequired
-	}
-	if coordinator, ok := m.provider.(databaseRollbackCoordinator); ok && pendingDatabaseRollback(m.provider) {
-		databaseCtx := ctx
-		if owner, ok := m.provider.(interface {
-			DatabaseRollbackContext(context.Context) context.Context
-		}); ok {
-			databaseCtx = owner.DatabaseRollbackContext(ctx)
-		}
-		operation, err = m.repo.rebindRestoredRollback(databaseCtx, operation, reason)
-		if err != nil {
-			_ = coordinator.AbortDatabaseRollback()
-			recovery, updateErr := m.repo.markRollbackRecovery(ctx, operation, "update_rollback_rebind_failed")
-			if updateErr != nil {
-				return recovery, updateErr
-			}
-			return recovery, ErrRecoveryRequired
-		}
-		if err := coordinator.CompleteDatabaseRollback(ctx); err != nil {
-			return operation, err
-		}
-		if err := m.cleanupTerminal(ctx, operation); err != nil {
-			return operation, err
-		}
-		return operation, nil
 	}
 	operation.RollbackAvailable = false
 	rolledBack, err := m.advance(ctx, operation, StateRolledBack, "update_rolled_back", reason)
@@ -1403,39 +1406,19 @@ func (r Repository) rebindRestoredRollback(ctx context.Context, operation model.
 		if !rebound.RestoredUntrusted || rebound.OperationID != operation.OperationID || rebound.Sequence != operation.Sequence ||
 			rebound.ReleaseID != operation.ReleaseID || rebound.ManifestDigest != operation.ManifestDigest || rebound.ArtifactSetDigest != operation.ArtifactSetDigest ||
 			rebound.DeploymentRevision != operation.DeploymentRevision || rebound.MigrationSetDigest != operation.MigrationSetDigest ||
-			rebound.BinaryProfile != operation.BinaryProfile || rebound.Channel != operation.Channel || !validPersistedOperation(rebound) {
+			rebound.BinaryProfile != operation.BinaryProfile || rebound.Channel != operation.Channel || !validPersistedOperation(rebound) ||
+			State(operation.State) != StateRollingBack || rebound.Revision >= operation.Revision || operation.Revision == ^uint64(0) {
 			return ErrRecoveryRequired
 		}
-		rebound.State, rebound.ReasonCode, rebound.Revision, rebound.UpdatedAt = string(StateRolledBack), reason, rebound.Revision+1, operation.UpdatedAt
+		rebound.State, rebound.ReasonCode, rebound.Revision, rebound.UpdatedAt = string(StateRolledBack), reason, operation.Revision+1, operation.UpdatedAt
 		rebound.RestoredUntrusted, rebound.RollbackAvailable, rebound.BackupRef = false, false, ""
-		rebound.CleanupPending, rebound.CleanupReason = false, ""
+		rebound.CleanupPending, rebound.CleanupReason = true, "terminal_cleanup_pending"
 		if err := tx.Save(&rebound).Error; err != nil {
 			return err
 		}
 		return tx.Create(journalFor(rebound, "update_rolled_back", reason)).Error
 	})
 	return rebound, err
-}
-
-func (r Repository) markRollbackRecovery(ctx context.Context, operation model.UpdateOperation, reason string) (model.UpdateOperation, error) {
-	db, err := r.db(ctx)
-	if err != nil {
-		return operation, err
-	}
-	var recovery model.UpdateOperation
-	err = db.Transaction(func(tx *gorm.DB) error {
-		if err := tx.First(&recovery, "operation_id = ?", operation.OperationID).Error; err != nil {
-			return err
-		}
-		recovery.State, recovery.ReasonCode, recovery.Revision, recovery.UpdatedAt = string(StateRecoveryRequired), reason, recovery.Revision+1, operation.UpdatedAt
-		recovery.RestoredUntrusted, recovery.RollbackAvailable, recovery.BackupRef = false, false, ""
-		recovery.CleanupPending, recovery.CleanupReason = false, ""
-		if err := tx.Save(&recovery).Error; err != nil {
-			return err
-		}
-		return tx.Create(journalFor(recovery, "update_rollback_recovery_required", reason)).Error
-	})
-	return recovery, err
 }
 
 func (r Repository) cleanupDebt(ctx context.Context) (model.UpdateOperation, error) {

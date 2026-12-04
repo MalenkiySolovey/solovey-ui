@@ -3,7 +3,7 @@ package deployment
 import (
 	"context"
 
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
 )
 
 func init() {

@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 // Execute all actual production registrars, using the existing child-chroot

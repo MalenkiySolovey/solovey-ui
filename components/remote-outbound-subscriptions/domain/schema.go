@@ -5,7 +5,7 @@ package remote
 import (
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/sqliteident"
+	"github.com/AviaryDevs/solovey-backend/storage/sqliteident"
 
 	"gorm.io/gorm"
 )

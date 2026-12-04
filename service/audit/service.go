@@ -3,9 +3,9 @@ package audit
 
 import (
 	"context"
-	canonical "github.com/MalenkiySolovey/solovey-backend/audit/store"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	canonical "github.com/AviaryDevs/solovey-backend/audit/store"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 	"time"
 )

@@ -1,8 +1,8 @@
 package uri
 
 import (
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
 	"net/url"
 	"strings"
 )

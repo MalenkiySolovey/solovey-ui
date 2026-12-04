@@ -5,8 +5,8 @@ package saveeligibility
 import (
 	"fmt"
 
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/saveidentity"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/saveidentity"
 	"gorm.io/gorm"
 )
 

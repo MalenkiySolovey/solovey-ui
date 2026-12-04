@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 // Windows ZIPs are a distribution container, never an installed Update format.

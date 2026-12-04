@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	neutralfallback "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
+	neutralfallback "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
 	"gorm.io/gorm"
 )
 

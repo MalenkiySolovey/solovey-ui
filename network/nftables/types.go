@@ -1,7 +1,7 @@
 // Package nftables implements the closed local network platform adapter.
 package nftables
 
-import canonical "github.com/MalenkiySolovey/solovey-host/network/nftcontract"
+import canonical "github.com/AviaryDevs/solovey-host/network/nftcontract"
 
 import "bytes"
 

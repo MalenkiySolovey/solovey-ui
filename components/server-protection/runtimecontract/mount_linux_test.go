@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/mountevidence"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/mountevidence"
 )
 
 func TestRuntimeMountProofAcceptsDirectVolatileRoot(t *testing.T) {

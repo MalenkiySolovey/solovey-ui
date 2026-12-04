@@ -18,8 +18,8 @@ import (
 	"strconv"
 	"strings"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 	"golang.org/x/sys/unix"
 )
 

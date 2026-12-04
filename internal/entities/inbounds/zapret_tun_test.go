@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 )
 
 func TestZapretTUNRequestsFullCoreRestart(t *testing.T) {

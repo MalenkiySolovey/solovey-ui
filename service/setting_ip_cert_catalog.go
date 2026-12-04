@@ -1,6 +1,6 @@
 package service
 
-import settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
+import settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
 
 const (
 	settingKeyIpCertEnabled             = settingcatalog.IPCertEnabledKey

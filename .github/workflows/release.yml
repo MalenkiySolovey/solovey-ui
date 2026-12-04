@@ -24,7 +24,7 @@ on:
         default: ""
         type: string
       renew_main:
-        description: "Re-sign only the existing channel-main envelope for the published stable tag; no version publication"
+        description: "Re-sign only the current main-channel envelope for the published stable tag; no version publication"
         required: false
         default: false
         type: boolean
@@ -66,7 +66,7 @@ jobs:
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REPOSITORY" != MalenkiySolovey/solovey-ui || "$GITHUB_REF" != refs/heads/main ||
+          if [[ "$GITHUB_REPOSITORY_ID" != 1267393624 || "$GITHUB_REF" != refs/heads/main ||
                 "$PREFLIGHT_ONLY" != false || -n "$SOURCE_COMMIT" || -n "$RESUME_RUN_ID" ]]; then
             echo 'Renewal requires canonical main, preflight_only=false and no source or resume override' >&2
             exit 1
@@ -428,7 +428,7 @@ jobs:
         run: |
           set -euo pipefail
           go list -tags minimal -deps main.go > "$RUNNER_TEMP/official-core-deps.txt"
-          if grep -E '^github\.com/MalenkiySolovey/(solovey-component-|solovey-ui/(components|api/remotesub|paidsub|api/telegram|service/remote_outbound|internal/subscriptions/remote|cronjob/jobs/notifications))' "$RUNNER_TEMP/official-core-deps.txt"; then
+          if grep -E '^github\.com/AviaryDevs/(solovey-component-|solovey-ui/(components|api/remotesub|paidsub|api/telegram|service/remote_outbound|internal/subscriptions/remote|cronjob/jobs/notifications))' "$RUNNER_TEMP/official-core-deps.txt"; then
             echo "minimal app depends on optional backend packages" >&2
             exit 1
           fi
@@ -1050,7 +1050,7 @@ jobs:
           ref: ${{ github.sha }}
       - name: Retain publication execution gates
         run: |
-          cp scripts/release-publish-gate.mjs scripts/release-openwrt.mjs scripts/release-candidate.mjs "$RUNNER_TEMP/"
+          cp scripts/release-publish-gate.mjs scripts/release-openwrt.mjs scripts/release-candidate.mjs scripts/release-channel-route.mjs "$RUNNER_TEMP/"
           cp .github/RELEASE_OPENWRT_ASSETS.md "$RUNNER_TEMP/RELEASE_OPENWRT_ASSETS.md"
       - name: Check out release notes
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -1128,7 +1128,16 @@ jobs:
 
       - name: Resolve immutable release notes
         id: notes
+        env:
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
         run: |
+          set -euo pipefail
+          channel=main
+          [[ "$RELEASE_TAG_INPUT" != *-* ]] || channel=beta
+          args=("$channel" "$PWD")
+          [[ -z "$RESUME_RUN_ID" ]] || args+=(--historical-recovery)
+          channel_tag="$(node "$RUNNER_TEMP/release-channel-route.mjs" "${args[@]}")"
+          printf 'channel=%s\nchannel_tag=%s\n' "$channel" "$channel_tag" >> "$GITHUB_OUTPUT"
           NOTES_FILE=".github/RELEASE_NOTES_${RELEASE_TAG_INPUT}.md"
           : > "$RUNNER_TEMP/release-notes.md"
           if [ -f "$NOTES_FILE" ]; then cat "$NOTES_FILE" >> "$RUNNER_TEMP/release-notes.md"; fi
@@ -1166,11 +1175,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PRODUCT_COMMIT: ${{ needs.release-preflight.outputs.product-commit }}
+          CHANNEL: ${{ steps.notes.outputs.channel }}
+          CHANNEL_TAG: ${{ steps.notes.outputs.channel_tag }}
         run: |
           set -euo pipefail
-          CHANNEL=main
-          [[ "$RELEASE_TAG_INPUT" == *-* ]] && CHANNEL=beta
-          CHANNEL_TAG="channel-${CHANNEL}"
           if ! gh release view "$CHANNEL_TAG" >/dev/null 2>&1; then
             CREATE_ARGS=(--target "$PRODUCT_COMMIT" --latest=false --title "Solovey UI ${CHANNEL} signed channel" --notes "Signed, expiring Solovey UI ${CHANNEL} release-set pointer. Artifact trust is established only by solovey-ui-release.json.")
             [ "$CHANNEL" = beta ] && CREATE_ARGS+=(--prerelease)

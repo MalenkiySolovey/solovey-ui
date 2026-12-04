@@ -10,7 +10,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
 )
 
 func NamespaceKey(name string) string {

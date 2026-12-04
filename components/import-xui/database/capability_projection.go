@@ -5,10 +5,10 @@ package importxui
 import (
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/mapping"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/saveeligibility"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-component-import-xui/mapping"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/saveeligibility"
 )
 
 // Target facts are deployment-injected trusted data, never submitted plan data.

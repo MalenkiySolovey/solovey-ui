@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbschema "github.com/MalenkiySolovey/solovey-ui/database/schema"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbschema "github.com/AviaryDevs/solovey-ui/database/schema"
 
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"

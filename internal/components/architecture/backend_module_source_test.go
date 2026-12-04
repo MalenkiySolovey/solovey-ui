@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const backendModulePath = "github.com/MalenkiySolovey/solovey-backend"
+const backendModulePath = "github.com/AviaryDevs/solovey-backend"
 
 func backendSourcePath(t *testing.T, relative string) string {
 	t.Helper()

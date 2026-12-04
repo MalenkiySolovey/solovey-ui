@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"

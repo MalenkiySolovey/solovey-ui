@@ -7,7 +7,7 @@ import (
 	"errors"
 	"strings"
 
-	processevidence "github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	processevidence "github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 )
 
 type systemdSupervisionAttestor struct {

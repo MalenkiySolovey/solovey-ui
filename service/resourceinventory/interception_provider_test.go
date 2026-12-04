@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	hostsurface "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	hostsurface "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 )
 
 func TestCoreInterceptionProviderFactsAndDurableAuthority(t *testing.T) {

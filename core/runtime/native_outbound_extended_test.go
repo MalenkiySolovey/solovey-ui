@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/credentials"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/credentials"
 )
 
 // Exercise the production registry and Scope rather than constructing a

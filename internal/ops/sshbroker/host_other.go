@@ -5,7 +5,7 @@ package sshbroker
 import (
 	"errors"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func RegisterHandlers(*broker.Registry, Composition, broker.CompletedMutationAuthority) error {

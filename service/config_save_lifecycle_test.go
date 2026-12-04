@@ -6,8 +6,8 @@ import (
 	"testing"
 	"unsafe"
 
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 )
 
 type recordingConfigCoreLifecycle struct {

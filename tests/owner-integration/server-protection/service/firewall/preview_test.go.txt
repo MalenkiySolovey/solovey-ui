@@ -1,14 +1,14 @@
 package firewall
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
 
-import protectiondata "github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+import protectiondata "github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 
 import (
 	"strings"
 	"testing"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 func TestPreviewIsDeterministicAndNonEnforcing(t *testing.T) {

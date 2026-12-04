@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 // Release-consumer reproducer only: unchanged canonical signed v2 fixture,

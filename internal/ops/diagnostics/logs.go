@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 const (

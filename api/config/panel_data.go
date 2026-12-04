@@ -2,12 +2,12 @@ package config
 
 import (
 	"encoding/json"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
 
-	"github.com/MalenkiySolovey/solovey-backend/componentroutes"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	inbounddrafts "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/drafts"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/componentroutes"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	inbounddrafts "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/drafts"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/sync/errgroup"
 )

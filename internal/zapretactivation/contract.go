@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-host/network/intent"
+	"github.com/AviaryDevs/solovey-host/network/intent"
 )
 
 const (

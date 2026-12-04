@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	opsdiagnostics "github.com/MalenkiySolovey/solovey-ui/internal/ops/diagnostics"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	opsdiagnostics "github.com/AviaryDevs/solovey-ui/internal/ops/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/logger"
 )
 
 func TestSummarizeDiagnosticChecks(t *testing.T) {

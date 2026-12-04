@@ -1,6 +1,6 @@
 package firewall
 
-import protectiondata "github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+import protectiondata "github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 
 import (
 	"context"
@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
-	sptest "github.com/MalenkiySolovey/solovey-ui/testsupport/serverprotection"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
+	sptest "github.com/AviaryDevs/solovey-ui/testsupport/serverprotection"
 )
 
 // memoryOperationStore keeps the normal state-machine proof free

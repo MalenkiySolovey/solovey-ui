@@ -7,10 +7,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 // Compact field names follow the stable S-UI-X v1.1.1 Sudoku client adapter

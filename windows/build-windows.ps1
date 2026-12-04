@@ -82,7 +82,7 @@ try {
         $roots = (Get-Content -LiteralPath $TrustRootsFile -Raw).Trim()
         $decoded = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($roots)) | ConvertFrom-Json
         if (@($decoded).Count -lt 1 -or @($decoded).Count -gt 8) { throw 'Trust roots must contain one to eight public roots' }
-        $ldflags += " -X github.com/MalenkiySolovey/solovey-ui/config/update.ReleaseTrustRootsBase64=$roots"
+        $ldflags += " -X $($plan.productModule)/config/update.ReleaseTrustRootsBase64=$roots"
     }
     if ($PackageDirectory) { New-Item -ItemType Directory -Path $PackageDirectory | Out-Null }
     $buildArguments = @('build') + @($plan.goArgs) + @('-trimpath', '-buildvcs=false', '-ldflags', $ldflags, '-tags', $plan.tags, '-o', $OutputPath, 'main.go')

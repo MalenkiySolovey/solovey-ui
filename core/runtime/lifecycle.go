@@ -4,12 +4,12 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
 
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing/service"

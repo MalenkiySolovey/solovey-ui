@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
 	mDNS "github.com/miekg/dns"
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/option"

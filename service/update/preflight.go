@@ -3,8 +3,8 @@ package update
 import (
 	"context"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/preflight"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/preflight"
 )
 
 type PlatformPreflightError struct{ Report preflight.Report }

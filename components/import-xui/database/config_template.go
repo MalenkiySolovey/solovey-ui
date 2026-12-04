@@ -6,7 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func secureClientConfig(email string) (map[string]map[string]any, error) {

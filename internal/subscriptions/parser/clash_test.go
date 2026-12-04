@@ -3,7 +3,7 @@ package parser
 import (
 	"testing"
 
-	subcanonical "github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	subcanonical "github.com/AviaryDevs/solovey-host/subscriptions/canonical"
 )
 
 func TestParseClashOutboundsMapsProxyFields(t *testing.T) {

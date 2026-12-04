@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
 )
 
 // panelHealthChecker is deliberately in-process: it confirms the configured

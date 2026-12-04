@@ -8,19 +8,19 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/MalenkiySolovey/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-backend/actions"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/restorestate"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbbackup "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	"github.com/MalenkiySolovey/solovey-ui/database/migration"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	datalifecycle "github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
+	"github.com/AviaryDevs/solovey-backend/storage/restorestate"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbbackup "github.com/AviaryDevs/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/database/migration"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	datalifecycle "github.com/AviaryDevs/solovey-ui/service/datalifecycle"
 )
 
 const (

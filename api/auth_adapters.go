@@ -3,10 +3,10 @@ package api
 import (
 	"context"
 
-	authhttp "github.com/MalenkiySolovey/solovey-backend/http/auth"
-	panelsecurity "github.com/MalenkiySolovey/solovey-backend/security"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	authhttp "github.com/AviaryDevs/solovey-backend/http/auth"
+	panelsecurity "github.com/AviaryDevs/solovey-backend/security"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 // administratorCommands projects committed account/token results for HTTP. Each

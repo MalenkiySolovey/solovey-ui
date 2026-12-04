@@ -4,7 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"github.com/gofrs/uuid/v5"
 	"gorm.io/gorm"
 )

@@ -5,9 +5,9 @@ import (
 	"net/url"
 	"strings"
 
-	subexternal "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/external"
-	uricodec "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	subexternal "github.com/AviaryDevs/solovey-ui/internal/subscriptions/external"
+	uricodec "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 type Link struct {

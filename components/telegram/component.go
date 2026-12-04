@@ -8,17 +8,17 @@ import (
 	"strings"
 	"sync"
 
-	canonical "github.com/MalenkiySolovey/solovey-component-telegram"
-	hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	telegramhttp "github.com/MalenkiySolovey/solovey-ui/components/telegram/api"
-	telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
-	"github.com/MalenkiySolovey/solovey-ui/components/telegram/jobs"
-	telegramservice "github.com/MalenkiySolovey/solovey-ui/components/telegram/service"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/diagnostics"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	canonical "github.com/AviaryDevs/solovey-component-telegram"
+	hostports "github.com/AviaryDevs/solovey-host/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	telegramhttp "github.com/AviaryDevs/solovey-ui/components/telegram/api"
+	telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
+	"github.com/AviaryDevs/solovey-ui/components/telegram/jobs"
+	telegramservice "github.com/AviaryDevs/solovey-ui/components/telegram/service"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/diagnostics"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 var telegramManifest = canonical.Manifest()

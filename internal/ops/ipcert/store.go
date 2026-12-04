@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func ManagedCertDir() string {

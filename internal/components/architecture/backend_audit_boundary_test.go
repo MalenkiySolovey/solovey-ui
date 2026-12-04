@@ -9,7 +9,7 @@ import (
 func TestBackendAuditUsesCanonicalHostRedactionAndPanelStorage(t *testing.T) {
 	root := moduleRoot(t)
 	allowed := map[string]bool{backendModulePath + "/audit": true, backendModulePath + "/audit/record": true, backendModulePath + "/audit/store": true}
-	for _, target := range []string{backendModulePath + "/storage/model", backendModulePath + "/storage/sqlite", "github.com/MalenkiySolovey/solovey-host/auditrecord", "github.com/MalenkiySolovey/solovey-host/redact", "gorm.io/gorm"} {
+	for _, target := range []string{backendModulePath + "/storage/model", backendModulePath + "/storage/sqlite", "github.com/AviaryDevs/solovey-host/auditrecord", "github.com/AviaryDevs/solovey-host/redact", "gorm.io/gorm"} {
 		for name := range goListDependencies(t, root, target) {
 			allowed[name] = true
 		}

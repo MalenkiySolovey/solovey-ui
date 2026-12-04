@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	openwrt "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt"
+	openwrt "github.com/AviaryDevs/solovey-ui/deploy/openwrt"
 )
 
 func main() {

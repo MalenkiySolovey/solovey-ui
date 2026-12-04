@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 func TestReleaseIdentityRecomputesTheSignedArtifactSetDigest(t *testing.T) {

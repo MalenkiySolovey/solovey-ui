@@ -5,12 +5,12 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"gorm.io/gorm"
 )
 

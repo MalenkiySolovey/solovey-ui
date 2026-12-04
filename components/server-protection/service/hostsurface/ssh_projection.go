@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	hostresources "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	hostresources "github.com/AviaryDevs/solovey-host/componenthost/resources"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 type SSHListenerProjection struct {

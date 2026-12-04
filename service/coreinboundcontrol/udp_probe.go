@@ -12,9 +12,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 	"github.com/sagernet/sing-box/option"
 	shadowsocks "github.com/sagernet/sing-shadowsocks2"
 	M "github.com/sagernet/sing/common/metadata"

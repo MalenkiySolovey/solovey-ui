@@ -3,7 +3,7 @@ package fallbacktargets
 import (
 	"context"
 	"errors"
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/fallbacktargets"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/fallbacktargets"
 	"sort"
 	"strings"
 	"sync"

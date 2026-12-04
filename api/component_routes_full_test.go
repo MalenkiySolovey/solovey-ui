@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
 )
 
 func prepareComponentRouteMetadata(t *testing.T) {

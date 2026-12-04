@@ -3,10 +3,10 @@ package lifecycle
 import (
 	"context"
 	"errors"
-	hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
+	hostports "github.com/AviaryDevs/solovey-host/componenthost"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 type portOwner struct {

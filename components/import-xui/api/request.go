@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/http/ratelimit"
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
-	dbimport "github.com/MalenkiySolovey/solovey-ui/components/import-xui/database"
-	"github.com/MalenkiySolovey/solovey-ui/internal/httpconn"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/http/ratelimit"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
+	dbimport "github.com/AviaryDevs/solovey-ui/components/import-xui/database"
+	"github.com/AviaryDevs/solovey-ui/internal/httpconn"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-gonic/gin"
 )

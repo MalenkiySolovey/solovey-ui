@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 const systemdObservationProperties = "LoadState,ActiveState,SubState,UnitFileState,NeedDaemonReload,User,Group,FragmentPath,DropInPaths,CapabilityBoundingSet,AmbientCapabilities,NoNewPrivileges,PrivateTmp,PrivateDevices,ProtectSystem,ProtectHome,ProtectKernelTunables,ProtectKernelModules,ProtectKernelLogs,ProtectControlGroups,ProtectClock,ProtectHostname,RestrictAddressFamilies,RestrictNamespaces,RestrictRealtime,RestrictSUIDSGID,LockPersonality,MemoryDenyWriteExecute,SystemCallArchitectures,UMask,ReadWritePaths,ReadOnlyPaths,RuntimeDirectory,StateDirectory,CacheDirectory,LogsDirectory,LimitNOFILE,TasksMax,MemoryHigh,MemoryMax,CPUQuotaPerSecUSec,TimeoutStartUSec,TimeoutStopUSec,Restart,RestartUSec,WatchdogUSec"

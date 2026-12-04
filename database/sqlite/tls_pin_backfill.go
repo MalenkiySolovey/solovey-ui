@@ -1,8 +1,8 @@
 package sqlite
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 
 	"gorm.io/gorm"
 )

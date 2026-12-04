@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
 	"golang.org/x/sys/unix"
 )
 

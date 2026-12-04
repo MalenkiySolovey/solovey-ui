@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	dbimport "github.com/MalenkiySolovey/solovey-ui/components/import-xui/database"
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	dbimport "github.com/AviaryDevs/solovey-ui/components/import-xui/database"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 
 	"github.com/gin-gonic/gin"
 )

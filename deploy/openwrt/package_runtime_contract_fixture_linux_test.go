@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/testsupport/openwrtpackage"
+	"github.com/AviaryDevs/solovey-ui/testsupport/openwrtpackage"
 )
 
 // These helpers run as subprocesses of the full package-hook fixture. The

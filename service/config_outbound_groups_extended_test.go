@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 )
 
 func TestNativeOutboundGroupsKeepMemberOwners(t *testing.T) {

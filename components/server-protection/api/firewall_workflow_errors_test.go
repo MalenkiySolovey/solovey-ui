@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	protectionfirewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	networkplan "github.com/MalenkiySolovey/solovey-ui/network/planner"
+	protectionfirewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	networkplan "github.com/AviaryDevs/solovey-ui/network/planner"
 	"github.com/gin-gonic/gin"
 )
 

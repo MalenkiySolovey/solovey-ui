@@ -6,12 +6,12 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/backup"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/backup"
 	"os"
 	"sort"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
 	"gorm.io/gorm"
 )
 

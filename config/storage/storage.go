@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/MalenkiySolovey/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/config/identity"
 )
 
 func GetDBFolderPath() string {

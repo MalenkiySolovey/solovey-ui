@@ -4,14 +4,14 @@ import (
 	"encoding/json"
 	"fmt"
 
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/ssmcache"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/ssmcache"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
 )
 
 // OwnerOptionsFindings orders owner facts, without interpreting their fields.

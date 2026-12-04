@@ -9,13 +9,13 @@ import (
 	"testing"
 	"time"
 
-	neutral "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostref"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/components/fallback-html/authority"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
-	fallbackservice "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
+	neutral "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostref"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/components/fallback-html/authority"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
+	fallbackservice "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
 )
 
 func TestTargetObservationRejectsForeignStaleAndMissingAuthority(t *testing.T) {

@@ -12,10 +12,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
-	subformats "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/formats"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
+	subformats "github.com/AviaryDevs/solovey-ui/internal/subscriptions/formats"
 )
 
 //go:embed testdata/accepted-1.13-http/*.json

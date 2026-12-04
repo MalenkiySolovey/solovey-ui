@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { readSourceProjection } from './source-references.mjs'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
 const engineModule='github.com/sagernet/sing-box'
@@ -46,13 +47,20 @@ export function resolveBuildPlan({provider,baseTags='',repoRoot=root}={}) {
   if(tags.includes('shtorm_extended') && !flavor.buildTags.includes('shtorm_extended')) {
     throw Error('Native ABI tag contradicts the selected provider')
   }
+  const {core,modules}=readSourceProjection(repoRoot)
+  const expected=core[provider==='sing-box' ? 'official-core' : 'extended-core']
+  if(expected.module!==engineModule || source.upstreamRepository!==expected.upstream ||
+    source.sourceRepository!==expected.web || source.module!==expected.fetchModule) {
+    throw Error('Provider source addresses differ from the pinned projection')
+  }
   const modPath=path.join(repoRoot,flavor.modFile)
   const mod=JSON.parse(execFileSync('go',['mod','edit','-json',modPath],{cwd:repoRoot,encoding:'utf8',windowsHide:true}))
+  if (mod.Module?.Path !== modules.product) throw Error('Product Go module differs from the pinned projection')
   const sums=fs.readFileSync(modPath.replace(/\.mod$/,'.sum'),'utf8')
   verifySourcePin(source,mod,sums)
   return {
     schema:'solovey.core-provider-build/v1',
-    provider,modFile:flavor.modFile,source,
+    provider,modFile:flavor.modFile,source,productModule:modules.product,
     tags:[...new Set([...tags,...flavor.buildTags])].join(','),
     goArgs:['-mod=readonly',...(flavor.modFile==='go.mod' ? [] : [`-modfile=${flavor.modFile}`])],
   }
@@ -62,7 +70,7 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
   try {
     const args=process.argv.slice(2)
     const command=args.shift() ?? 'plan'
-    if(!['plan','go-args','tags'].includes(command))throw Error('Unknown provider build command')
+    if(!['plan','go-args','tags','product-module'].includes(command))throw Error('Unknown provider build command')
     const options={}
     while(args.length) {
       const name=args.shift(), value=args.shift()
@@ -72,6 +80,7 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
       options[key]=value
     }
     const plan=resolveBuildPlan(options)
-    console.log(command==='go-args' ? plan.goArgs.join('\n') : command==='tags' ? plan.tags : JSON.stringify(plan))
+    console.log(command==='go-args' ? plan.goArgs.join('\n') : command==='tags' ? plan.tags :
+      command==='product-module' ? plan.productModule : JSON.stringify(plan))
   } catch(error) { console.error(error.message);process.exitCode=1 }
 }

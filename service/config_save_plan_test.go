@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 )
 
 func TestConfigSavePlanReturnsCopiedObjects(t *testing.T) {

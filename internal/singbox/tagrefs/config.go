@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func scanConfigBlobForOutboundTag(blob []byte, tag string) ([]TagReference, error) {

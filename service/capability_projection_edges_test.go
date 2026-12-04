@@ -6,15 +6,15 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/runtimeprojection"
-	entityservices "github.com/MalenkiySolovey/solovey-ui/internal/entities/services"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/runtimeprojection"
+	entityservices "github.com/AviaryDevs/solovey-ui/internal/entities/services"
 )
 
 func TestCapabilityDNSConstructorsRejectBeforeCommit(t *testing.T) {

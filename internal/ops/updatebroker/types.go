@@ -6,7 +6,7 @@ package updatebroker
 import (
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 const (
@@ -164,15 +164,23 @@ type VerifyResultV1 struct {
 }
 
 type RollbackRequestV1 struct {
-	Release     ReleaseIdentityV1 `json:"release"`
-	RollbackRef string            `json:"rollbackRef"`
-	ReasonCode  string            `json:"reasonCode"`
+	Release     ReleaseIdentityV1   `json:"release"`
+	RollbackRef string              `json:"rollbackRef"`
+	ReasonCode  string              `json:"reasonCode"`
+	Database    *RollbackDatabaseV1 `json:"database,omitempty"`
+}
+
+// RollbackDatabaseV1 binds the exact backup and private SQLite projection.
+type RollbackDatabaseV1 struct {
+	BackupDigest   string `json:"backupDigest"`
+	DatabaseDigest string `json:"databaseDigest"`
 }
 
 type RollbackResultV1 struct {
-	ProviderRevision string `json:"providerRevision"`
-	RolledBack       bool   `json:"rolledBack"`
-	ActiveSequence   uint64 `json:"activeSequence"`
-	ActiveDigest     string `json:"activeDigest"`
-	ManagementReady  bool   `json:"managementReady"`
+	ProviderRevision string             `json:"providerRevision"`
+	RolledBack       bool               `json:"rolledBack"`
+	ActiveSequence   uint64             `json:"activeSequence"`
+	ActiveDigest     string             `json:"activeDigest"`
+	ManagementReady  bool               `json:"managementReady"`
+	Database         *RollbackHandoffV1 `json:"database,omitempty"`
 }

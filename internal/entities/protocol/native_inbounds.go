@@ -7,11 +7,11 @@ import (
 	"slices"
 	"strings"
 
-	entitytypes "github.com/MalenkiySolovey/solovey-backend/entityidentity"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/composition"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
+	entitytypes "github.com/AviaryDevs/solovey-backend/entityidentity"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/composition"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
 	sbjson "github.com/sagernet/sing/common/json"
 )
 

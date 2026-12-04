@@ -5,8 +5,8 @@ package telegram
 import (
 	"context"
 
-	canonical "github.com/MalenkiySolovey/solovey-component-telegram/service"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	canonical "github.com/AviaryDevs/solovey-component-telegram/service"
+	"github.com/AviaryDevs/solovey-ui/logger"
 )
 
 const QueueCapacity = canonical.QueueCapacity

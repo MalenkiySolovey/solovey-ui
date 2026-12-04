@@ -33,12 +33,12 @@ func TestPackageImportsStayInsideNarrowCoreBoundary(t *testing.T) {
 		parsedFiles = append(parsedFiles, parsed)
 	}
 	allowedModuleImports := map[string]bool{
-		"github.com/MalenkiySolovey/solovey-ui/componenthost/health":        true,
-		"github.com/MalenkiySolovey/solovey-ui/componenthost/resources":     true,
-		"github.com/MalenkiySolovey/solovey-ui/core/registry":               true,
-		"github.com/MalenkiySolovey/solovey-ui/core/provider":               true,
-		"github.com/MalenkiySolovey/solovey-backend/storage/model":          true,
-		"github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation": true,
+		"github.com/AviaryDevs/solovey-ui/componenthost/health":        true,
+		"github.com/AviaryDevs/solovey-ui/componenthost/resources":     true,
+		"github.com/AviaryDevs/solovey-ui/core/registry":               true,
+		"github.com/AviaryDevs/solovey-ui/core/provider":               true,
+		"github.com/AviaryDevs/solovey-backend/storage/model":          true,
+		"github.com/AviaryDevs/solovey-ui/internal/singbox/validation": true,
 	}
 	for _, file := range parsedFiles {
 		for _, importSpec := range file.Imports {
@@ -46,7 +46,7 @@ func TestPackageImportsStayInsideNarrowCoreBoundary(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if strings.HasPrefix(path, "github.com/MalenkiySolovey/solovey-ui/") && !allowedModuleImports[path] {
+			if strings.HasPrefix(path, "github.com/AviaryDevs/solovey-ui/") && !allowedModuleImports[path] {
 				t.Fatalf("unexpected product import %q", path)
 			}
 		}

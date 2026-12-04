@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 var (

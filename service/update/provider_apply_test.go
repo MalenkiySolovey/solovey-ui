@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry/facts"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/core/registry/facts"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 type maintenanceFixtureKey struct{}

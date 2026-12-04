@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 )
 
 func TestProjectedInboundGroupsRetainEagerCanonicalReferences(t *testing.T) {

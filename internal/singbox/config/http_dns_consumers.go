@@ -2,7 +2,7 @@ package singboxconfig
 
 import (
 	"encoding/json"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 	"net/netip"
 	"net/url"
 )

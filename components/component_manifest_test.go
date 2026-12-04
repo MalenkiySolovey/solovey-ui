@@ -6,7 +6,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 func TestComponentJSONManifestsAreValid(t *testing.T) {

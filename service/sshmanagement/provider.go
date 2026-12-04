@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 const MaxProviderRequestDuration = 5 * time.Second

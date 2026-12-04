@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/durableowner"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-backend/storage/durableowner"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
 )
 
 func durableBindingForTest(t *testing.T) *durableowner.Binding {

@@ -3,7 +3,7 @@ package scheduler
 import (
 	"context"
 
-	"github.com/MalenkiySolovey/solovey-ui/cronjob/internal/testutil"
+	"github.com/AviaryDevs/solovey-ui/cronjob/internal/testutil"
 	"testing"
 	"time"
 )

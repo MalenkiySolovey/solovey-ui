@@ -3,7 +3,7 @@ package parser
 import (
 	"strings"
 
-	subconversion "github.com/MalenkiySolovey/solovey-host/subscriptions/conversion"
+	subconversion "github.com/AviaryDevs/solovey-host/subscriptions/conversion"
 )
 
 const (

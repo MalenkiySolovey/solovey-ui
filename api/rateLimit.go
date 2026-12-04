@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/http/ratelimit"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/http/ratelimit"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 const (

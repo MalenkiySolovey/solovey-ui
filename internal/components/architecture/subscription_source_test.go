@@ -35,7 +35,7 @@ func TestPortableSubscriptionSourceHasNoBackendAuthority(t *testing.T) {
 				alias = spec.Name.Name
 			}
 			imports[alias] = name
-			allowedOwner := strings.HasPrefix(name, "github.com/MalenkiySolovey/solovey-host/") || strings.HasPrefix(name, subscriptionSourceModule+"/")
+			allowedOwner := strings.HasPrefix(name, "github.com/AviaryDevs/solovey-host/") || strings.HasPrefix(name, subscriptionSourceModule+"/")
 			forbiddenStandard := name == "os" || name == "syscall" || name == "net" || name == "database/sql" || strings.HasPrefix(name, "os/") || strings.HasPrefix(name, "net/") && name != "net/http" && name != "net/url"
 			if !allowedOwner && (strings.Contains(strings.Split(name, "/")[0], ".") || forbiddenStandard) {
 				t.Errorf("portable source imports Backend/execution dependency %s: %s", name, path)
@@ -70,7 +70,7 @@ func TestPortableSubscriptionSourceHasNoBackendAuthority(t *testing.T) {
 	}
 }
 
-const subscriptionSourceModule = "github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions"
+const subscriptionSourceModule = "github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions"
 
 func selectedSubscriptionSource(t *testing.T, root string) string {
 	t.Helper()

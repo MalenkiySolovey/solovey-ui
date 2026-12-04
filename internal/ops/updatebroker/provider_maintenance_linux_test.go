@@ -11,10 +11,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func providerCheckpointState(t *testing.T, identity ReleaseIdentityV1, input ProviderMaintenanceV1) diskState {
@@ -100,6 +100,11 @@ func TestProviderMaintenanceObservationCannotPromoteSameManifestCheckpoint(t *te
 	state.ActiveRelease, state.PreparedRollbackRelease = filepath.Base(filepath.Dir(self)), filepath.Base(filepath.Dir(self))
 	state.ActiveSequence, state.PreparedRollbackSequence, state.MaxActivatedSequence = identity.Sequence, identity.Sequence, identity.Sequence
 	state.ActiveDigest, state.PreparedRollbackDigest, state.MaxActivatedDigest = identity.ManifestDigest, identity.ManifestDigest, identity.ManifestDigest
+	current := filepath.Join(host.ReleaseRoot, "current")
+	if err := os.Symlink(state.ActiveRelease, current); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Remove(current) })
 	if err := host.saveState(state); err != nil {
 		t.Fatal(err)
 	}
@@ -109,6 +114,17 @@ func TestProviderMaintenanceObservationCannotPromoteSameManifestCheckpoint(t *te
 	got, err := host.loadState()
 	if err != nil || got != state || !got.hasBoundPreparedRollback() || got.VerifiedSequence != 0 {
 		t.Fatal("running old provider consumed a same-envelope transition checkpoint", err)
+	}
+	if err := os.Remove(current); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(releaseDirectoryName(identity), current); err != nil {
+		t.Fatal(err)
+	}
+	_, err = host.observe(t.Context(), broker.Request{}, broker.PeerIdentity{PID: os.Getpid(), Executable: self})
+	var public *broker.PublicError
+	if !errors.As(err, &public) || public.Code != broker.CodeRecoveryRequired {
+		t.Fatalf("generation drift should require recovery, got %v", err)
 	}
 	projection := got.ProviderMaintenance.observation()
 	if projection == nil || ValidateProviderMaintenanceObservation(*projection) != nil || projection.Input != state.ProviderMaintenance.Input || projection.TargetProvider != identity.CoreProvider {
@@ -289,7 +305,7 @@ func testProviderMaintenanceActualLifecycle(t *testing.T, installer bool) {
 	t.Cleanup(func() { _ = os.RemoveAll(root) })
 	host := NewHost()
 	host.ReleaseRoot, host.InboxRoot, host.StatePath, host.Manifest = filepath.Join(root, "releases"), filepath.Join(root, "inbox"), filepath.Join(root, "state.json"), filepath.Join(root, "broker-clients.json")
-	host.OwnerManifest, host.Restart = func(context.Context, string, string) error { return nil }, nil
+	host.OwnerManifest, host.Restart = func(context.Context, string, string, string) error { return nil }, nil
 	if err := os.Mkdir(host.ReleaseRoot, 0o755); err != nil {
 		t.Fatal(err)
 	}

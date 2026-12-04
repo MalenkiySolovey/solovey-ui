@@ -4,4 +4,4 @@
 // It does not require the generated application composition or expose its own routes.
 package blockcheckfixture
 
-import _ "github.com/MalenkiySolovey/solovey-ui/components/blockcheck"
+import _ "github.com/AviaryDevs/solovey-ui/components/blockcheck"

@@ -4,8 +4,8 @@ package ownedvalue
 import (
 	"context"
 	"encoding/json"
-	canonical "github.com/MalenkiySolovey/solovey-backend/secrets/ownedvalue"
-	"github.com/MalenkiySolovey/solovey-host/secretref"
+	canonical "github.com/AviaryDevs/solovey-backend/secrets/ownedvalue"
+	"github.com/AviaryDevs/solovey-host/secretref"
 )
 
 const MaxValueBytes = canonical.MaxValueBytes

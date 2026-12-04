@@ -5,7 +5,7 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/enabledstate"
 )
 
 // SetComponentEnabled retains the canonical settings save transaction and its

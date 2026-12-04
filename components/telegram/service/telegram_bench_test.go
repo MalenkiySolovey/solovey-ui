@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	telegramservice "github.com/MalenkiySolovey/solovey-ui/components/telegram/service"
+	telegramservice "github.com/AviaryDevs/solovey-ui/components/telegram/service"
 )
 
 func BenchmarkTelegramNotifier_Enqueue(b *testing.B) {

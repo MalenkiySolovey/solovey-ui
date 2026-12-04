@@ -5,8 +5,8 @@ package telegram
 import (
 	"testing"
 
-	telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestTelegramOwnsCompatiblePanelSettingAliases(t *testing.T) {

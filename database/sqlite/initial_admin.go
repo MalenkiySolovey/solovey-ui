@@ -1,6 +1,6 @@
 package sqlite
 
-import canonical "github.com/MalenkiySolovey/solovey-backend/storage/bootstrap"
+import canonical "github.com/AviaryDevs/solovey-backend/storage/bootstrap"
 
 const initialAdminPasswordFile = canonical.InitialAdminPasswordFile
 

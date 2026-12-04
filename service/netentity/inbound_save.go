@@ -3,8 +3,8 @@ package netentity
 import (
 	"encoding/json"
 
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 
 	"gorm.io/gorm"
 )

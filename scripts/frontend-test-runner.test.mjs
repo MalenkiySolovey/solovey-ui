@@ -15,11 +15,14 @@ test('Vitest receives one native path, unchanged arguments and propagates exit s
   const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'frontend runner '))
   t.after(() => fs.rmSync(temporary,{recursive:true,force:true}))
   const frontend=path.join(temporary,'frontend with spaces')
-  fs.mkdirSync(path.join(frontend,'scripts'),{recursive:true})
   fs.mkdirSync(path.join(frontend,'node_modules/vitest'),{recursive:true})
   const runner=path.join(frontend,'scripts/run-vitest.mjs')
-  fs.copyFileSync(path.join(frontendSourceDirectory,'scripts/run-vitest.mjs'),runner)
-  for(const name of ['component-build-inputs.mjs','component-source-integrity.mjs'])fs.copyFileSync(path.join(frontendSourceDirectory,'scripts',name),path.join(frontend,'scripts',name))
+  for(const name of ['scripts/run-vitest.mjs','scripts/component-build-inputs.mjs','scripts/component-source-integrity.mjs',
+    'scripts/source-references.mjs','.github/solovey-sources.json','provenance/source-origin.json']) {
+    const target=path.join(frontend,name)
+    fs.mkdirSync(path.dirname(target),{recursive:true})
+    fs.copyFileSync(path.join(frontendSourceDirectory,name),target)
+  }
   for(const name of frontendAPIFiles) { const target=path.join(frontend,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,'fixture') }
   const sourceLock={schema:'solovey.component-source-inputs/v1',sources:[]}
   const input={schema:buildInputSchema,sourceLock,sourceLockDigest:digest(JSON.stringify(sourceLock)),frontendFiles:Object.fromEntries(frontendAPIFiles.map(name=>[name,digest('fixture')])),components:[]}

@@ -1,7 +1,7 @@
 package sqlite
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/bootstrap"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/bootstrap"
 	"gorm.io/gorm"
 )
 

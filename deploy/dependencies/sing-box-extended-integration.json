@@ -16,11 +16,11 @@
         "repository": "https://github.com/shtorm-7/sing-box-extended"
       },
       "replacement": {
-        "module": "github.com/MalenkiySolovey/sing-box-extended",
+        "module": "github.com/AviaryDevs/sing-box-extended",
         "version": "v0.0.0-20261201132938-93a6b5253918",
         "commit": "93a6b5253918400a6e6bdeaae397a4563144d309",
-        "repository": "https://github.com/MalenkiySolovey/sing-box-extended",
-        "sum": "h1:/dFRu9rKC8SRWwWJ+HwbphnKurEK9EAo0VHflzJgUTs=",
+        "repository": "https://github.com/AviaryDevs/sing-box-extended",
+        "sum": "h1:gGvJfULvA1E4PEo9ujK/D6vmXC3dBZChpYD4Ma6CHmE=",
         "goModSum": "h1:sg62CEdWhkOVVDDI3fA01dd82eoZuZKSlLY0oKAUHmc="
       },
       "license": "GPL-3.0-or-later",
@@ -289,11 +289,11 @@
         "repository": "https://github.com/SagerNet/sing-quic"
       },
       "replacement": {
-        "module": "github.com/MalenkiySolovey/sing-quic",
+        "module": "github.com/AviaryDevs/sing-quic",
         "version": "v0.7.2-0.20261025183737-9034c2c10c63",
         "commit": "9034c2c10c6331aca496fd9f2dc3a1546bc6f61b",
-        "repository": "https://github.com/MalenkiySolovey/sing-quic",
-        "sum": "h1:kRQoFAgCMnYrjyyejCWtJd7Sc08t40HMHY4x58Es88c=",
+        "repository": "https://github.com/AviaryDevs/sing-quic",
+        "sum": "h1:9JuZ83x8foiceayH0t4MejB9axLDVWmUqp/7haFXz9w=",
         "goModSum": "h1:rJFeVxbEej2iuyeCJ3drKW+p5rOgtLIW3XhZ6ty7Fig="
       },
       "license": "GPL-3.0-or-later",
@@ -332,11 +332,11 @@
         "repository": "https://github.com/shtorm-7/sing"
       },
       "replacement": {
-        "module": "github.com/MalenkiySolovey/sing",
+        "module": "github.com/AviaryDevs/sing",
         "version": "v0.9.7-extended-1.2.1.0.20261105013128-954ed9e938c7",
         "commit": "954ed9e938c74b69f54557a8e789fed35f9cd870",
-        "repository": "https://github.com/MalenkiySolovey/sing",
-        "sum": "h1:O/YpFbjmBTUr+EQO0tH+IUQkmEP6ThmgjasO61D0zXI=",
+        "repository": "https://github.com/AviaryDevs/sing",
+        "sum": "h1:xy0CnLurerEhAovzQE+LCoSXXBE7FA2TxjJTEOfceLo=",
         "goModSum": "h1:K3Owt3xPhHugvlnlPPxZJ/exXdaJfEPOTNorGk4AXjo="
       },
       "license": "GPL-3.0-or-later",

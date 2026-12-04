@@ -13,10 +13,10 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/supervisor"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-ui/componenthost/supervisor"
 	"github.com/gin-gonic/gin"
 )
 

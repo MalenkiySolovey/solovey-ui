@@ -7,9 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 func (value OrdinaryUpdateV1) observation() *OrdinaryUpdateV1 {

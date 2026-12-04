@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 type Implementation string

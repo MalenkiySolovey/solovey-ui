@@ -3,7 +3,7 @@ package scheduler
 import (
 	"fmt"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 // cronLogger adapts the panel logger to robfig/cron's Logger interface.

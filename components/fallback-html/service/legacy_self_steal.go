@@ -6,9 +6,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
-	inbounddrafts "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/drafts"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
+	inbounddrafts "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/drafts"
 	"gorm.io/gorm"
 	"time"
 )

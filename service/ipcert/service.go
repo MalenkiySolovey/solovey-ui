@@ -5,9 +5,9 @@ import (
 	"context"
 	"time"
 
-	ipcertops "github.com/MalenkiySolovey/solovey-ui/internal/ops/ipcert"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	ipcertops "github.com/AviaryDevs/solovey-ui/internal/ops/ipcert"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 type Settings interface {

@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	settingsschema "github.com/MalenkiySolovey/solovey-backend/settings/schema"
-	telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
+	settingsschema "github.com/AviaryDevs/solovey-backend/settings/schema"
+	telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
 )
 
 func initSettingTestDB(t *testing.T) *coreservice.SettingService {

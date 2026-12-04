@@ -2,8 +2,8 @@
 package auditrecord
 
 import (
-	backendaudit "github.com/MalenkiySolovey/solovey-backend/audit/record"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	backendaudit "github.com/AviaryDevs/solovey-backend/audit/record"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 	"gorm.io/gorm"
 )
 

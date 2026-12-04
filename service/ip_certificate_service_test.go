@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	ipcertops "github.com/MalenkiySolovey/solovey-ui/internal/ops/ipcert"
+	ipcertops "github.com/AviaryDevs/solovey-ui/internal/ops/ipcert"
 )
 
 // fakeIssuer is an ipcert.ACMEIssuer stub that records the request it received and

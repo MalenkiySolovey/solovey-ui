@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 func TestComponentsEmptyWhenMetadataIsAbsent(t *testing.T) {

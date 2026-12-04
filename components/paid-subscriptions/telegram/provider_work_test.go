@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	paid "github.com/MalenkiySolovey/solovey-component-paid-subscriptions"
-	provider "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/provider"
-	paidsettings "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/settings"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	paid "github.com/AviaryDevs/solovey-component-paid-subscriptions"
+	provider "github.com/AviaryDevs/solovey-component-paid-subscriptions/provider"
+	paidsettings "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/settings"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 type workProviderFixture struct {

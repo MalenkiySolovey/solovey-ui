@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 	"github.com/mdlayher/netlink"
 	"github.com/mdlayher/socket"
 	"golang.org/x/sys/unix"

@@ -5,11 +5,11 @@ package backendhealth
 import (
 	"context"
 
-	feature "github.com/MalenkiySolovey/solovey-component-server-protection/service/health"
-	componenthealth "github.com/MalenkiySolovey/solovey-host/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
-	registered "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	sshservice "github.com/MalenkiySolovey/solovey-ui/service/sshmanagement"
+	feature "github.com/AviaryDevs/solovey-component-server-protection/service/health"
+	componenthealth "github.com/AviaryDevs/solovey-host/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-host/componenthost/resources"
+	registered "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	sshservice "github.com/AviaryDevs/solovey-ui/service/sshmanagement"
 )
 
 type registeredChecks struct{}

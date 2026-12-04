@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
-	telegramservice "github.com/MalenkiySolovey/solovey-ui/components/telegram/service"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
+	telegramservice "github.com/AviaryDevs/solovey-ui/components/telegram/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 type telegramAuditRecorder struct {

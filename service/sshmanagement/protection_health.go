@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 // ProtectionHealth consumes a new owner observation for this health invocation.

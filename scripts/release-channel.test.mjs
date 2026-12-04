@@ -7,6 +7,30 @@ import test from 'node:test'
 import { resolveProviderSource } from './core-provider-build.mjs'
 import { canonicalReleaseManifest, providerSchema, verifyReleaseEnvelope, withArtifactInspector } from './release-providers.mjs'
 import { comparePublished, inspectPublished, renewEnvelope, requireRenewalLeadTime } from './release-channel.mjs'
+import { releaseChannelTag, updateChannelGenerationFile } from './release-channel-route.mjs'
+
+test('stock and generation-two update paths cannot alias each other', t => {
+  const parent = fs.realpathSync.native(os.tmpdir())
+  const checkout = fs.mkdtempSync(path.join(parent, 'solovey-channel-route-'))
+  t.after(() => {
+    assert.equal(path.dirname(fs.realpathSync.native(checkout)), parent)
+    assert.ok(path.basename(checkout).startsWith('solovey-channel-route-'))
+    fs.rmSync(checkout, { recursive: true, force: true })
+  })
+  const recovery = { historicalRecovery: true }
+  for (const channel of ['main', 'beta']) {
+    assert.equal(releaseChannelTag(channel), `channel-${channel}-v2`)
+    assert.throws(() => releaseChannelTag(channel, checkout), /Missing or invalid/)
+    assert.equal(releaseChannelTag(channel, checkout, recovery), `channel-${channel}`)
+  }
+  assert.throws(() => releaseChannelTag('stable'), /Unsupported signed release channel/)
+  const setting = path.join(checkout, updateChannelGenerationFile)
+  fs.mkdirSync(path.dirname(setting), { recursive: true })
+  fs.writeFileSync(setting, '1\n')
+  assert.throws(() => releaseChannelTag('main', checkout, recovery), /Unsupported update channel generation/)
+  fs.writeFileSync(setting, '2\n')
+  assert.equal(releaseChannelTag('main', checkout, recovery), 'channel-main-v2')
+})
 
 test('the channel guard alerts at the three-day renewal boundary', () => {
   const now = 1_800_000_100

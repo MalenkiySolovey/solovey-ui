@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 func TestOpenWrtPackageManagedProviderReportsTruthWithoutSystemdAuthority(t *testing.T) {

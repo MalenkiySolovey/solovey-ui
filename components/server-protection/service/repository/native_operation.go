@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 	"strconv"
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	neutralfallback "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	neutralfallback "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

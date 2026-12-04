@@ -5,17 +5,17 @@ package importxui
 import (
 	"context"
 	"fmt"
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
 	"path/filepath"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/mapping"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/source"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/identity"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-component-import-xui/mapping"
+	"github.com/AviaryDevs/solovey-component-import-xui/source"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/identity"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"gorm.io/gorm"
 )
 

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
 )
 
 func TestLiveRollbackRetentionAcceptsOnlyBoundRootLocalInstallerCheckpoint(t *testing.T) {

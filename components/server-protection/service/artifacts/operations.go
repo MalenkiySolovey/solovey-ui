@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/network/nftables"
+	"github.com/AviaryDevs/solovey-ui/network/nftables"
 
-	protectionrepository "github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+	protectionrepository "github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 )
 
 // OperationRecovery connects persisted journal facts to local artifacts. It is

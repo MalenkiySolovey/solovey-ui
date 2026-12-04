@@ -2,7 +2,7 @@ package web
 
 import (
 	"context"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/publicsurface"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/publicsurface"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"

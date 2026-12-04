@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/robfig/cron/v3"
 )
 

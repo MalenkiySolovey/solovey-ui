@@ -19,16 +19,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-host/operationref"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/supervisor"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	_ "github.com/MalenkiySolovey/solovey-ui/testsupport/blockcheckfixture"
+	"github.com/AviaryDevs/solovey-host/operationref"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/enabledstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	"github.com/AviaryDevs/solovey-ui/componenthost/supervisor"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/service"
+	_ "github.com/AviaryDevs/solovey-ui/testsupport/blockcheckfixture"
 )
 
 type suiteFrame struct {

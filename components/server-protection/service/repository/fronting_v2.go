@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 	"time"
 
 	"gorm.io/gorm"

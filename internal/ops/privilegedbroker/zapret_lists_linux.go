@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 	"golang.org/x/sys/unix"
 )
 

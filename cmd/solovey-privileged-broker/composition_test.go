@@ -4,10 +4,10 @@ import (
 	"reflect"
 	"testing"
 
-	deploymentbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/deploymentbroker"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	sshbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
-	updatebroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
+	deploymentbroker "github.com/AviaryDevs/solovey-ui/internal/ops/deploymentbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	sshbroker "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
+	updatebroker "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
 )
 
 func systemdBrokerArgs() []string {
@@ -63,10 +63,10 @@ func TestOwnerCompositionSelectionFailsClosed(t *testing.T) {
 func TestBrokerCompositionFieldsBelongToIndependentSemanticOwners(t *testing.T) {
 	typeOf := reflect.TypeOf(runtimeComposition{})
 	want := map[string]string{
-		"transport":         "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker",
-		"ssh":               "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker",
-		"deploymentBackend": "github.com/MalenkiySolovey/solovey-ui/internal/ops/deploymentbroker",
-		"updateMode":        "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker",
+		"transport":         "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker",
+		"ssh":               "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker",
+		"deploymentBackend": "github.com/AviaryDevs/solovey-ui/internal/ops/deploymentbroker",
+		"updateMode":        "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker",
 	}
 	if typeOf.NumField() != len(want) {
 		t.Fatalf("runtime composition fields=%d, want one field per semantic owner=%d", typeOf.NumField(), len(want))

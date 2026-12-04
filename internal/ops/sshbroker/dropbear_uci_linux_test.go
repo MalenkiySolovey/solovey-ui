@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 func TestDropbearUCISelectsNamedAndAnonymousSectionsWithoutFixedIndexAuthority(t *testing.T) {

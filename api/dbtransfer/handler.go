@@ -2,9 +2,9 @@
 package dbtransfer
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	datalifecycle "github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-ui/service"
+	datalifecycle "github.com/AviaryDevs/solovey-ui/service/datalifecycle"
 	"github.com/gin-gonic/gin"
 )
 

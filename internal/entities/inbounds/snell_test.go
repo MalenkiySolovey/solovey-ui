@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/sessionidentity"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/sessionidentity"
 )
 
 func TestSnellStoredUsersExportAndIdentity(t *testing.T) {

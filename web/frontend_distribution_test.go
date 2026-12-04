@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 // This gate is enabled only after a real frontend build is published into the

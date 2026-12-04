@@ -100,6 +100,7 @@ func TestIdentityPublicationIgnoresUmaskAndSetgid(t *testing.T) {
 // Run the complete installed identity chain in a child chroot, retaining real
 // stat/chown and account lookup semantics without touching host product paths.
 func TestInstalledNativeOwnerContract(t *testing.T) {
+	const predecessor = "installer-0123456789abcdef"
 	if root := os.Getenv("SOLOVEY_OWNER_TEST_ROOT"); root != "" {
 		if err := syscall.Chroot(root); err != nil {
 			t.Fatal(err)
@@ -107,16 +108,29 @@ func TestInstalledNativeOwnerContract(t *testing.T) {
 		if err := os.Chdir("/"); err != nil {
 			t.Fatal(err)
 		}
-		first, err := installedContract()
+		first, err := installedContract(currentRelease)
 		if err != nil {
 			t.Fatal(err)
 		}
-		second, err := installedContract()
+		second, err := installedContract(currentRelease)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if first.InstanceID != second.InstanceID {
 			t.Fatal("instance identity changed on replay")
+		}
+		selected, err := ownerManifestRelease([]string{"--rollback-target", predecessor})
+		if err != nil {
+			t.Fatal(err)
+		}
+		prior, err := installedContract(selected)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if prior.ExecutablePath != filepath.Join(releaseRoot, predecessor, "solovey-ui") ||
+			prior.InstanceID != first.InstanceID || prior.RuntimeRootBindingRevision == first.RuntimeRootBindingRevision ||
+			prior.ExecutableSHA256 == first.ExecutableSHA256 || first.ExecutablePath != filepath.Join(releaseRoot, "fixture", "solovey-ui") {
+			t.Fatal("owner contract did not bind the selected predecessor while current remained on the retiring release")
 		}
 		return
 	}
@@ -142,6 +156,8 @@ func TestInstalledNativeOwnerContract(t *testing.T) {
 			write(profileRoot+"/solovey-ui-"+profile+".service", "[Service]\nExecStart=/panel\n", 0o644)
 			write(releaseRoot+"/fixture/BUILD_INFO.txt", "commit="+strings.Repeat("a", 40)+"\n", 0o644)
 			write(releaseRoot+"/fixture/solovey-ui", "fixture executable identity\n", 0o755)
+			write(releaseRoot+"/"+predecessor+"/BUILD_INFO.txt", "commit="+strings.Repeat("b", 40)+"\n", 0o644)
+			write(releaseRoot+"/"+predecessor+"/solovey-ui", "predecessor executable identity\n", 0o755)
 			if err := os.MkdirAll(filepath.Join(root, filepath.Dir(serviceLink)), 0o755); err != nil {
 				t.Fatal(err)
 			}

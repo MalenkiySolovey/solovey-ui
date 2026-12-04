@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/redact"
+	"github.com/AviaryDevs/solovey-ui/util/redact"
 )
 
 const MaxMessageBytes = 16 * 1024

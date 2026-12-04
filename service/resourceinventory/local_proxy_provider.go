@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	hostsurface "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	hostsurface "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 	"gorm.io/gorm"
 )
 

@@ -1,14 +1,8 @@
-module github.com/MalenkiySolovey/solovey-ui
+module github.com/AviaryDevs/solovey-ui
 
 go 1.26.11
 
 require (
-	github.com/MalenkiySolovey/solovey-backend v0.1.5
-	github.com/MalenkiySolovey/solovey-component-fallback-html v0.1.0
-	github.com/MalenkiySolovey/solovey-component-observability-extra v0.1.1
-	github.com/MalenkiySolovey/solovey-component-telegram v0.1.0
-	github.com/MalenkiySolovey/solovey-contracts v1.0.1
-	github.com/MalenkiySolovey/solovey-host v0.12.9
 	github.com/cilium/ebpf v0.22.0
 	github.com/coder/websocket v1.8.14
 	github.com/gin-contrib/gzip v1.2.6
@@ -38,7 +32,6 @@ require (
 )
 
 require (
-	github.com/MalenkiySolovey/solovey-component-paid-subscriptions v0.1.4
 	github.com/anmitsu/go-shlex v0.0.0-20200514113438-38f4b401e2be // indirect
 	github.com/axiomhq/hyperloglog v0.0.0-20240319100328-84253e514e02 // indirect
 	github.com/creack/pty v1.1.24 // indirect
@@ -58,11 +51,6 @@ require (
 
 require (
 	filippo.io/edwards25519 v1.2.0
-	github.com/MalenkiySolovey/solovey-component-blockcheck v0.1.23
-	github.com/MalenkiySolovey/solovey-component-import-xui v0.1.5
-	github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions v0.1.0
-	github.com/MalenkiySolovey/solovey-component-server-protection v0.1.0
-	github.com/MalenkiySolovey/solovey-component-zapret v0.1.39
 	github.com/ajg/form v1.5.1 // indirect
 	github.com/akutz/memconn v0.1.0 // indirect
 	github.com/alexbrainman/sspi v0.0.0-20231016080023-1a75b4708caa // indirect
@@ -223,6 +211,18 @@ require (
 )
 
 require (
+	github.com/AviaryDevs/solovey-backend v0.1.6
+	github.com/AviaryDevs/solovey-component-blockcheck v0.1.24
+	github.com/AviaryDevs/solovey-component-fallback-html v0.1.1
+	github.com/AviaryDevs/solovey-component-import-xui v0.1.6
+	github.com/AviaryDevs/solovey-component-observability-extra v0.1.2
+	github.com/AviaryDevs/solovey-component-paid-subscriptions v0.1.5
+	github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions v0.1.1
+	github.com/AviaryDevs/solovey-component-server-protection v0.1.1
+	github.com/AviaryDevs/solovey-component-telegram v0.1.1
+	github.com/AviaryDevs/solovey-component-zapret v0.1.40
+	github.com/AviaryDevs/solovey-contracts v1.0.2
+	github.com/AviaryDevs/solovey-host v0.12.10
 	github.com/pion/dtls/v3 v3.1.5 // indirect
 	github.com/pion/logging v0.2.4 // indirect
 	github.com/pion/stun/v3 v3.1.5 // indirect
@@ -232,8 +232,8 @@ require (
 
 replace github.com/quic-go/quic-go => github.com/quic-go/quic-go v0.59.1
 
-replace github.com/sagernet/sing-quic => github.com/MalenkiySolovey/sing-quic v0.7.1-0.20261010045634-b2eea8ca8762
+replace github.com/sagernet/sing-quic => github.com/AviaryDevs/sing-quic v0.7.1-0.20261010045634-b2eea8ca8762
 
-replace github.com/sagernet/sing-box => github.com/MalenkiySolovey/sing-box v1.14.3-0.20261126015043-d127962a18c5
+replace github.com/sagernet/sing-box => github.com/AviaryDevs/sing-box v1.14.3-0.20261126015043-d127962a18c5
 
-replace github.com/anytls/sing-anytls => github.com/MalenkiySolovey/sing-anytls v0.0.12-0.20261011014237-8f440972b353
+replace github.com/anytls/sing-anytls => github.com/AviaryDevs/sing-anytls v0.0.12-0.20261011014237-8f440972b353

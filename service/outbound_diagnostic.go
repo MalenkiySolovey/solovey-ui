@@ -1,6 +1,6 @@
 package service
 
-import coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
+import coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
 
 type outboundDiagnostic = coreruntime.OutboundDiagnostic
 

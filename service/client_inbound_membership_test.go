@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
 )
 
 func TestClientInboundMembershipFindsClientsAndNames(t *testing.T) {

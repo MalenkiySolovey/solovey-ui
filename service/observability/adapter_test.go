@@ -4,8 +4,8 @@ package observability
 
 import (
 	"context"
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	"path/filepath"
 	"testing"
 )

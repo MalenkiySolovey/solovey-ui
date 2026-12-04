@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
 	"github.com/sagernet/sing-box/option"
 	sbjson "github.com/sagernet/sing/common/json"
 )

@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"testing"
 
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 func TestFixedL4CandidateV2PerformanceInvariants(t *testing.T) {

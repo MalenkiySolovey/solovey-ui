@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	passwordutil "github.com/MalenkiySolovey/solovey-backend/security/password"
-	totputil "github.com/MalenkiySolovey/solovey-backend/security/totp"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	passwordutil "github.com/AviaryDevs/solovey-backend/security/password"
+	totputil "github.com/AviaryDevs/solovey-backend/security/totp"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
 	"gorm.io/gorm"
 )
 

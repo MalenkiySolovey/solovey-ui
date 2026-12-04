@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	shared "github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
+	shared "github.com/AviaryDevs/solovey-host/subscriptions/canonical"
 	"github.com/sagernet/sing-quic/hysteria"
 )
 

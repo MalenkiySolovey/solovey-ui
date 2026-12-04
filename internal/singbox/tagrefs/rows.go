@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	entitytypes "github.com/MalenkiySolovey/solovey-backend/entityidentity"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	outboundcomposition "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds/composition"
+	entitytypes "github.com/AviaryDevs/solovey-backend/entityidentity"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	outboundcomposition "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds/composition"
 )
 
 func ssmServersOf(row model.Service) map[string]string {

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	componentdoctor "github.com/MalenkiySolovey/solovey-ui/componenthost/doctor"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	componentdoctor "github.com/AviaryDevs/solovey-ui/componenthost/doctor"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
 )
 
 func Run(args []string, out io.Writer) int {

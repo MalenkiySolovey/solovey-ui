@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	identity "github.com/MalenkiySolovey/solovey-host/networkidentity"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	identity "github.com/AviaryDevs/solovey-host/networkidentity"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 type networkFixtureAddress string

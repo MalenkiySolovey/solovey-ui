@@ -31,7 +31,7 @@ func TestRequiredProviderNameIgnoresOptionalComponentTags(t *testing.T) {
 func TestMatchesProductBuildPin(t *testing.T) {
 	for _, source := range pins.Sources {
 		t.Run(source.Module, func(t *testing.T) {
-			want := source.Module == "github.com/MalenkiySolovey/sing-box" || source.Module == "github.com/MalenkiySolovey/sing-box-extended"
+			want := source.Module == "github.com/AviaryDevs/sing-box" || source.Module == "github.com/AviaryDevs/sing-box-extended"
 			if got := MatchesProductBuildPin(Resolve(buildFor(source))); got != want {
 				t.Fatalf("Product build pin match = %t, want %t", got, want)
 			}
@@ -97,7 +97,7 @@ func TestUnknownIdentityCannotMasqueradeAsOfficial(t *testing.T) {
 	for name, mutate := range map[string]func(*debug.Module){
 		"sum":        func(m *debug.Module) { m.Sum = "unverified" },
 		"version":    func(m *debug.Module) { m.Version = "v1.14.3" },
-		"fork":       func(m *debug.Module) { m.Path = "github.com/deposist/sing-box-extended" },
+		"fork":       func(m *debug.Module) { m.Path = "example.invalid/alternate/engine" },
 		"local path": func(m *debug.Module) { m.Path = "../engine"; m.Version = ""; m.Sum = "" },
 		"nested replacement": func(m *debug.Module) {
 			m.Replace = &debug.Module{Path: source.Module, Version: source.ProviderVersion, Sum: source.ModuleSum}

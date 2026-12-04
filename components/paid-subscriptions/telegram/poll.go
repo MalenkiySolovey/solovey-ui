@@ -6,13 +6,13 @@ import (
 	"context"
 	"sync"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions/customerbot"
-	paidprovider "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/provider"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions/workflow"
-	paidstore "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/paid/store"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions/customerbot"
+	paidprovider "github.com/AviaryDevs/solovey-component-paid-subscriptions/provider"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions/workflow"
+	paidstore "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/paid/store"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"gorm.io/gorm"
 )
 

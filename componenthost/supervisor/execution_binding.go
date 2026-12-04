@@ -3,11 +3,11 @@ package supervisor
 import (
 	"context"
 
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost"
-	"github.com/MalenkiySolovey/solovey-host/hostref"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost"
+	"github.com/AviaryDevs/solovey-host/hostref"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
 )
 
 // localLifecycle retains the accepted Panel binding. Typed Components still

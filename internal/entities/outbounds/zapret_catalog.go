@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation/catalogstore"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation/catalogstore"
 	"gorm.io/gorm"
 )
 

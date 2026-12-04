@@ -1,6 +1,6 @@
 package firewall
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
 
 import (
 	"bytes"
@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	hostsurface "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	hostsurface "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 // These fingerprints bind the complete serialized plan, typed intent and

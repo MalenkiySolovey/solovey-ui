@@ -12,8 +12,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 var ErrInstalledRuntimeRootUnavailable = errors.New("installed Server Protection runtime root is unavailable")

@@ -5,9 +5,10 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {readSourceProjection} from './source-references.mjs'
 
 export const root=fileURLToPath(new URL('../',import.meta.url))
-const modulePath='github.com/MalenkiySolovey/solovey-host'
+const modulePath=readSourceProjection().modules.host
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const read=(directory,name)=>fs.readFileSync(path.join(directory,name),'utf8').replaceAll('\r\n','\n')
 const run=(directory,args)=>execFileSync('go',args,{cwd:directory,encoding:'utf8',maxBuffer:16*1024*1024}).trim()
@@ -20,7 +21,7 @@ export function validateEnvironment(env) {
 
 export function validatePin(pin) {
   assert.equal(pin.schema,'solovey.host.consumer-pin/v1')
-  assert.equal(pin.canonicalRepository,'MalenkiySolovey/solovey-host','wrong Host repository')
+  assert.equal(pin.canonicalRepository,modulePath.slice('github.com/'.length),'wrong Host repository')
   assert.equal(pin.module,modulePath,'wrong Host module')
   assert.match(pin.version,/^v\d+\.\d+\.\d+$/,'immutable semantic module version required')
   for(const key of ['sourceCommit','sourceTree'])assert.match(pin[key],/^[a-f0-9]{40}$/)
@@ -83,7 +84,7 @@ export function assertRetired(directory) {
   assert.ok(!fs.existsSync(path.join(directory,'internal/networkidentity')),'duplicate editable Network Identity implementation')
   const shim=path.join(directory,'componenthost/hostref/local.go')
   if(fs.existsSync(shim))assert.equal(read(directory,'componenthost/hostref/local.go'),
-    '// Package hostref preserves the public Local Host import path.\n// Deprecated: import github.com/MalenkiySolovey/solovey-host/hostref.\npackage hostref\n\nimport canonical "github.com/MalenkiySolovey/solovey-host/hostref"\n\ntype Ref = canonical.Ref\n\nfunc Local() Ref { return canonical.Local() }\n',
+    `// Package hostref preserves the public Local Host import path.\n// Deprecated: import ${modulePath}/hostref.\npackage hostref\n\nimport canonical "${modulePath}/hostref"\n\ntype Ref = canonical.Ref\n\nfunc Local() Ref { return canonical.Local() }\n`,
     'Local Host compatibility path must only forward to its canonical owner')
 }
 

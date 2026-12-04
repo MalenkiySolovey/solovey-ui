@@ -19,3 +19,14 @@ func TestNewInstanceIDIsCanonicalUUIDv4(t *testing.T) {
 		t.Fatalf("unexpected instance identity %q", value)
 	}
 }
+
+func TestOwnerManifestAcceptsOnlyCurrentOrExactRollbackGeneration(t *testing.T) {
+	if path, err := ownerManifestRelease(nil); err != nil || path != currentRelease {
+		t.Fatalf("installer invocation selected %q: %v", path, err)
+	}
+	for _, id := range []string{"current", "", "/tmp/installer-0123456789abcdef", "../installer-0123456789abcdef", "installer-0123456789abcdef.staging"} {
+		if _, err := ownerManifestRelease([]string{"--rollback-target", id}); err == nil {
+			t.Errorf("unsafe generation accepted: %q", id)
+		}
+	}
+}

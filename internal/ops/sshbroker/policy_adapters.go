@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 type dropbearUCIPolicy struct {

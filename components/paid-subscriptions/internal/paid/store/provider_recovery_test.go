@@ -8,10 +8,10 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	paid "github.com/MalenkiySolovey/solovey-component-paid-subscriptions"
-	provider "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/provider"
-	commerce "github.com/MalenkiySolovey/solovey-component-paid-subscriptions/store"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	paid "github.com/AviaryDevs/solovey-component-paid-subscriptions"
+	provider "github.com/AviaryDevs/solovey-component-paid-subscriptions/provider"
+	commerce "github.com/AviaryDevs/solovey-component-paid-subscriptions/store"
 )
 
 func TestRecoveryPreservesHistoricalIdentityAndLegacyPaidEvidence(t *testing.T) {

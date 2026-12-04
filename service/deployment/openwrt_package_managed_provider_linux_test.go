@@ -13,8 +13,8 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 const packageProofUserNamespace = "SUI_TEST_PACKAGE_PROOF_USER_NAMESPACE"

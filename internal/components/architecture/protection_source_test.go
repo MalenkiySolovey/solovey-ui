@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-const protectionSourceModule = "github.com/MalenkiySolovey/solovey-component-server-protection"
+const protectionSourceModule = "github.com/AviaryDevs/solovey-component-server-protection"
 
 var protectionSourceOnce sync.Once
 var protectionSourceDirectory string

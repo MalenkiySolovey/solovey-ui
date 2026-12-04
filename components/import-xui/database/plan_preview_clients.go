@@ -5,8 +5,8 @@ package importxui
 import (
 	"context"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/source"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-component-import-xui/source"
 
 	"gorm.io/gorm"
 )

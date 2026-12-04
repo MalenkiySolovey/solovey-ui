@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
 )
 
 func TestPreImportRecoveryIgnoresExternalExportStaging(t *testing.T) {

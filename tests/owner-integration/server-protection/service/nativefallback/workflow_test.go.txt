@@ -1,8 +1,8 @@
 package nativefallback
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendstore"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendstore"
 
-import protectiondata "github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+import protectiondata "github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 
 import (
 	"context"
@@ -12,13 +12,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	neutralfallback "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendcore"
-	protectionartifacts "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/artifacts"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	neutralfallback "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/backendcore"
+	protectionartifacts "github.com/AviaryDevs/solovey-ui/components/server-protection/service/artifacts"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

@@ -5,10 +5,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/core/tracker"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/core/tracker"
 
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/log"

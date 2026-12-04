@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	panelapi "github.com/MalenkiySolovey/solovey-ui/api"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	panelweb "github.com/MalenkiySolovey/solovey-ui/web"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	panelapi "github.com/AviaryDevs/solovey-ui/api"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	panelweb "github.com/AviaryDevs/solovey-ui/web"
 	ginsessions "github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
 )

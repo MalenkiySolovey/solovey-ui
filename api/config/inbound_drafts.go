@@ -3,9 +3,9 @@ package config
 import (
 	"strconv"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	inbounddrafts "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/drafts"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	inbounddrafts "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/drafts"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

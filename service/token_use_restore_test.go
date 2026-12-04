@@ -2,14 +2,14 @@ package service
 
 import (
 	"context"
-	tokenuse "github.com/MalenkiySolovey/solovey-backend/security/tokenuse"
+	tokenuse "github.com/AviaryDevs/solovey-backend/security/tokenuse"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 func TestRestoreResetCannotApplyQueuedOrStaleTokenIDsToCandidate(t *testing.T) {

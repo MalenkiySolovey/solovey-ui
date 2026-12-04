@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	opsdoctor "github.com/MalenkiySolovey/solovey-ui/internal/ops/doctor"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	opsdoctor "github.com/AviaryDevs/solovey-ui/internal/ops/doctor"
 )
 
 func initDoctorTestDB(t *testing.T) {

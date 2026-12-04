@@ -7,7 +7,7 @@ import (
 	"net"
 	"net/netip"
 
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 	"github.com/google/nftables/expr"
 	"golang.org/x/sys/unix"
 )

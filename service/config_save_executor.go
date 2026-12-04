@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"time"
 
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	clientdevices "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients/devices"
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	clientdevices "github.com/AviaryDevs/solovey-ui/internal/entities/clients/devices"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 	"gorm.io/gorm"
 )
 

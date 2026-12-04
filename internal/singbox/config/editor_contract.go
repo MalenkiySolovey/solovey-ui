@@ -2,14 +2,14 @@ package singboxconfig
 
 import (
 	"encoding/json"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	"github.com/MalenkiySolovey/solovey-ui/util/jsonfields"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/util/jsonfields"
 	"reflect"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/rulepolicy"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/rulepolicy"
 
 	C "github.com/sagernet/sing-box/constant"
 	"github.com/sagernet/sing-box/option"

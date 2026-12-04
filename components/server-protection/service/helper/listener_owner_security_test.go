@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
 )
 
 func TestFirewallBaselineSecurityCases33Through40(t *testing.T) {

@@ -4,10 +4,10 @@ package service
 
 import (
 	"context"
-	feature "github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions/service"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
+	feature "github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions/service"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
 )
 
 var sourceScheduler feature.Scheduler

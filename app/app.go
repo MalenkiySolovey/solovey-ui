@@ -9,35 +9,36 @@ import (
 	"sync"
 	"time"
 
-	ipmonitor "github.com/MalenkiySolovey/solovey-backend/accounting/ipmonitor"
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
-	"github.com/MalenkiySolovey/solovey-backend/storage/restorestate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	managementregistry "github.com/MalenkiySolovey/solovey-ui/componenthost/management"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	componentsupervisor "github.com/MalenkiySolovey/solovey-ui/componenthost/supervisor"
-	"github.com/MalenkiySolovey/solovey-ui/composition/componenthttp"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	configlogging "github.com/MalenkiySolovey/solovey-ui/config/logging"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	versionpolicy "github.com/MalenkiySolovey/solovey-ui/config/versionpolicy"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	"github.com/MalenkiySolovey/solovey-ui/cronjob/scheduler"
-	"github.com/MalenkiySolovey/solovey-ui/database/migration"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	deploymentdomain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	subserver "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/server"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	datalifecycleservice "github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
-	deploymentservice "github.com/MalenkiySolovey/solovey-ui/service/deployment"
-	"github.com/MalenkiySolovey/solovey-ui/service/resourceinventory"
-	pressureService "github.com/MalenkiySolovey/solovey-ui/service/resourcepressure"
-	sshmanagementservice "github.com/MalenkiySolovey/solovey-ui/service/sshmanagement"
-	serviceupdate "github.com/MalenkiySolovey/solovey-ui/service/update"
-	"github.com/MalenkiySolovey/solovey-ui/sub"
-	"github.com/MalenkiySolovey/solovey-ui/web"
+	ipmonitor "github.com/AviaryDevs/solovey-backend/accounting/ipmonitor"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
+	"github.com/AviaryDevs/solovey-backend/storage/restorestate"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	managementregistry "github.com/AviaryDevs/solovey-ui/componenthost/management"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	componentsupervisor "github.com/AviaryDevs/solovey-ui/componenthost/supervisor"
+	"github.com/AviaryDevs/solovey-ui/composition/componenthttp"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	configlogging "github.com/AviaryDevs/solovey-ui/config/logging"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	versionpolicy "github.com/AviaryDevs/solovey-ui/config/versionpolicy"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	"github.com/AviaryDevs/solovey-ui/cronjob/scheduler"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/database/migration"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	deploymentdomain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	subserver "github.com/AviaryDevs/solovey-ui/internal/subscriptions/server"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
+	datalifecycleservice "github.com/AviaryDevs/solovey-ui/service/datalifecycle"
+	deploymentservice "github.com/AviaryDevs/solovey-ui/service/deployment"
+	"github.com/AviaryDevs/solovey-ui/service/resourceinventory"
+	pressureService "github.com/AviaryDevs/solovey-ui/service/resourcepressure"
+	sshmanagementservice "github.com/AviaryDevs/solovey-ui/service/sshmanagement"
+	serviceupdate "github.com/AviaryDevs/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-ui/sub"
+	"github.com/AviaryDevs/solovey-ui/web"
 )
 
 type APP struct {
@@ -81,6 +82,9 @@ func (a *APP) Init() (err error) {
 	a.initLog()
 
 	databasePath := configstorage.GetDBPath()
+	if err := backup.ResumeSignedRollback(databasePath); err != nil {
+		return err
+	}
 	if err := restorestate.Recover(databasePath); err != nil {
 		return err
 	}

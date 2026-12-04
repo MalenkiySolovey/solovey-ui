@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	dbimport "github.com/MalenkiySolovey/solovey-ui/components/import-xui/database"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbimport "github.com/AviaryDevs/solovey-ui/components/import-xui/database"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-gonic/gin"
 )

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	paidcore "github.com/MalenkiySolovey/solovey-component-paid-subscriptions"
-	paidtest "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/testutil"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	paidcore "github.com/AviaryDevs/solovey-component-paid-subscriptions"
+	paidtest "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/testutil"
 )
 
 // TestListOrdersHandler closes the T3 gap for listOrders: it must succeed on an

@@ -1,8 +1,8 @@
 package api
 
 import (
-	confighttp "github.com/MalenkiySolovey/solovey-ui/api/config"
-	telemetryhttp "github.com/MalenkiySolovey/solovey-ui/api/telemetry"
+	confighttp "github.com/AviaryDevs/solovey-ui/api/config"
+	telemetryhttp "github.com/AviaryDevs/solovey-ui/api/telemetry"
 )
 
 func (a *ApiService) coreTelemetryHandler() *telemetryhttp.Handler {

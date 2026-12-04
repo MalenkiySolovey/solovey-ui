@@ -7,9 +7,9 @@ import (
 	"net"
 	"time"
 
-	remotesubservice "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/service/internal"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	subexternal "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/external"
+	remotesubservice "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/service/internal"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	subexternal "github.com/AviaryDevs/solovey-ui/internal/subscriptions/external"
 )
 
 type SourceHealthSchedule = remotesubservice.HealthSchedule

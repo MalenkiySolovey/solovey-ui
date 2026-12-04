@@ -1,7 +1,7 @@
 package config
 
 import (
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
 	"github.com/gin-gonic/gin"
 )
 

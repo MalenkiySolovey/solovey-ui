@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions"
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions/provider"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions/provider"
 )
 
 func TestRefundOrderNonPaidIsNotRefundable(t *testing.T) {

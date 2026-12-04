@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	coreregistry "github.com/MalenkiySolovey/solovey-ui/core/registry"
-	singboxvalidation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	coreregistry "github.com/AviaryDevs/solovey-ui/core/registry"
+	singboxvalidation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 	"github.com/sagernet/sing-box/option"
 	"gorm.io/gorm"
 )

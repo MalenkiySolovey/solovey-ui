@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
 )
 
 func providerSources(t *testing.T) []coreprovider.Source {

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
 )
 
 func storageRoot() string {

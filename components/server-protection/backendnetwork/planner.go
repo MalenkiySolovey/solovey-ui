@@ -2,10 +2,10 @@
 package backendnetwork
 
 import (
-	networkintent "github.com/MalenkiySolovey/solovey-host/network/intent"
-	contract "github.com/MalenkiySolovey/solovey-host/network/planning"
-	platform "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	networkintent "github.com/AviaryDevs/solovey-host/network/intent"
+	contract "github.com/AviaryDevs/solovey-host/network/planning"
+	platform "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 )
 
 type Planner struct{}

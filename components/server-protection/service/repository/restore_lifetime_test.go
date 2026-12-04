@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 func TestMigrationRetainsPrivateRestoreDatabaseContext(t *testing.T) {

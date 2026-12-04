@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	source "github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions"
-	remote "github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions/domain"
-	feature "github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions/service"
+	source "github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions"
+	remote "github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions/domain"
+	feature "github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions/service"
 )
 
 func TestAcceptedSnapshotUsesSameFeatureWithoutHostExecution(t *testing.T) {

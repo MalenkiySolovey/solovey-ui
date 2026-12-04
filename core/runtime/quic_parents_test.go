@@ -24,8 +24,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
-	"github.com/MalenkiySolovey/solovey-ui/core/tracker"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/core/tracker"
 	"github.com/sagernet/quic-go"
 	"github.com/sagernet/quic-go/http3"
 	"github.com/sagernet/quic-go/quicvarint"

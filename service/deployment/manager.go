@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/preflight"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/preflight"
 	"gorm.io/gorm"
 )
 

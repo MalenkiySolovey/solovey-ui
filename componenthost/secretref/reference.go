@@ -2,7 +2,7 @@
 // Storage, encryption and authorization remain with their existing owners.
 package secretref
 
-import canonical "github.com/MalenkiySolovey/solovey-host/secretref"
+import canonical "github.com/AviaryDevs/solovey-host/secretref"
 
 type Operation = canonical.Operation
 

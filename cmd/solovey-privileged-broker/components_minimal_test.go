@@ -5,8 +5,8 @@ package main
 import (
 	"testing"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	sshbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	sshbroker "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
 )
 
 func TestCoreBrokerDoesNotRequireOptionalInstalledAuthority(t *testing.T) {

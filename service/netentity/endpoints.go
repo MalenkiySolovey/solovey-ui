@@ -5,9 +5,9 @@ import (
 	"context"
 	"encoding/json"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 
 	"gorm.io/gorm"
 )

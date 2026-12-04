@@ -11,7 +11,7 @@ func TestSubscriptionPublisherExcludesProductCompositionAndProviderRuntime(t *te
 	var violations []string
 	for name := range goListDependencies(t, root, backendModulePath+"/subscriptions") {
 		privateProduct := strings.HasPrefix(name, modulePath+"/") && !strings.HasPrefix(name, modulePath+"/backend/")
-		providerRuntime := strings.HasPrefix(name, "github.com/sagernet/sing-box") || strings.HasPrefix(name, "github.com/MalenkiySolovey/sing-box")
+		providerRuntime := strings.HasPrefix(name, "github.com/sagernet/sing-box") || strings.HasPrefix(name, "github.com/AviaryDevs/sing-box")
 		if privateProduct || providerRuntime {
 			violations = append(violations, name)
 		}

@@ -5,10 +5,10 @@ import (
 	"errors"
 	"sync"
 
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 	"gorm.io/gorm"
 )
 

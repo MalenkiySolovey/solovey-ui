@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 func TestLegacyPanelUpdateIsReadOnlyCompatibilityMetadata(t *testing.T) {

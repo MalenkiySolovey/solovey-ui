@@ -5,7 +5,7 @@ package password
 import (
 	"context"
 
-	backendpassword "github.com/MalenkiySolovey/solovey-backend/security/password"
+	backendpassword "github.com/AviaryDevs/solovey-backend/security/password"
 )
 
 const (

@@ -3,7 +3,7 @@ package bind
 import (
 	"net"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 type ListenResult struct {

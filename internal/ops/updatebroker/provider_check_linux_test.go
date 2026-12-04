@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/targetcheck"
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/targetcheck"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func TestProviderCheckReportBindsInputAndExactObservedSource(t *testing.T) {

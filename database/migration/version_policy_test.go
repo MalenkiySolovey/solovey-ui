@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/publicsurface"
+	"github.com/AviaryDevs/solovey-ui/componenthost/publicsurface"
 	"github.com/gin-gonic/gin"
 )
 

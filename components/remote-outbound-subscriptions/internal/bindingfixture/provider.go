@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"testing"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
 )
 
 func Provider(t testing.TB) coreprovider.Identity {

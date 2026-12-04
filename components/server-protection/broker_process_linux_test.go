@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestBuiltBrokerProductionCompositionFirstDenialAuthorizationAndShutdown(t *testing.T) {

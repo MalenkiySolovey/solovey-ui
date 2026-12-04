@@ -3,9 +3,9 @@ package entityclients
 import (
 	"encoding/json"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	clientdevices "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients/devices"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	clientdevices "github.com/AviaryDevs/solovey-ui/internal/entities/clients/devices"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"gorm.io/gorm"
 )
 

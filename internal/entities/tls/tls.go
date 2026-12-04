@@ -4,11 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityidentity "github.com/MalenkiySolovey/solovey-ui/internal/entities/identity"
-	entityorder "github.com/MalenkiySolovey/solovey-ui/internal/entities/order"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/saveidentity"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityidentity "github.com/AviaryDevs/solovey-ui/internal/entities/identity"
+	entityorder "github.com/AviaryDevs/solovey-ui/internal/entities/order"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/saveidentity"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"gorm.io/gorm"
 )
 

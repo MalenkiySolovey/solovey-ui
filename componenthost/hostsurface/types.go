@@ -1,7 +1,7 @@
 package hostsurface
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/hostsurface"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/hostsurface"
 )
 
 const SchemaV1 = canonical.SchemaV1

@@ -3,9 +3,9 @@ package api
 import (
 	"net/http"
 
-	"github.com/MalenkiySolovey/solovey-backend/http/requestidentity"
-	clientidentity "github.com/MalenkiySolovey/solovey-backend/security/clientidentity"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/http/requestidentity"
+	clientidentity "github.com/AviaryDevs/solovey-backend/security/clientidentity"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

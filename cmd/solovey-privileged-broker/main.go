@@ -12,10 +12,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	"github.com/MalenkiySolovey/solovey-ui/internal/evidencebundle"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/internal/evidencebundle"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
 )
 
 func main() {

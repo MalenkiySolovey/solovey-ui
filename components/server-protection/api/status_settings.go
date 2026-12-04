@@ -2,19 +2,19 @@
 
 package api
 
-import hostinventory "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+import hostinventory "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 
 import (
 	"context"
 	"errors"
 	"net/http"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionobservation "github.com/MalenkiySolovey/solovey-component-server-protection/service/observation"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	protectionhealth "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendhealth"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionobservation "github.com/AviaryDevs/solovey-component-server-protection/service/observation"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	protectionhealth "github.com/AviaryDevs/solovey-ui/components/server-protection/backendhealth"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 	"github.com/gin-gonic/gin"
 )
 

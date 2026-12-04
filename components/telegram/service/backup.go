@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"sync"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	canonical "github.com/MalenkiySolovey/solovey-component-telegram/service"
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	canonical "github.com/AviaryDevs/solovey-component-telegram/service"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 const (

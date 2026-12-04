@@ -5,7 +5,7 @@ package importxui
 import (
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 )
 
 func TestImportedDisabledClientCannotAcquireQuotaResetAuthority(t *testing.T) {

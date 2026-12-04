@@ -9,12 +9,12 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-host/hostref"
-	hostoutbounds "github.com/MalenkiySolovey/solovey-host/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/backendoutbounds"
-	"github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/internal/bindingfixture"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-host/hostref"
+	hostoutbounds "github.com/AviaryDevs/solovey-host/outbounds"
+	"github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/backendoutbounds"
+	"github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/internal/bindingfixture"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
 	"gorm.io/gorm"
 )
 

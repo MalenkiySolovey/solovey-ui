@@ -15,7 +15,8 @@ concurrency:
 jobs:
   channel-main:
     name: Signed main channel expiry
-    if: github.repository == 'MalenkiySolovey/solovey-ui' && github.ref == 'refs/heads/main'
+    # Restrict this job to the original Product repository, independent of its owner.
+    if: github.repository_id == '1267393624' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

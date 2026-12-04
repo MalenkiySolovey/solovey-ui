@@ -1,7 +1,7 @@
 package web
 
 import (
-	owner "github.com/MalenkiySolovey/solovey-backend/http/frontend"
+	owner "github.com/AviaryDevs/solovey-backend/http/frontend"
 	"io/fs"
 )
 

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
 	gormsqlite "gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

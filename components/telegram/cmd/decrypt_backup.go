@@ -11,9 +11,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	optionalcmd "github.com/MalenkiySolovey/solovey-ui/componenthost/commands"
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	optionalcmd "github.com/AviaryDevs/solovey-ui/componenthost/commands"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"golang.org/x/term"
 )
 

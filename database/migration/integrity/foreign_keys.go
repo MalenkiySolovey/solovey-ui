@@ -2,8 +2,8 @@ package integrity
 
 import (
 	"fmt"
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/integrity"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/integrity"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 	"gorm.io/gorm"
 )
 

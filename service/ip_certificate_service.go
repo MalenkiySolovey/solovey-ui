@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	ipcertops "github.com/MalenkiySolovey/solovey-ui/internal/ops/ipcert"
-	ipcertsvc "github.com/MalenkiySolovey/solovey-ui/service/ipcert"
+	ipcertops "github.com/AviaryDevs/solovey-ui/internal/ops/ipcert"
+	ipcertsvc "github.com/AviaryDevs/solovey-ui/service/ipcert"
 )
 
 // IpCertificateService binds certificate issuance to settings and runtime actions.

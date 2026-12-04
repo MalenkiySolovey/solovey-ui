@@ -2,7 +2,7 @@
 
 package api
 
-import hostinventory "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+import hostinventory "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 
 import (
 	"errors"
@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 	"github.com/gin-gonic/gin"
 )
 

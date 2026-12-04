@@ -1,12 +1,12 @@
 # Panel management/v1 compatibility boundary
 
 The sole editable schema, codec, generator and conformance vectors are maintained
-in [solovey-contracts](https://github.com/MalenkiySolovey/solovey-contracts).
+in [solovey-contracts](https://github.com/AviaryDevs/solovey-contracts).
 Panel and Node use the same accepted immutable Go module and checksum recorded
 in `contracts/PIN.json`. Product stable remains `v2026.5.1`; schema remains 1.13.
 
 Panel's production/test imports use
-`github.com/MalenkiySolovey/solovey-contracts/management/v1` directly. The old
+`github.com/AviaryDevs/solovey-contracts/management/v1` directly. The old
 published Panel package path remains as `compat.go`, a bounded generated type
 alias/function forwarding shim for existing source importers. It owns no schema,
 validation algorithm or catalog. It is deprecated; keep it until an explicitly

@@ -3,11 +3,11 @@ package api
 import (
 	"errors"
 
-	"github.com/MalenkiySolovey/solovey-backend/componentapi"
-	"github.com/MalenkiySolovey/solovey-backend/componentview"
-	host "github.com/MalenkiySolovey/solovey-host/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/composition/componentmanagement"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/componentapi"
+	"github.com/AviaryDevs/solovey-backend/componentview"
+	host "github.com/AviaryDevs/solovey-host/componenthost"
+	"github.com/AviaryDevs/solovey-ui/composition/componentmanagement"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

@@ -3,8 +3,8 @@ package tagrefs
 import (
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/composition"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/composition"
 )
 
 func inboundGroupReferences(rows []model.Inbound, tag string) ([]TagReference, error) {

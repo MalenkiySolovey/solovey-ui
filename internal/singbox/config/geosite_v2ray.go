@@ -3,7 +3,7 @@ package singboxconfig
 import (
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"google.golang.org/protobuf/encoding/protowire"
 )
 

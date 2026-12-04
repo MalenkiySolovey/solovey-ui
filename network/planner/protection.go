@@ -5,9 +5,9 @@ import (
 	"sort"
 	"strconv"
 
-	networkintent "github.com/MalenkiySolovey/solovey-host/network/intent"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostref"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	networkintent "github.com/AviaryDevs/solovey-host/network/intent"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostref"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 const ProtectionResourceRef = networkintent.ProtectionResourceRef

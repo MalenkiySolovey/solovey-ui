@@ -6,13 +6,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	canonical "github.com/MalenkiySolovey/solovey-host/network/planning"
+	canonical "github.com/AviaryDevs/solovey-host/network/planning"
 	"sort"
 	"strings"
 
-	networkintent "github.com/MalenkiySolovey/solovey-host/network/intent"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostref"
-	platform "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	networkintent "github.com/AviaryDevs/solovey-host/network/intent"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostref"
+	platform "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 const Schema = canonical.Schema

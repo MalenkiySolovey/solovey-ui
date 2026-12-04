@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
-	"github.com/MalenkiySolovey/solovey-ui/util/secretbox"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/secretbox"
 	"gorm.io/gorm"
 )
 

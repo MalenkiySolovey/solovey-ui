@@ -3,9 +3,9 @@ package service
 import (
 	"encoding/json"
 
-	settingsmanager "github.com/MalenkiySolovey/solovey-backend/settings/manager"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	subformats "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/formats"
+	settingsmanager "github.com/AviaryDevs/solovey-backend/settings/manager"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	subformats "github.com/AviaryDevs/solovey-ui/internal/subscriptions/formats"
 
 	"gorm.io/gorm"
 )

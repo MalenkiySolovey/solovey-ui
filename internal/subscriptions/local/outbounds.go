@@ -7,15 +7,15 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	clientfacts "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	suburi "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
-	"github.com/MalenkiySolovey/solovey-ui/util/secretbox"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	clientfacts "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	suburi "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-ui/util/secretbox"
 )
 
 type OutboundSet struct {

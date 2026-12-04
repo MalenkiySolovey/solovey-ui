@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	protectionfirewall "github.com/MalenkiySolovey/solovey-component-server-protection/service/firewall"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	protectionfirewall "github.com/AviaryDevs/solovey-component-server-protection/service/firewall"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestLinuxProductionHelperCompositionWithoutBrokerPersistsHelperCallFailed(t *testing.T) {

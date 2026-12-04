@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 const (

@@ -1,7 +1,7 @@
 package coreinboundcontrol
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-host/coreruntime/inboundcontrol"
+	canonical "github.com/AviaryDevs/solovey-host/coreruntime/inboundcontrol"
 )
 
 const (
@@ -18,10 +18,10 @@ const (
 	PinnedUTLSModuleSum         = "h1:Cp+yWkNTFkSihETgGWq34hlVFds5HpYWVOR1xovUVTs="
 	PinnedUTLSSourceRevision    = "f7d52c22f3a8d2f510ad1470f75cb6c3fe26aa37"
 
-	CapabilityResolverRevisionV1            = "3289a17b53c0f2877dbb0f61ad9583302bba5bad4546bd9397b28915d7e52ddd"
+	CapabilityResolverRevisionV1            = "ee299f34b48a339102fdca1f0230b715fc2b82cebf9f9627ec56f553f3ae06e4"
 	BuildProfileWithUTLSRevision            = "2573ebf675608c4e589ebc062ecf46078f77244489cb5a1578ecb2b649ae0608"
 	BuildProfileWithoutUTLSRevision         = "a55ee5ad8f16d0ab527a612e4a89e2170b2751af200430a90022df99cc33192d"
-	PinnedRuntimeIdentityWithUTLSRevisionV1 = "e04d45b4d4e2b95f4b003f31680797dc079d2a9e3745c1e9597cfaf5a3b78d33"
+	PinnedRuntimeIdentityWithUTLSRevisionV1 = "d43a3d6b7f2c47358cb7757018c6695a027bde81192ae0708f0ebb7a143a4716"
 )
 
 type ReasonCode = canonical.ReasonCode

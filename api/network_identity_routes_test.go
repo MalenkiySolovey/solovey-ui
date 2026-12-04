@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	identity "github.com/MalenkiySolovey/solovey-host/networkidentity"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/service/resourceinventory"
+	identity "github.com/AviaryDevs/solovey-host/networkidentity"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/service/resourceinventory"
 )
 
 type networkIdentityReaderFunc func(context.Context, hostresources.ResourceSnapshot) identity.Snapshot

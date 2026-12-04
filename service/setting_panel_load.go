@@ -3,10 +3,10 @@ package service
 import (
 	"strconv"
 
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	settingsvalidation "github.com/MalenkiySolovey/solovey-backend/settings/validation"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	settingsvalidation "github.com/AviaryDevs/solovey-backend/settings/validation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 type PanelLoadSettings struct {

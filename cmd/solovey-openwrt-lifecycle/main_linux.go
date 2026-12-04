@@ -15,12 +15,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	openwrt "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	openwrt "github.com/AviaryDevs/solovey-ui/deploy/openwrt"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 )
 
 const (

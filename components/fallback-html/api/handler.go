@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"strconv"
 
-	fallbackcomponent "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
+	fallbackcomponent "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
 	"github.com/gin-gonic/gin"
 )
 

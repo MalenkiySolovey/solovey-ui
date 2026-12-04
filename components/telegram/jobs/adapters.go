@@ -5,11 +5,11 @@ package jobs
 import (
 	"context"
 
-	canonical "github.com/MalenkiySolovey/solovey-component-telegram/jobs"
-	telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
-	telegramservice "github.com/MalenkiySolovey/solovey-ui/components/telegram/service"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	canonical "github.com/AviaryDevs/solovey-component-telegram/jobs"
+	telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
+	telegramservice "github.com/AviaryDevs/solovey-ui/components/telegram/service"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/robfig/cron/v3"
 )
 

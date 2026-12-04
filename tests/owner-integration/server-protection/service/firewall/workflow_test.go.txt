@@ -1,8 +1,8 @@
 package firewall
 
-import "github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendstore"
+import "github.com/AviaryDevs/solovey-ui/components/server-protection/backendstore"
 
-import protectiondata "github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+import protectiondata "github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 
 import (
 	"context"
@@ -13,14 +13,14 @@ import (
 	"testing"
 	"time"
 
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/components/server-protection/backendnetwork"
-	protectionartifacts "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/artifacts"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
-	sptest "github.com/MalenkiySolovey/solovey-ui/testsupport/serverprotection"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/components/server-protection/backendnetwork"
+	protectionartifacts "github.com/AviaryDevs/solovey-ui/components/server-protection/service/artifacts"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
+	sptest "github.com/AviaryDevs/solovey-ui/testsupport/serverprotection"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

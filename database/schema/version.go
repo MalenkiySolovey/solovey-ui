@@ -3,8 +3,8 @@ package schema
 
 import (
 	"errors"
-	storageschema "github.com/MalenkiySolovey/solovey-backend/storage/schema"
-	"github.com/MalenkiySolovey/solovey-ui/config/versionpolicy"
+	storageschema "github.com/AviaryDevs/solovey-backend/storage/schema"
+	"github.com/AviaryDevs/solovey-ui/config/versionpolicy"
 	"gorm.io/gorm"
 )
 

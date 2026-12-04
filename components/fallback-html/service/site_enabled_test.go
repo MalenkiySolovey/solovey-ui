@@ -5,7 +5,7 @@ package service
 import (
 	"testing"
 
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
 )
 
 func TestCreateSiteHonorsExplicitDisabledState(t *testing.T) {

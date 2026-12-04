@@ -15,12 +15,12 @@ import (
 	"testing"
 	"time"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	neutral "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/publicsurface"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
-	fallbackservice "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	neutral "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/componenthost/publicsurface"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
+	fallbackservice "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
 	"github.com/gin-gonic/gin"
 )
 

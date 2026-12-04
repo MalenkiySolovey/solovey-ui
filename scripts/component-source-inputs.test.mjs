@@ -13,7 +13,7 @@ const verifyUIAPI = (root, directory) => rawVerifyUIAPI(root, directory, path.jo
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(),'component sources '))
   t.after(() => fs.rmSync(root,{recursive:true,force:true}))
-  const source = {id:'telegram',module:'github.com/MalenkiySolovey/solovey-component-telegram',version:'v0.1.0',sourceCommit:'1'.repeat(40),sourceTree:'2'.repeat(40),moduleChecksum:`h1:${'a'.repeat(43)}=`,goModChecksum:`h1:${'b'.repeat(43)}=`,manifestSHA256:'',frontendSHA256:'',files:{}}
+  const source = {id:'telegram',module:'github.com/AviaryDevs/solovey-component-telegram',version:'v0.1.0',sourceCommit:'1'.repeat(40),sourceTree:'2'.repeat(40),moduleChecksum:`h1:${'a'.repeat(43)}=`,goModChecksum:`h1:${'b'.repeat(43)}=`,manifestSHA256:'',frontendSHA256:'',files:{}}
   const directory = path.join(root,'.component-sources/telegram')
   const apiFiles = {'src/componentSystem/sdk.ts':'export const register = () => {}\n','package-lock.json':'{}\n','.node-version':'25.9.0\n'}
   for (const [name,bytes] of Object.entries(apiFiles)) { fs.mkdirSync(path.dirname(path.join(root,'frontend',name)),{recursive:true}); fs.writeFileSync(path.join(root,'frontend',name),bytes) }

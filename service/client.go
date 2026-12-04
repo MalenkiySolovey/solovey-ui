@@ -3,8 +3,8 @@ package service
 import (
 	"encoding/json"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	clientsvc "github.com/MalenkiySolovey/solovey-ui/service/client"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	clientsvc "github.com/AviaryDevs/solovey-ui/service/client"
 
 	"gorm.io/gorm"
 )

@@ -3,7 +3,7 @@ package api
 import (
 	"net/http"
 
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-gonic/gin"
 )

@@ -7,9 +7,11 @@ import {execFileSync, spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {prepareComponentSources, readSourceLock, regularSourceTree, validateBuildEnvironment} from './component-source-inputs.mjs'
 import {materializeOwnerSource} from './protection-owner-inputs.mjs'
+import {readSourceProjection} from './source-references.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const module = 'github.com/MalenkiySolovey/solovey-component-server-protection'
+const {modules} = readSourceProjection(root)
+const module = modules['component-server-protection']
 const input = readSourceLock(root).sources.find(source => source.id === 'server-protection')
 assert.ok(input, 'accepted immutable Server Protection source input is required')
 assert.equal(input.module, module)
@@ -33,7 +35,7 @@ assert.ok(selected.Dir && fs.statSync(selected.Dir).isDirectory())
 const dependencyJSON = go(['list', '-deps', '-test', '-json', module + '/...'])
 const dependencies = (dependencyJSON.match(/^{[\s\S]*?^}/gm) ?? []).map(JSON.parse)
 assert.ok(dependencies.length > 0)
-const allowed = new Set([module, 'github.com/MalenkiySolovey/solovey-host', 'golang.org/x/sys'])
+const allowed = new Set([module, modules.host, 'golang.org/x/sys'])
 for (const dependency of dependencies) if (dependency.Module) {
   assert.ok(allowed.has(dependency.Module.Path), 'private or unreviewed producer dependency: ' + dependency.ImportPath)
   assert.ok(!dependency.Module.Replace, 'producer dependency substitution')

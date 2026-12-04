@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 )
 
 func TestSingBoxBaseProviderDirectSettingsUsesOwnerAndFullPreflight(t *testing.T) {

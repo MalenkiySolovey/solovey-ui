@@ -10,7 +10,7 @@ import (
 	"runtime/debug"
 	"testing"
 
-	provider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+	provider "github.com/AviaryDevs/solovey-ui/core/provider"
 )
 
 func Identity(t testing.TB, id string) provider.Identity {

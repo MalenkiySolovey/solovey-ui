@@ -10,10 +10,10 @@ import (
 	"os"
 	"strings"
 
-	optionalcmd "github.com/MalenkiySolovey/solovey-ui/componenthost/commands"
-	importxui "github.com/MalenkiySolovey/solovey-ui/components/import-xui/database"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	optionalcmd "github.com/AviaryDevs/solovey-ui/componenthost/commands"
+	importxui "github.com/AviaryDevs/solovey-ui/components/import-xui/database"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 func init() {

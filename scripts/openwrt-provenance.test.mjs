@@ -521,7 +521,7 @@ test('tampered cached Go module source fails the production go mod verify bounda
   const root = temporaryDirectory('solovey-go-mod-verify-')
   const goMod = path.join(root, 'go.mod')
   const goSum = path.join(root, 'go.sum')
-  fs.writeFileSync(goMod, 'module github.com/MalenkiySolovey/solovey-ui\n\ngo 1.26.6\n\nrequire github.com/google/uuid v1.6.0\n')
+  fs.writeFileSync(goMod, 'module github.com/AviaryDevs/solovey-ui\n\ngo 1.26.6\n\nrequire github.com/google/uuid v1.6.0\n')
   fs.writeFileSync(goSum, [
     'github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=',
     'github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=',
@@ -829,7 +829,7 @@ function apkMetadataDump(maintainer = 'MalenkiySolovey', architecture = 'x86_64'
     '  license: GPL-3.0-only',
     '  origin: feeds/base/solovey-ui',
     `  maintainer: ${maintainer}`,
-    '  url: https://github.com/MalenkiySolovey/solovey-ui',
+    '  url: https://github.com/AviaryDevs/solovey-ui',
     '  installed-size: 30',
     `  depends: # ${dependencies.length} items`,
     ...dependencies.map(value => `    - ${value}`),
@@ -936,7 +936,7 @@ function makeProviderStage(provider) {
   write(fixture.source, 'go.sum', 'fixture sum\n')
   write(fixture.source, 'go.extended.sum', 'extended fixture sum\n')
   const proof = createDependencyProof([
-    { Path: 'github.com/MalenkiySolovey/solovey-ui', Main: true },
+    { Path: 'github.com/AviaryDevs/solovey-ui', Main: true },
     { Path: 'github.com/sagernet/sing-box', Version: `v${source.runtimeSemanticVersion}`, Replace: {
       Path: source.module, Version: source.providerVersion, Sum: source.moduleSum, GoModSum: `h1:${'x'.repeat(43)}=`,
     } },
@@ -1067,13 +1067,13 @@ function makeDependencyAuthority() {
   const root = temporaryDirectory('solovey-go-dependencies-')
   const goMod = path.join(root, 'go.mod')
   const goSum = path.join(root, 'go.sum')
-  fs.writeFileSync(goMod, 'module github.com/MalenkiySolovey/solovey-ui\n\ngo 1.26.6\n')
+  fs.writeFileSync(goMod, 'module github.com/AviaryDevs/solovey-ui\n\ngo 1.26.6\n')
   fs.writeFileSync(goSum, `example.invalid/module v1.0.0 ${authenticatedSum(1)}\nexample.invalid/module v1.0.0/go.mod ${authenticatedSum(2)}\n`)
   return {
     goMod,
     goSum,
     modules: [
-      { Path: 'github.com/MalenkiySolovey/solovey-ui', Main: true },
+      { Path: 'github.com/AviaryDevs/solovey-ui', Main: true },
       { Path: 'example.invalid/module', Version: 'v1.0.0', Sum: authenticatedSum(1), GoModSum: authenticatedSum(2) },
     ],
   }

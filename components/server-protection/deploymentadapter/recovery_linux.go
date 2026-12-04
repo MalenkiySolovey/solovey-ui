@@ -3,7 +3,7 @@
 package deploymentadapter
 
 import (
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
 )
 
 // LoadInstalledRecoveryProjection selects exactly one authenticated installed

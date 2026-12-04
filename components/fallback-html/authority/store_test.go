@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	neutral "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	neutral "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

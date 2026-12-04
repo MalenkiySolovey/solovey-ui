@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
 )
 
 const maxOptionStripKeyOwners = 128

@@ -3,9 +3,9 @@ package netentity
 import (
 	"encoding/json"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityservices "github.com/MalenkiySolovey/solovey-ui/internal/entities/services"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityservices "github.com/AviaryDevs/solovey-ui/internal/entities/services"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 
 	"gorm.io/gorm"
 )

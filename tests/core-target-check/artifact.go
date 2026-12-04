@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 // Ephemeral qualification signatures exercise the existing trust owner against
@@ -95,11 +95,11 @@ func inspectArtifactFixture(file *os.File, source coreprovider.Source, contentDi
 		func(m *release.Manifest) { m.CoreProviders[0].ModuleSum = "h1:" + strings.Repeat("A", 43) + "=" },
 		func(m *release.Manifest) {
 			id, name := "shtorm-extended", "Shtorm Extended"
-			repository := "https://github.com/MalenkiySolovey/sing-box-extended"
+			repository := "https://github.com/AviaryDevs/sing-box-extended"
 			upstream := "https://github.com/shtorm-7/sing-box-extended"
 			if source.ID == id {
 				id, name = "sing-box", "Official"
-				repository = "https://github.com/MalenkiySolovey/sing-box"
+				repository = "https://github.com/AviaryDevs/sing-box"
 				upstream = "https://github.com/SagerNet/sing-box"
 			}
 			m.CoreProviders[0].ID, m.CoreProviders[0].Name = id, name

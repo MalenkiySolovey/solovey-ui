@@ -1,8 +1,8 @@
 package service
 
 import (
-	settingscrypto "github.com/MalenkiySolovey/solovey-ui/internal/settings/crypto"
-	"github.com/MalenkiySolovey/solovey-ui/util/secretbox"
+	settingscrypto "github.com/AviaryDevs/solovey-ui/internal/settings/crypto"
+	"github.com/AviaryDevs/solovey-ui/util/secretbox"
 )
 
 var (

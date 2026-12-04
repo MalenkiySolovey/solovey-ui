@@ -6,7 +6,7 @@ import (
 	"errors"
 	"os"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
 )
 
 var ErrInstalledRuntimeRootUnavailable = errors.New("installed Server Protection runtime root is unavailable")

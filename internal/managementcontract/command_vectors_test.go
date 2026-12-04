@@ -8,13 +8,13 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	wire "github.com/MalenkiySolovey/solovey-contracts/management/v1"
+	wire "github.com/AviaryDevs/solovey-contracts/management/v1"
 )
 
 // These fixtures use temporary SQLite rows to exercise the existing owner CAS.

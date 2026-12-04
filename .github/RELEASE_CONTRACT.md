@@ -39,11 +39,17 @@ Release checklist:
   secret and key ID. Never put a private key in source, an image, a panel
   setting, logs, or release notes.
 - Publish the same signed release set to the version tag and the matching
-  `channel-main` or `channel-beta` pointer. The channel tag is a transport
+  `channel-main-v2` or `channel-beta-v2` pointer. The exact source's
+  `config/identity/update-channel-generation` selects the transport for both
+  the embedded updater and publication. The channel tag is a transport
   pointer, not a trust root; `solovey-ui-release.json` is the signed authority.
   Subsequent [main-channel renewal](../docs/release-policy.md#main-channel-renewal)
   can replace that envelope and checksum on the mutable pointer only. All
   payload fields and versioned release assets remain unchanged.
+- Older binaries still fetch `channel-main` or `channel-beta`, even after a
+  repository transfer redirects their request. Keep those paths reserved for
+  their compatible signed release sets. A publisher must not place a manifest
+  with the new binary/provider source identities on the original paths.
 - Verify the public-root set embedded into the production build. An empty or
   unusable root set must remain fail-closed as `SIGNING_UNAVAILABLE`.
 - Run `go test ./config/... ./database/... ./service ./internal/release`.

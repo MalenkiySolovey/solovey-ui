@@ -2,7 +2,7 @@
 
 package telegram_test
 
-import telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
+import telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
 
 type testTelegramSettings struct {
 	telegramsettings.Reader

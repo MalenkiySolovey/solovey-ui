@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/mountevidence"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/mountevidence"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 	"github.com/shirou/gopsutil/v4/mem"
 )
 

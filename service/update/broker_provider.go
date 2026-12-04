@@ -14,13 +14,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	backupdb "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	contract "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	backupdb "github.com/AviaryDevs/solovey-ui/database/backup"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	"gorm.io/gorm"
 )
 
 type BrokerProvider struct {
@@ -31,11 +32,11 @@ type BrokerProvider struct {
 	Root                         string
 	backupOps                    updateBackupOps
 	observeRollbackAuthority     func(context.Context, model.UpdateOperation) (contract.ObservationV1, error)
-	restorePending               bool
-	restoredDatabase             backupdb.RestoreExecutionResult
 	configuration                CoreConfigurationOwner
 	providerMaintenanceOperation string
 }
+
+var errRollbackBrokerReplyPending = errors.New("waiting for the bound rollback handoff")
 
 func NewBrokerProvider(client *broker.Client, fetcher release.Fetcher, source release.Source) *BrokerProvider {
 	if client == nil {
@@ -457,7 +458,7 @@ func (reader *updateContextReader) Read(buffer []byte) (int, error) {
 	return reader.reader.Read(buffer)
 }
 
-func (p *BrokerProvider) validateDatabaseRollback(ctx context.Context, operation model.UpdateOperation) (*os.File, error) {
+func (p *BrokerProvider) openDatabaseRollback(operation model.UpdateOperation) (*os.File, error) {
 	if p == nil || filepath.Base(filepath.Clean(p.Root)) != "update-cache" || !safeID(operation.OperationID, 96) || !validDigest(operation.BackupRef) {
 		return nil, ErrRecoveryRequired
 	}
@@ -474,21 +475,7 @@ func (p *BrokerProvider) validateDatabaseRollback(ctx context.Context, operation
 	if err != nil {
 		return nil, ErrRecoveryRequired
 	}
-	digest, digestErr := boundedReaderDigest(file, backupdb.MaxRestoreBytes)
-	if digestErr != nil || digest != operation.BackupRef {
-		_ = file.Close()
-		return nil, ErrRecoveryRequired
-	}
-	if _, err := file.Seek(0, io.SeekStart); err != nil {
-		_ = file.Close()
-		return nil, ErrRecoveryRequired
-	}
-	rehearsal, rehearsalErr := backupdb.Rehearse(ctx, file)
-	if rehearsalErr != nil || !rehearsal.Possible || rehearsal.BackupDigest != operation.BackupRef || rehearsal.BackupBytes <= 0 || rehearsal.BackupBytes > backupdb.MaxRestoreBytes {
-		_ = file.Close()
-		return nil, ErrRecoveryRequired
-	}
-	if _, err := file.Seek(0, io.SeekStart); err != nil {
+	if info, err := file.Stat(); err != nil || !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > backupdb.MaxRestoreBytes {
 		_ = file.Close()
 		return nil, ErrRecoveryRequired
 	}
@@ -515,7 +502,11 @@ func (p *BrokerProvider) Activate(ctx context.Context, operation model.UpdateOpe
 		return err
 	}
 	if result.ProviderRevision != contract.ProviderRevision || result.ActiveSequence != operation.Sequence || result.ActiveDigest != operation.ManifestDigest {
-		return ErrRevisionMismatch
+		return errors.Join(ErrRevisionMismatch, errActivationOutcomePending)
+	}
+	if result.RestartRequired {
+		// The broker has rotated its client manifest to the new generation.
+		return ErrRestartPending
 	}
 	return nil
 }
@@ -561,60 +552,51 @@ func (p *BrokerProvider) Rollback(ctx context.Context, operation model.UpdateOpe
 			return false, ErrRecoveryRequired
 		}
 	}
-	backup, err := p.validateDatabaseRollback(ctx, operation)
+	dbPath := configstorage.GetDBPath()
+	if runtime.GOOS != "linux" || dbPath != contract.NativeRollbackDatabasePath(os.Geteuid() == 0) {
+		return false, ErrRecoveryRequired
+	}
+	backup, err := p.openDatabaseRollback(operation)
 	if err != nil {
 		return false, err
 	}
 	defer backup.Close()
+	candidate, err := backupdb.StageSignedRollback(ctx, dbPath, backup, operation.BackupRef, func(db *gorm.DB) error {
+		repository := Repository{DB: func() *gorm.DB { return db }}
+		_, err := repository.rebindRestoredRollback(ctx, operation, operation.ReasonCode)
+		return err
+	})
+	if err != nil {
+		return false, errors.Join(ErrRecoveryRequired, err)
+	}
+	defer candidate.Close()
+	binding := contract.RollbackDatabaseV1{BackupDigest: operation.BackupRef, DatabaseDigest: candidate.DatabaseDigest}
 	var result contract.RollbackResultV1
 	err = p.mutate(ctx, broker.VerbUpdateRollback, operation, 800_004, contract.RollbackRequestV1{Release: releaseIdentityFromOperation(operation),
-		RollbackRef: updateRef(operation, "rollback"), ReasonCode: operation.ReasonCode}, &result)
+		RollbackRef: updateRef(operation, "rollback"), ReasonCode: operation.ReasonCode, Database: &binding}, &result)
+	if errors.Is(err, ErrProviderUnavailable) {
+		// A lost reply never grants commit authority. The existing startup
+		// reconciliation retries this bound operation with a fresh fence.
+		return false, errRollbackBrokerReplyPending
+	}
 	if err != nil {
 		return false, err
 	}
-	if result.ProviderRevision != contract.ProviderRevision || !result.RolledBack || !result.ManagementReady {
+	if result.ProviderRevision != contract.ProviderRevision || !result.ManagementReady {
 		return false, ErrRevisionMismatch
 	}
-	restored, err := backupdb.RestoreContextDetailed(ctx, backup)
-	if err != nil || !restored.Rehearsal.Possible || restored.Rehearsal.BackupDigest != operation.BackupRef {
-		return false, errors.Join(err, ErrRecoveryRequired)
+	if result.RolledBack && result.Database == nil {
+		return true, nil // The prepared executable never became active.
 	}
-	p.restorePending = true
-	p.restoredDatabase = restored
-	return true, nil
-}
-
-func (p *BrokerProvider) DatabaseRollbackContext(ctx context.Context) context.Context {
-	if p != nil && p.restorePending {
-		return p.restoredDatabase.DatabaseContext(ctx)
+	if result.Database == nil || result.RolledBack || result.Database.Validate() != nil || result.Database.Database != binding ||
+		result.Database.OperationID != operation.OperationID || result.Database.ManifestDigest != operation.ManifestDigest ||
+		result.Database.ArtifactDigest != operation.ArtifactSetDigest {
+		return false, ErrRevisionMismatch
 	}
-	return ctx
-}
-
-func (p *BrokerProvider) HasPendingDatabaseRollback() bool { return p != nil && p.restorePending }
-
-func (p *BrokerProvider) CompleteDatabaseRollback(ctx context.Context) error {
-	if p == nil || !p.restorePending {
-		return nil
+	if err := candidate.Commit(ctx, *result.Database); !errors.Is(err, backupdb.ErrSignedRollbackRestart) {
+		return false, errors.Join(ErrRecoveryRequired, err)
 	}
-	_, _, err := backupdb.CompletePendingRestore(ctx)
-	if err == nil {
-		p.restorePending = false
-		p.restoredDatabase = backupdb.RestoreExecutionResult{}
-	}
-	return err
-}
-
-func (p *BrokerProvider) AbortDatabaseRollback() error {
-	if p == nil || !p.restorePending {
-		return nil
-	}
-	err := backupdb.AbortPendingRestore()
-	if err == nil {
-		p.restorePending = false
-		p.restoredDatabase = backupdb.RestoreExecutionResult{}
-	}
-	return err
+	return false, ErrRestartPending
 }
 
 func (p *BrokerProvider) Reconcile(ctx context.Context, operation model.UpdateOperation) (State, error) {
@@ -624,11 +606,17 @@ func (p *BrokerProvider) Reconcile(ctx context.Context, operation model.UpdateOp
 	var result contract.ObservationV1
 	_, err := p.Client.Invoke(ctx, broker.Call{Verb: broker.VerbUpdateObserve, OperationID: operation.OperationID + "-reconcile",
 		Timeout: 15 * time.Second, Payload: contract.EmptyV1{}}, &result)
-	if err != nil || result.ProviderRevision != contract.ProviderRevision {
-		if p.providerMaintenanceFor(operation) && (State(operation.State) == StateActivating || State(operation.State) == StateVerifyingActive) {
-			return StateVerifyingActive, nil
+	if err != nil {
+		if !p.providerMaintenanceFor(operation) && State(operation.State) == StateRollingBack {
+			return StateRollingBack, nil
+		}
+		if activationInProgress(operation) {
+			return State(operation.State), errActivationOutcomePending
 		}
 		return StateRecoveryRequired, ErrProviderUnavailable
+	}
+	if result.ProviderRevision != contract.ProviderRevision {
+		return StateRecoveryRequired, ErrRevisionMismatch
 	}
 	if p.providerMaintenanceFor(operation) && !providerProofMatchesOperation(operation, result) {
 		return StateRecoveryRequired, ErrRecoveryRequired
@@ -652,13 +640,29 @@ func reconcileBrokerObservation(operation model.UpdateOperation, result contract
 			return StateRecoveryRequired, ErrRecoveryRequired
 		}
 	}
+	ref := updateRef(operation, "rollback")
+	live := result.RollbackAvailable && result.RollbackOperationID == operation.OperationID &&
+		result.RollbackManifestDigest == operation.ManifestDigest && result.RollbackRef == ref
+	prepared := result.PreparedRollbackAvailable && result.PreparedRollbackOperationID == operation.OperationID &&
+		result.PreparedRollbackManifestDigest == operation.ManifestDigest && result.PreparedRollbackRef == ref
+	if State(operation.State) == StateRollingBack && (live || prepared) {
+		return StateRollingBack, nil
+	}
+	if result.OrdinaryUpdate != nil {
+		identity := releaseIdentityFromOperation(operation)
+		identity.CoreProvider = result.OrdinaryUpdate.CoreProvider
+		if !result.OrdinaryUpdate.Matches(operation.OperationID, identity) {
+			return StateRecoveryRequired, ErrRecoveryRequired
+		}
+	}
+	active := operation.Sequence != 0 && result.ActiveSequence == operation.Sequence && result.ActiveDigest == operation.ManifestDigest
 	switch {
-	case result.VerifiedSequence == operation.Sequence && result.VerifiedDigest == operation.ManifestDigest && result.ManagementReady:
+	case active && live && result.VerifiedSequence == operation.Sequence && result.VerifiedDigest == operation.ManifestDigest && result.ManagementReady:
 		return StateApplied, nil
-	case result.ActiveSequence == operation.Sequence && result.ActiveDigest == operation.ManifestDigest:
+	case active && (live || prepared):
 		return StateVerifyingActive, nil
-	case result.PreparedRollbackAvailable && result.PreparedRollbackOperationID == operation.OperationID &&
-		result.PreparedRollbackManifestDigest == operation.ManifestDigest && result.PreparedRollbackRef == updateRef(operation, "rollback"):
+	case prepared && result.ActiveSequence == result.PreparedRollbackTargetSequence &&
+		result.ActiveDigest == result.PreparedRollbackTargetDigest && result.MaxActivatedSequence < operation.Sequence:
 		return StateRollbackPending, nil
 	default:
 		return StateRecoveryRequired, ErrRecoveryRequired
@@ -687,8 +691,22 @@ func (p *BrokerProvider) mutate(ctx context.Context, verb broker.Verb, operation
 		Timeout:  2 * time.Minute, Payload: payload}, target)
 	if err != nil {
 		var public *broker.PublicError
-		if errors.As(err, &public) && (public.Code == broker.CodeFence || public.Code == broker.CodeRevision || public.Code == broker.CodeIdempotency) {
-			return ErrRevisionMismatch
+		if errors.As(err, &public) {
+			switch public.Code {
+			case broker.CodeFence, broker.CodeRevision, broker.CodeIdempotency:
+				return ErrRevisionMismatch
+			case broker.CodeInvalidRequest, broker.CodeUnauthorized, broker.CodeUnsupported,
+				broker.CodeCapability, broker.CodeDeadline, broker.CodeValidation:
+				return ErrProviderUnavailable
+			default:
+				// A handler or receipt failure can be reported after activation's
+				// durable state was already published.
+				if verb == broker.VerbUpdateActivate {
+					return errActivationOutcomePending
+				}
+			}
+		} else if verb == broker.VerbUpdateActivate && errors.Is(err, broker.ErrOutcomeUnconfirmed) {
+			return errActivationOutcomePending
 		}
 		return ErrProviderUnavailable
 	}

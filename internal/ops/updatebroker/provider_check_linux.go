@@ -14,11 +14,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/targetcheck"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/targetcheck"
 )
 
 const providerCheckTimeout = 20 * time.Second

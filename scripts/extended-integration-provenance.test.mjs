@@ -4,13 +4,14 @@ import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { resolveBuildPlan } from './core-provider-build.mjs'
 import { readExtendedProvenance, verifyExtendedProvenance } from './extended-integration-provenance.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
 test('Extended source notice binds native baseline, dedicated copy, checksums and canonical Git series',() => {
   const lock=readExtendedProvenance()
   assert.equal(lock.runtimeSemanticVersion,'1.14.3')
   assert.equal(lock.sources[0].original.commit,'d9442d14b19ddd02605bf3ee893a171947038e19')
   assert.equal(lock.sources[1].original.commit,'75c3ac4fa12b4ded2dc01b392ed7d5eaf3ea6876')
-  assert.equal(lock.sources[0].replacement.repository,'https://github.com/MalenkiySolovey/sing-box-extended')
+  assert.equal(lock.sources[0].replacement.repository,readSourceProjection().core['extended-core'].web)
   assert.equal(lock.sources[0].patchSeries.patchCount,68)
   assert.equal(lock.sources[2].original.repository,'https://github.com/shtorm-7/sing')
   assert.equal(lock.sources[2].original.commit,'fe045639087fe73d1412b99f09486bbef96433db')
@@ -32,7 +33,7 @@ test('Extended provenance rejects changed authority, copy, checksums, transport 
     value => {value.sources[0].patchSeries.identity='0'.repeat(64)},
     value => {value.sources[1].patchSeries.commits.reverse()},
     value => {value.sources[0].patchSeries.upstreamTree='unresolved'},
-    value => {value.sources[0].replacement.repository='https://github.com/MalenkiySolovey/sing-box'},
+    value => {value.sources[0].replacement.repository=readSourceProjection().core['official-core'].web},
     value => {value.sources[0].patch={file:'duplicate.patch'}},
     value => {value.transport.version='v0.61.0-sing-box-mod.7'},
   ]) {

@@ -9,8 +9,8 @@ import (
 	"os"
 	"syscall"
 
-	openwrt "github.com/MalenkiySolovey/solovey-ui/deploy/openwrt"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	openwrt "github.com/AviaryDevs/solovey-ui/deploy/openwrt"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func main() {

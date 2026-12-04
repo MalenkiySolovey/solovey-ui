@@ -10,7 +10,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 	"github.com/mdlayher/netlink"
 	"golang.org/x/sys/unix"
 )

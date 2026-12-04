@@ -14,11 +14,11 @@
     "repository": "https://github.com/anytls/sing-anytls"
   },
   "replacement": {
-    "module": "github.com/MalenkiySolovey/sing-anytls",
+    "module": "github.com/AviaryDevs/sing-anytls",
     "version": "v0.0.12-0.20261011014237-8f440972b353",
     "commit": "8f440972b353f7ace3bbfbac9cf291938de5ab19",
-    "repository": "https://github.com/MalenkiySolovey/sing-anytls",
-    "sum": "h1:Lnjw34ch15qhggeavOMiQIJrk3N8rcsCoJOvciNHyaY=",
+    "repository": "https://github.com/AviaryDevs/sing-anytls",
+    "sum": "h1:0hIYCFXSgKsHpGGIzgRW0m/nm8MQCj+rm7Xcr6FCF8A=",
     "goModSum": "h1:7rjN6IukwysmdusYsrV51Fgu1uW6vsrdd6ctjnEAln8="
   },
   "license": "GPL-3.0-or-later",

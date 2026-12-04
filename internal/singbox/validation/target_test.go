@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	panelidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	panelidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func TestTargetCheckBindsExactInputAndDoesNotStartListenerOrWriteAssets(t *testing.T) {

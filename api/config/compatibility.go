@@ -3,12 +3,12 @@ package config
 import (
 	"encoding/json"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/assembly"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
-	subformats "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/formats"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/assembly"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
+	subformats "github.com/AviaryDevs/solovey-ui/internal/subscriptions/formats"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

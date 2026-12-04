@@ -1,9 +1,9 @@
 package crypto
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-backend/settings/crypto"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/util/secretbox"
+	canonical "github.com/AviaryDevs/solovey-backend/settings/crypto"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/util/secretbox"
 )
 
 type Candidate = canonical.Candidate

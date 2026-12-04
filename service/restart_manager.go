@@ -1,7 +1,7 @@
 package service
 
 import (
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
 	"os"
 	"runtime"
 	"sync"

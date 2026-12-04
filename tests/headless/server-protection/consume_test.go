@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	protection "github.com/MalenkiySolovey/solovey-component-server-protection"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/enforcement"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/helpercontract"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/observation"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/observationio"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/policy"
-	hostresources "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
-	networkintent "github.com/MalenkiySolovey/solovey-host/network/intent"
+	protection "github.com/AviaryDevs/solovey-component-server-protection"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/enforcement"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/helpercontract"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/observation"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/observationio"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/policy"
+	hostresources "github.com/AviaryDevs/solovey-host/componenthost/resources"
+	networkintent "github.com/AviaryDevs/solovey-host/network/intent"
 )
 
 // This standalone consumer intentionally has no Product dependency or executor.

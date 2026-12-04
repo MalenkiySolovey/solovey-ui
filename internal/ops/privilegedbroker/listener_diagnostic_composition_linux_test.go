@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/listenerevidence"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/listenerevidence"
 )
 
 func TestListenerFailureStagesCrossProductionBrokerWithOneSanitizedPublicFailure(t *testing.T) {

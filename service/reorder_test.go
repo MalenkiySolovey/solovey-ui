@@ -6,10 +6,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	entityorder "github.com/MalenkiySolovey/solovey-ui/internal/entities/order"
-	netentitysvc "github.com/MalenkiySolovey/solovey-ui/service/netentity"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	entityorder "github.com/AviaryDevs/solovey-ui/internal/entities/order"
+	netentitysvc "github.com/AviaryDevs/solovey-ui/service/netentity"
 )
 
 func TestReorderOutboundsPreservesImplicitRouteFinal(t *testing.T) {

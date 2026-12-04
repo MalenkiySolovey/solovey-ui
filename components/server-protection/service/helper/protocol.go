@@ -3,7 +3,7 @@
 // It intentionally has no HTTP types and exposes no command-string API.
 package helper
 
-import canonical "github.com/MalenkiySolovey/solovey-component-server-protection/service/helpercontract"
+import canonical "github.com/AviaryDevs/solovey-component-server-protection/service/helpercontract"
 
 import (
 	"bytes"
@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/network/nftables"
+	"github.com/AviaryDevs/solovey-ui/network/nftables"
 )
 
 const (

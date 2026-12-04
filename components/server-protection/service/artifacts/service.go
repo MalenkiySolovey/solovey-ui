@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	protectionrepository "github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
+	protectionrepository "github.com/AviaryDevs/solovey-component-server-protection/service/durable"
 )
 
 type ArtifactMetadataWriter interface {

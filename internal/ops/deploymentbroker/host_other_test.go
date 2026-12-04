@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestNativeSystemdDeploymentMutationIsUnavailableOffLinux(t *testing.T) {

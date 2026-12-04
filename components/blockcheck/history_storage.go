@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
 	"gorm.io/gorm"
 )
 

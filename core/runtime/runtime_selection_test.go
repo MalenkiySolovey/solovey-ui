@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	hostcore "github.com/MalenkiySolovey/solovey-host/coreruntime"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
+	hostcore "github.com/AviaryDevs/solovey-host/coreruntime"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
 	"github.com/sagernet/sing-box/daemon"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/emptypb"

@@ -1,7 +1,7 @@
 package serverprotection
 
 import (
-	repository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
+	repository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
 	"gorm.io/gorm"
 	"strings"
 	"testing"

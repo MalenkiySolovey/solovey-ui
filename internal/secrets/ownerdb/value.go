@@ -4,9 +4,9 @@ package ownerdb
 import (
 	"context"
 	"encoding/json"
-	canonical "github.com/MalenkiySolovey/solovey-backend/secrets/ownerdb"
-	"github.com/MalenkiySolovey/solovey-host/secretref"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	canonical "github.com/AviaryDevs/solovey-backend/secrets/ownerdb"
+	"github.com/AviaryDevs/solovey-host/secretref"
+	"github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 )
 

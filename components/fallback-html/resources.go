@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
-	fallbackservice "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
+	fallbackservice "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
 	"gorm.io/gorm"
 )
 

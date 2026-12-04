@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
 )
 
 func adaptClashWave4(outbound, proxy map[string]any) error {

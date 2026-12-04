@@ -12,6 +12,10 @@ import (
 
 type DialFunc func(context.Context, string) (net.Conn, error)
 
+// ErrOutcomeUnconfirmed means the request may have reached the broker, but
+// the client did not receive a usable reply. It does not authorize a retry.
+var ErrOutcomeUnconfirmed = errors.New("privileged broker outcome unconfirmed")
+
 type Client struct {
 	SocketPath string
 	Role       Role
@@ -77,15 +81,17 @@ func (c *Client) Invoke(ctx context.Context, call Call, target any) (*Receipt, e
 		IdempotencyKey: call.IdempotencyKey, Fence: call.Fence, Expected: call.Expected,
 		DeadlineAt: now.Add(timeout).UnixMilli(), Purpose: call.Purpose, RecoveryRef: call.RecoveryRef,
 		PayloadDigest: payloadDigest, Payload: payload}
-	var encodedZapret []byte
+	encoded, err := marshalFrame(request, MaxRequestBytes)
 	if call.Verb == VerbZapretValidate || call.Verb == VerbZapretAcquire {
-		encodedZapret, err = marshalFrame(request, MaxRequestBytes)
 		if err == nil {
-			err = validateJSON(encodedZapret)
+			err = validateJSON(encoded)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("selected Zapret bindings exceed or violate the broker request contract: %w", err)
 		}
+	}
+	if err != nil {
+		return nil, fmt.Errorf("encode privileged broker request: %w", err)
 	}
 	dial := c.Dial
 	if dial == nil {
@@ -112,36 +118,31 @@ func (c *Client) Invoke(ctx context.Context, call Call, target any) (*Receipt, e
 	}
 	deadline := now.Add(timeout)
 	_ = connection.SetDeadline(deadline)
-	if encodedZapret != nil {
-		err = writeFrameBytes(connection, encodedZapret)
-	} else {
-		err = WriteFrame(connection, request, MaxRequestBytes)
-	}
-	if err != nil {
-		return nil, fmt.Errorf("write privileged broker request: %w", err)
+	if err := writeFrameBytes(connection, encoded); err != nil {
+		return nil, fmt.Errorf("%w: write request: %w", ErrOutcomeUnconfirmed, err)
 	}
 	var response Response
 	if err := ReadFrame(connection, &response, MaxResponseBytes); err != nil {
-		return nil, fmt.Errorf("read privileged broker response: %w", err)
+		return nil, fmt.Errorf("%w: read response: %w", ErrOutcomeUnconfirmed, err)
 	}
 	if response.ProtocolVersion != ProtocolVersion || response.CapabilityRevision != CapabilityRevision ||
 		response.RequestID != request.RequestID || response.OperationID != request.OperationID || response.Verb != request.Verb {
-		return nil, errors.New("privileged broker response identity mismatch")
+		return nil, fmt.Errorf("%w: response identity mismatch", ErrOutcomeUnconfirmed)
 	}
 	if !response.OK {
 		return response.Receipt, &PublicError{Code: response.Code, Safe: response.Message}
 	}
 	if len(response.Payload) > 0 {
 		if response.PayloadDigest != Digest(response.Payload) {
-			return response.Receipt, errors.New("privileged broker response digest mismatch")
+			return response.Receipt, fmt.Errorf("%w: response digest mismatch", ErrOutcomeUnconfirmed)
 		}
 		if target != nil {
 			if err := DecodePayload(response.Payload, target); err != nil {
-				return response.Receipt, fmt.Errorf("decode privileged broker payload: %w", err)
+				return response.Receipt, fmt.Errorf("%w: decode payload: %w", ErrOutcomeUnconfirmed, err)
 			}
 		}
 	} else if target != nil {
-		return response.Receipt, errors.New("privileged broker response payload is absent")
+		return response.Receipt, fmt.Errorf("%w: response payload is absent", ErrOutcomeUnconfirmed)
 	}
 	return response.Receipt, nil
 }

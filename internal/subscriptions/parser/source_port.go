@@ -3,9 +3,9 @@ package parser
 import (
 	"context"
 	"errors"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/parseport"
-	suburi "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-host/subscriptions/parseport"
+	suburi "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri"
 )
 
 // SourceParser adapts the existing shared parsers to bounded Component input.

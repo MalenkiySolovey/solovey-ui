@@ -10,12 +10,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	clientfacts "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	clientfacts "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 // SupportedInboundTypes is the portable URI schema, independent of this

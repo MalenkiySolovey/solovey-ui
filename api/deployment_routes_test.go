@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	deploymentservice "github.com/MalenkiySolovey/solovey-ui/service/deployment"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/service"
+	deploymentservice "github.com/AviaryDevs/solovey-ui/service/deployment"
 	"github.com/gin-gonic/gin"
 )
 

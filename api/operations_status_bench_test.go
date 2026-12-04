@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	pressuredomain "github.com/MalenkiySolovey/solovey-ui/internal/ops/resourcepressure"
+	pressuredomain "github.com/AviaryDevs/solovey-ui/internal/ops/resourcepressure"
 )
 
 func BenchmarkIntegratedOperationsStatusProjection(b *testing.B) {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
 )
 
 func TestParseConfigSaveObject(t *testing.T) {

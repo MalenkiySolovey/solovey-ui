@@ -5,12 +5,12 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/composition"
-	entityorder "github.com/MalenkiySolovey/solovey-ui/internal/entities/order"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/runtimeprojection"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/tagrefs"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/composition"
+	entityorder "github.com/AviaryDevs/solovey-ui/internal/entities/order"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/runtimeprojection"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/tagrefs"
 	"gorm.io/gorm"
 )
 

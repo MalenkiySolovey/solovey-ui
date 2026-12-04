@@ -1,12 +1,12 @@
 package api
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/componentroutes"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	datalifecycleservice "github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
-	deploymentservice "github.com/MalenkiySolovey/solovey-ui/service/deployment"
-	sshmanagementservice "github.com/MalenkiySolovey/solovey-ui/service/sshmanagement"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-backend/componentroutes"
+	"github.com/AviaryDevs/solovey-ui/service"
+	datalifecycleservice "github.com/AviaryDevs/solovey-ui/service/datalifecycle"
+	deploymentservice "github.com/AviaryDevs/solovey-ui/service/deployment"
+	sshmanagementservice "github.com/AviaryDevs/solovey-ui/service/sshmanagement"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 )
 
 type ApiService struct {

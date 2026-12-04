@@ -9,7 +9,7 @@ workflows remain manual and require the release-matched restricted helper plus
 exact Linux capability detection.
 
 The policy, workflows and frontend contribution come from
-`github.com/MalenkiySolovey/solovey-component-server-protection`, selected by
+`github.com/AviaryDevs/solovey-component-server-protection`, selected by
 `components/sources.lock.json` and both provider module files. This directory
 contains the Product adapters for authenticated APIs, durable storage,
 ComponentHost lifecycle, installed identity and restricted privileged execution.

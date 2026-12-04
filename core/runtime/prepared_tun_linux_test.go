@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
 	"golang.org/x/sys/unix"
 )
 

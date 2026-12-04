@@ -3,9 +3,9 @@
 package main
 
 import (
-	serverprotectionbroker "github.com/MalenkiySolovey/solovey-ui/components/server-protection/brokerplugin"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	sshbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
+	serverprotectionbroker "github.com/AviaryDevs/solovey-ui/components/server-protection/brokerplugin"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	sshbroker "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
 )
 
 // Full-profile broker builds resolve optional semantic handlers through the

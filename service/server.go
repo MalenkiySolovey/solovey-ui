@@ -1,6 +1,6 @@
 package service
 
-import serversvc "github.com/MalenkiySolovey/solovey-ui/service/server"
+import serversvc "github.com/AviaryDevs/solovey-ui/service/server"
 
 // ServerService adapts server diagnostics to the application runtime.
 type ServerService struct {

@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"strings"
 
-	networkplan "github.com/MalenkiySolovey/solovey-ui/network/planner"
+	networkplan "github.com/AviaryDevs/solovey-ui/network/planner"
 )
 
 var safeFact = regexp.MustCompile(`^[a-z][a-z0-9_]{0,63}$`)

@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/operations/coordination"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/operations/coordination"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 func TestSignedUpdateJobReconnectKeepsDurableProgressAndOutcome(t *testing.T) {

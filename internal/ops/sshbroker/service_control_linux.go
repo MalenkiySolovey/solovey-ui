@@ -15,10 +15,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/procdexec"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/systemdexec"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/procdexec"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/systemdexec"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 type sshServiceControlObservation struct {

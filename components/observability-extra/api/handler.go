@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/auditquery"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	auditsvc "github.com/MalenkiySolovey/solovey-ui/service/audit"
-	observabilitysvc "github.com/MalenkiySolovey/solovey-ui/service/observability"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/internal/auditquery"
+	"github.com/AviaryDevs/solovey-ui/service"
+	auditsvc "github.com/AviaryDevs/solovey-ui/service/audit"
+	observabilitysvc "github.com/AviaryDevs/solovey-ui/service/observability"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 	"github.com/gin-gonic/gin"
 )
 

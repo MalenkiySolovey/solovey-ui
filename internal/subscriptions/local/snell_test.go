@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/formats"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/local"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/formats"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/local"
 	"github.com/sagernet/sing-box/option"
 	sbjson "github.com/sagernet/sing/common/json"
 )

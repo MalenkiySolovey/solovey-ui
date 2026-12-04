@@ -3,14 +3,14 @@ package validation
 import (
 	"context"
 
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	corelogging "github.com/MalenkiySolovey/solovey-ui/core/logging"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	corelogging "github.com/AviaryDevs/solovey-ui/core/logging"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
 	"github.com/sagernet/sing-box/option"
 )
 

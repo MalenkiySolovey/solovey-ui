@@ -9,7 +9,7 @@ import (
 func TestBackendOwnedSecretsUsePublishedReferencesAndCandidateStorage(t *testing.T) {
 	root := moduleRoot(t)
 	allowed := map[string]bool{backendModulePath + "/secrets/ownedvalue": true, backendModulePath + "/secrets/ownerdb": true, backendModulePath + "/storage/jsonvalue": true}
-	for _, target := range []string{backendModulePath + "/settings/store", backendModulePath + "/audit/record", "github.com/MalenkiySolovey/solovey-host/secretref"} {
+	for _, target := range []string{backendModulePath + "/settings/store", backendModulePath + "/audit/record", "github.com/AviaryDevs/solovey-host/secretref"} {
 		for name := range goListDependencies(t, root, target) {
 			allowed[name] = true
 		}

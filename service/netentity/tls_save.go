@@ -3,7 +3,7 @@ package netentity
 import (
 	"encoding/json"
 
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 
 	"gorm.io/gorm"
 )

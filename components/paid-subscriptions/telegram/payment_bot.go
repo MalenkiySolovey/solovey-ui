@@ -7,10 +7,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-component-paid-subscriptions/customerbot"
-	paidstore "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions/internal/paid/store"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-component-paid-subscriptions/customerbot"
+	paidstore "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions/internal/paid/store"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"gorm.io/gorm"
 )
 

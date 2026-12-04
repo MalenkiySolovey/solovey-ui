@@ -1,10 +1,10 @@
 package api
 
 import (
-	authhttp "github.com/MalenkiySolovey/solovey-backend/http/auth"
-	clientidentity "github.com/MalenkiySolovey/solovey-backend/security/clientidentity"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	authhttp "github.com/AviaryDevs/solovey-backend/http/auth"
+	clientidentity "github.com/AviaryDevs/solovey-backend/security/clientidentity"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func (a *ApiService) authHandler() *authhttp.Handler {

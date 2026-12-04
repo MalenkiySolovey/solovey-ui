@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/service/failover"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-ui/service/failover"
 )
 
 func newTestFailoverJob(now func() time.Time, probe func(string) bool, active *string, switches *[]string) *FailoverJob {

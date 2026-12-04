@@ -10,11 +10,11 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/targetcheck"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/targetcheck"
 )
 
 // This is evidence on the existing root Update checkpoint, not another

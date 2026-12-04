@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	backendcrypto "github.com/MalenkiySolovey/solovey-backend/security/crypto"
-	backenduuid "github.com/MalenkiySolovey/solovey-backend/security/uuid"
+	backendcrypto "github.com/AviaryDevs/solovey-backend/security/crypto"
+	backenduuid "github.com/AviaryDevs/solovey-backend/security/uuid"
 )
 
 var (

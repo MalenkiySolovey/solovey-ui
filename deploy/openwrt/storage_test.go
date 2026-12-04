@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/mountevidence"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/mountevidence"
 )
 
 const selectedMountFixture = "34 1 0:27 / / rw - overlay overlay rw,lowerdir=/root,upperdir=/data/root,workdir=/data/work\n" +

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	domain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 const OpenWrtPackageManagedDeploymentKind = "openwrt-package-managed"

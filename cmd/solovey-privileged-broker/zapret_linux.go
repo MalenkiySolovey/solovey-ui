@@ -9,13 +9,13 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/MalenkiySolovey/solovey-component-zapret/binding"
-	"github.com/MalenkiySolovey/solovey-component-zapret/strategy"
-	"github.com/MalenkiySolovey/solovey-host/hostref"
-	"github.com/MalenkiySolovey/solovey-host/outbounds"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-component-zapret/binding"
+	"github.com/AviaryDevs/solovey-component-zapret/strategy"
+	"github.com/AviaryDevs/solovey-host/hostref"
+	"github.com/AviaryDevs/solovey-host/outbounds"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 	C "github.com/sagernet/sing-box/constant"
 )
 

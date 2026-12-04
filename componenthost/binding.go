@@ -3,10 +3,10 @@ package componenthost
 import (
 	"context"
 	"fmt"
-	hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
+	hostports "github.com/AviaryDevs/solovey-host/componenthost"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostref"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostref"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 	"github.com/gin-gonic/gin"
 )
 

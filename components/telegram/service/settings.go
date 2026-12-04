@@ -5,7 +5,7 @@ package telegram
 import (
 	"errors"
 
-	integrationtelegram "github.com/MalenkiySolovey/solovey-ui/componentkit/telegram"
+	integrationtelegram "github.com/AviaryDevs/solovey-ui/componentkit/telegram"
 )
 
 func (s *Service) telegramProxyConfig() (integrationtelegram.ProxyConfig, error) {

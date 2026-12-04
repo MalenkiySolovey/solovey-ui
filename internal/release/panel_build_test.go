@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func panelBuildFixture(t *testing.T, provider string) (*debug.BuildInfo, CoreProviderSource) {
@@ -97,6 +97,33 @@ func TestPanelBuildTargetAndFirstPartyForms(t *testing.T) {
 	info.Deps = info.Deps[1:]
 	if _, err := inspectPanelBuild(info, source); err != nil {
 		t.Fatal("go build . first-party metadata rejected", err)
+	}
+}
+
+func TestPanelBuildRecognizesOldIdentityWithoutMixing(t *testing.T) {
+	for _, provider := range []string{"sing-box", "shtorm-extended"} {
+		t.Run(provider, func(t *testing.T) {
+			info, source := panelBuildFixture(t, provider)
+			legacyCopy := legacyOfficialCoreCopy
+			if provider == "shtorm-extended" {
+				legacyCopy = legacyExtendedCoreCopy
+			}
+			source.SourceRepository, source.Module = legacyCopy, strings.TrimPrefix(legacyCopy, "https://")
+			info.Deps[1].Replace.Path = source.Module
+			info.Deps[0].Path = legacyPanelModule
+			if _, err := inspectPanelBuild(info, source); err != nil {
+				t.Fatal("original source identity rejected", err)
+			}
+			info.Path = PanelModule
+			if _, err := inspectPanelBuild(info, source); err == nil {
+				t.Fatal("mixed executable and first-party module paths accepted")
+			}
+			info.Path = "command-line-arguments"
+			info.Main.Path = PanelModule
+			if _, err := inspectPanelBuild(info, source); err == nil {
+				t.Fatal("two first-party identities accepted")
+			}
+		})
 	}
 }
 

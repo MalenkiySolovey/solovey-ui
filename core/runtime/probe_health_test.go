@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/tracker"
+	"github.com/AviaryDevs/solovey-ui/core/tracker"
 )
 
 func TestRecentProbeFreshnessReplacementAndCopiedSnapshot(t *testing.T) {

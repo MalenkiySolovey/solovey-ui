@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/secretref"
-	"github.com/MalenkiySolovey/solovey-ui/internal/secrets/ownedvalue"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/secretref"
+	"github.com/AviaryDevs/solovey-ui/internal/secrets/ownedvalue"
 	"gorm.io/gorm"
 )
 

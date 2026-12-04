@@ -1,7 +1,7 @@
 // Package durable preserves the Product import path for shared owner capabilities.
 package durable
 
-import canonical "github.com/MalenkiySolovey/solovey-host/componenthost/durable"
+import canonical "github.com/AviaryDevs/solovey-host/componenthost/durable"
 
 type Storage = canonical.Storage
 type Scope = canonical.Scope

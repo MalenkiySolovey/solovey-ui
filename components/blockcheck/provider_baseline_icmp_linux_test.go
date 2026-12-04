@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
 	"golang.org/x/net/icmp"
 )
 

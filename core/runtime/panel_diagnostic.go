@@ -14,7 +14,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/MalenkiySolovey/solovey-backend/security/ssrf"
+	"github.com/AviaryDevs/solovey-backend/security/ssrf"
 	"github.com/sagernet/sing-box/adapter"
 	C "github.com/sagernet/sing-box/constant"
 	corelog "github.com/sagernet/sing-box/log"

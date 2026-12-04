@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"sort"
 
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
-	componentprofile "github.com/MalenkiySolovey/solovey-ui/internal/components/profile"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
+	componentprofile "github.com/AviaryDevs/solovey-ui/internal/components/profile"
 )
 
 const InstalledFileEnv = "SUI_COMPONENTS_INSTALLED_FILE"

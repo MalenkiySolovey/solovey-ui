@@ -3,8 +3,8 @@
 package fallbackhtml
 
 import (
-	feature "github.com/MalenkiySolovey/solovey-component-fallback-html/targets"
-	fallbackservice "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/service"
+	feature "github.com/AviaryDevs/solovey-component-fallback-html/targets"
+	fallbackservice "github.com/AviaryDevs/solovey-ui/components/fallback-html/service"
 	"gorm.io/gorm"
 	"time"
 )

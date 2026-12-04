@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilityview"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/capabilityview"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestOrdinaryUpdateStateRequiresItsOwnCheckpointAndNoMaintenanceClaims(t *testing.T) {
@@ -131,7 +131,7 @@ func testOrdinaryUpdateActualLifecycle(t *testing.T, installer, priorMaintenance
 	t.Cleanup(func() { _ = os.RemoveAll(root) })
 	host := NewHost()
 	host.ReleaseRoot, host.InboxRoot, host.StatePath, host.Manifest = filepath.Join(root, "releases"), filepath.Join(root, "inbox"), filepath.Join(root, "state.json"), filepath.Join(root, "broker-clients.json")
-	host.OwnerManifest, host.Restart = func(context.Context, string, string) error { return nil }, nil
+	host.OwnerManifest, host.Restart = func(context.Context, string, string, string) error { return nil }, nil
 	if err := os.Mkdir(host.ReleaseRoot, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -281,9 +281,7 @@ func testOrdinaryUpdateActualLifecycle(t *testing.T, installer, priorMaintenance
 			t.Fatal("ordinary runtime could not verify its unchanged provider", err)
 		}
 	}
-	if _, err := host.rollback(t.Context(), envelope(RollbackRequestV1{Release: identity, RollbackRef: checkpoint.RollbackRef, ReasonCode: "qualification"}), peerFor(releaseDirectoryName(identity))); err != nil {
-		t.Fatal("ordinary rollback failed", err)
-	}
+	verifyDatabaseRollback(t, host, op, identity)
 	state, err = host.loadState()
 	if err != nil || state.ActiveRelease != previousName || state.MaxActivatedSequence != identity.Sequence || !priorMaintenance && !host.legacyAutoVerificationAllowed(state) {
 		t.Fatal("rollback lost provider or anti-rollback evidence", err)

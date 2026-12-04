@@ -6,13 +6,13 @@ import (
 	"context"
 	"sync"
 
-	canonical "github.com/MalenkiySolovey/solovey-component-observability-extra"
-	hostports "github.com/MalenkiySolovey/solovey-host/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	observabilityhttp "github.com/MalenkiySolovey/solovey-ui/components/observability-extra/api"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/service/observability"
+	canonical "github.com/AviaryDevs/solovey-component-observability-extra"
+	hostports "github.com/AviaryDevs/solovey-host/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	observabilityhttp "github.com/AviaryDevs/solovey-ui/components/observability-extra/api"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/service/observability"
 )
 
 var componentManifest = canonical.Manifest()

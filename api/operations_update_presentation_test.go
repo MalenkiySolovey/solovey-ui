@@ -3,8 +3,8 @@ package api
 import (
 	"testing"
 
-	deploymentservice "github.com/MalenkiySolovey/solovey-ui/service/deployment"
-	updateservice "github.com/MalenkiySolovey/solovey-ui/service/update"
+	deploymentservice "github.com/AviaryDevs/solovey-ui/service/deployment"
+	updateservice "github.com/AviaryDevs/solovey-ui/service/update"
 )
 
 func TestDockerUpdateModeCompatibilityIsPresentationOnly(t *testing.T) {

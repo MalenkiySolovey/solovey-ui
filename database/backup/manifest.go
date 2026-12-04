@@ -2,8 +2,8 @@ package backup
 
 import (
 	"context"
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/backup"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/backup"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
 	"gorm.io/gorm"
 )
 

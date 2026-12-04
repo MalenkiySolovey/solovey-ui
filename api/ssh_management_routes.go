@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
-	sshmanagementservice "github.com/MalenkiySolovey/solovey-ui/service/sshmanagement"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
+	sshmanagementservice "github.com/AviaryDevs/solovey-ui/service/sshmanagement"
 	"github.com/gin-gonic/gin"
 )
 

@@ -3,9 +3,9 @@ package backup
 import (
 	"testing"
 
-	componentmanifest "github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation/catalogstore"
+	componentmanifest "github.com/AviaryDevs/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation/catalogstore"
 )
 
 func TestHistoricalZapretCatalogOwnershipDoesNotAdmitUndeclaredResources(t *testing.T) {

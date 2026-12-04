@@ -3,9 +3,9 @@
 package importxui
 
 import (
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/mapping"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-component-import-xui/mapping"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 	"gorm.io/gorm"
 )
 

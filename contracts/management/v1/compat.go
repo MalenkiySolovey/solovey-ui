@@ -1,9 +1,9 @@
-// Code generated from github.com/MalenkiySolovey/solovey-contracts@v1.0.1; DO NOT EDIT.
-// Source commit: e9db27b2199d26d679aa13254607a1ee6e666d29
-// Deprecated: import github.com/MalenkiySolovey/solovey-contracts/management/v1 directly.
+// Code generated from github.com/AviaryDevs/solovey-contracts@v1.0.2; DO NOT EDIT.
+// Source commit: 00c69efa5b7f35455d398d57a8b6d84567e2e101
+// Deprecated: import github.com/AviaryDevs/solovey-contracts/management/v1 directly.
 package managementv1
 
-import canonical "github.com/MalenkiySolovey/solovey-contracts/management/v1"
+import canonical "github.com/AviaryDevs/solovey-contracts/management/v1"
 
 const Version = canonical.Version
 const MaxDocumentBytes = canonical.MaxDocumentBytes

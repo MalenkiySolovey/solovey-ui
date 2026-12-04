@@ -7,9 +7,10 @@ import (
 	"syscall"
 	_ "time/tzdata"
 
-	"github.com/MalenkiySolovey/solovey-ui/app"
-	"github.com/MalenkiySolovey/solovey-ui/cmd"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/app"
+	"github.com/AviaryDevs/solovey-ui/cmd"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func runApp() int {
@@ -34,7 +35,14 @@ func runApp() int {
 	signal.Notify(sigCh, os.Interrupt, syscall.SIGHUP, syscall.SIGTERM)
 	defer signal.Stop(sigCh)
 	for {
-		sig := <-sigCh
+		var sig os.Signal
+		select {
+		case <-backup.SignedRollbackRestart():
+			// The previous SQLite lifetime is closed. Do not reopen it via
+			// a reload or wait for the retiring HTTP server to drain.
+			return 1
+		case sig = <-sigCh:
+		}
 
 		switch sig {
 		case syscall.SIGHUP:

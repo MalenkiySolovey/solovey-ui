@@ -3,9 +3,9 @@
 package app
 
 import (
-	"github.com/MalenkiySolovey/solovey-host/observation"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-host/observation"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 // Full-profile builds generate the selected component imports and optional

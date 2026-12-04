@@ -8,9 +8,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-host/componenthost/durable"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation/catalogstore"
+	"github.com/AviaryDevs/solovey-host/componenthost/durable"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation/catalogstore"
 	"gorm.io/gorm"
 )
 

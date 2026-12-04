@@ -9,6 +9,7 @@ import { coreSourceProperties, componentModuleDisclosure, componentSourcePropert
 import { digest, frontendDigest, regularSourceTree } from './component-source-inputs.mjs'
 import { compositionDigest, compositionSchema } from './release-composition.mjs'
 import { resolveProviderSource } from './core-provider-build.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
 const sum = label => 'h1:' + crypto.createHash('sha256').update(label).digest('base64')
 const source = (Path, Version) => ({ Path, Version, Sum: sum(Path + Version), GoModSum: sum(Path + Version + '/go.mod') })
@@ -46,7 +47,7 @@ test('SBOM core disclosure separates upstream authority, owned commits and the a
   const engine=lock.sources[0]
   const properties=Object.fromEntries(coreSourceProperties(engine).map(item=>[item.name,item.value]))
   assert.equal(properties['solovey:sourceAuthority'],'https://github.com/shtorm-7/sing-box-extended')
-  assert.equal(properties['solovey:copyRepository'],'https://github.com/MalenkiySolovey/sing-box-extended')
+  assert.equal(properties['solovey:copyRepository'],'https://github.com/AviaryDevs/sing-box-extended')
   assert.equal(properties['solovey:sourceTree'],engine.patchSeries.patchedTree)
   assert.deepEqual(JSON.parse(properties['solovey:patchCommits']),engine.patchSeries.patchCommits)
   const changed=structuredClone(engine);changed.patchSeries.patchedTree='0'.repeat(40)
@@ -152,7 +153,7 @@ function componentDisclosureFixture(t, id, makeProvenance, license = fs.readFile
     assert.ok(path.basename(root).startsWith('component-disclosure-'))
     fs.rmSync(root, { recursive: true, force: true })
   })
-  const download = { ...source(`github.com/MalenkiySolovey/solovey-component-${id}`, 'v0.1.0'), Dir: root }
+  const download = { ...source(readSourceProjection().modules[`component-${id}`], 'v0.1.0'), Dir: root }
   const provenance = { schema: 'solovey.component.source-provenance/v1', component: id,
     ...makeProvenance(download.Path, digest(license)) }
   const contents = { 'LICENSE': license, 'NOTICE': 'MIT attribution for a separate input\n',

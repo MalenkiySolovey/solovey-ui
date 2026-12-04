@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 	rtnl "github.com/mdlayher/netlink"
 	"github.com/sagernet/netlink"
 	"golang.org/x/sys/unix"

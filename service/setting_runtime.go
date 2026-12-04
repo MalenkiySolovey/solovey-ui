@@ -3,8 +3,8 @@ package service
 import (
 	"time"
 
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 func (s *SettingService) GetTrafficAge() (int, error) {

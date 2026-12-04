@@ -3,10 +3,10 @@
 package brokerplugin
 
 import (
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	sshbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	sshbroker "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
 )
 
 type managedRootConstructor func(protectionruntime.RuntimeRootAuthority) (protectionhelper.ManagedRoot, error)

@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	sshbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
+	sshbroker "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
 )
 
 // SSHRecoveryExecutor is the helper-protocol projection of the SSH owner's

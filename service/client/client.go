@@ -4,11 +4,11 @@ package client
 import (
 	"encoding/json"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-backend/users"
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-backend/users"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 
 	"gorm.io/gorm"
 )

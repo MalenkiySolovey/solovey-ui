@@ -15,15 +15,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	remote "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/domain"
-	remotesettings "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/internal/settings"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbbackup "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	"github.com/MalenkiySolovey/solovey-ui/database/migration"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	remote "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/domain"
+	remotesettings "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/internal/settings"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbbackup "github.com/AviaryDevs/solovey-ui/database/backup"
+	"github.com/AviaryDevs/solovey-ui/database/migration"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 type subscriptionBackupFixture struct {

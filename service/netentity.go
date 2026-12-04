@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	singboxapply "github.com/MalenkiySolovey/solovey-ui/internal/singbox/apply"
-	netentitysvc "github.com/MalenkiySolovey/solovey-ui/service/netentity"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	singboxapply "github.com/AviaryDevs/solovey-ui/internal/singbox/apply"
+	netentitysvc "github.com/AviaryDevs/solovey-ui/service/netentity"
 
 	"gorm.io/gorm"
 )

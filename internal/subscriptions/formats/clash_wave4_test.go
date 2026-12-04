@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
 	"gopkg.in/yaml.v3"
 )
 

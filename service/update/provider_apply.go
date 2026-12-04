@@ -7,10 +7,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/actions"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/actions"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 	"gorm.io/gorm"
 )
 
@@ -119,13 +119,6 @@ func (m *LifecycleManager) preflightProviderLocked(ctx context.Context, operatio
 	return ctx, result, err
 }
 
-func pendingDatabaseRollback(provider Provider) bool {
-	if pending, ok := provider.(interface{ HasPendingDatabaseRollback() bool }); ok {
-		return pending.HasPendingDatabaseRollback()
-	}
-	return true
-}
-
 // Reconciliation probes get fresh operation fences, while their deadline stays
 // anchored to the original journal entry rather than the latest retry.
 func (r Repository) phaseStartedAt(ctx context.Context, operation model.UpdateOperation, phase State) (int64, error) {
@@ -226,8 +219,8 @@ func (r Repository) providerCheckpointRecorded(ctx context.Context, operation mo
 	return count != 0, err
 }
 
-// A bounded reconciliation tick belongs to Update. It also handles an old
-// process surviving a failed restart; no second provider worker is introduced.
+// The existing reconciliation tick also handles an unconfirmed activation or
+// an old process surviving a restart handoff.
 func (m *LifecycleManager) RunMaintenanceWatchdog(ctx context.Context) {
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
@@ -242,7 +235,7 @@ func (m *LifecycleManager) RunMaintenanceWatchdog(ctx context.Context) {
 			if !m.mu.TryLock() {
 				continue
 			}
-			if m.maintenance != nil && m.maintenance.Active() {
+			if m.retryActivation || m.retryRollback || m.maintenance != nil && m.maintenance.Active() {
 				check, cancel := context.WithTimeout(ctx, 30*time.Second)
 				_ = m.reconcileStartupLocked(check)
 				cancel()

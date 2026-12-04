@@ -1,8 +1,8 @@
 package sub
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-backend/subscriptions"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	canonical "github.com/AviaryDevs/solovey-backend/subscriptions"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func init()                         { service.RegisterSubscriptionOutputCacheInvalidator(ClearSubscriptionOutputCache) }

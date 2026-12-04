@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	datalifecycle "github.com/MalenkiySolovey/solovey-ui/service/datalifecycle"
+	datalifecycle "github.com/AviaryDevs/solovey-ui/service/datalifecycle"
 )
 
 func TestOpenWrtDataLifecycleRecoveryUsesPersistentBoundedOwnerRoots(t *testing.T) {

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	providerfixture "github.com/MalenkiySolovey/solovey-ui/testsupport/coreprovider"
+	providerfixture "github.com/AviaryDevs/solovey-ui/testsupport/coreprovider"
 )
 
 func TestLegacyReleaseV1CanonicalAndSignatureBytesRemainStable(t *testing.T) {
@@ -153,7 +153,7 @@ func TestProviderReleaseMetadataCannotBeAmbiguousOrIncomplete(t *testing.T) {
 		"duplicate-role":               func(m *Manifest) { m.Artifacts[3].CoreProvider = "sing-box" },
 		"local-module":                 func(m *Manifest) { m.CoreProviders[0].Module = "../credential-sentinel" },
 		"source-url-credentials": func(m *Manifest) {
-			m.CoreProviders[0].SourceRepository = "https://credential-sentinel@github.com/MalenkiySolovey/sing-box"
+			m.CoreProviders[0].SourceRepository = "https://credential-sentinel@github.com/AviaryDevs/sing-box"
 		},
 		"short-source":     func(m *Manifest) { m.CoreProviders[0].SourceRevision = "b5f1b37" },
 		"short-module-sum": func(m *Manifest) { m.CoreProviders[0].ModuleSum = "h1:YQ==" },
@@ -229,9 +229,9 @@ func TestProviderSourceRejectsTheOtherProvidersCopy(t *testing.T) {
 		if err := ValidateCoreProviderSource(source); err != nil {
 			t.Fatal(err)
 		}
-		wrongCopy := "github.com/MalenkiySolovey/sing-box-extended"
+		wrongCopy := "github.com/AviaryDevs/sing-box-extended"
 		if id == "shtorm-extended" {
-			wrongCopy = "github.com/MalenkiySolovey/sing-box"
+			wrongCopy = "github.com/AviaryDevs/sing-box"
 		}
 		source.Module, source.SourceRepository = wrongCopy, "https://"+wrongCopy
 		if err := ValidateCoreProviderSource(source); err == nil {

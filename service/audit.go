@@ -3,8 +3,8 @@ package service
 import (
 	"context"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	auditsvc "github.com/MalenkiySolovey/solovey-ui/service/audit"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	auditsvc "github.com/AviaryDevs/solovey-ui/service/audit"
 )
 
 const (

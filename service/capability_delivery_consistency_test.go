@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entitycapabilities "github.com/MalenkiySolovey/solovey-ui/internal/entities/capabilities"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/runtimeprojection"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/saveeligibility"
-	sublocal "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/local"
-	suburi "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entitycapabilities "github.com/AviaryDevs/solovey-ui/internal/entities/capabilities"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/runtimeprojection"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/saveeligibility"
+	sublocal "github.com/AviaryDevs/solovey-ui/internal/subscriptions/local"
+	suburi "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri"
 )
 
 func TestCapabilityDeliveryAgreesWithServingEntityForEveryOwnerFact(t *testing.T) {

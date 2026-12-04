@@ -6,17 +6,21 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	backupdb "github.com/MalenkiySolovey/solovey-ui/database/backup"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/storage/restorestate"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	backupdb "github.com/AviaryDevs/solovey-ui/database/backup"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	contract "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	"gorm.io/gorm"
 )
 
 func TestRollbackExactDatabaseRollbackRestoresLogicalGenerationBeforeRebind(t *testing.T) {
@@ -31,12 +35,11 @@ func TestRollbackExactDatabaseRollbackRestoresLogicalGenerationBeforeRebind(t *t
 		}
 		t.Fatal(err)
 	}
-	backupdb.SetSendSighupHook(func() error { return nil })
 	t.Cleanup(func() {
-		backupdb.SetSendSighupHook(nil)
 		_ = dbsqlite.Close()
 	})
 	const markerKey = "rollback-logical-generation"
+	const predecessorVersion = "2026.4.0"
 	if err := dbsqlite.DB().Create(&model.Setting{Key: markerKey, Value: "A"}).Error; err != nil {
 		t.Fatal(err)
 	}
@@ -47,6 +50,9 @@ func TestRollbackExactDatabaseRollbackRestoresLogicalGenerationBeforeRebind(t *t
 		DeploymentRevision: rollbackDigest("deployment"), BrokerCapability: "broker-capabilities-1.3", MigrationSetDigest: rollbackDigest("migration"),
 		RestartClass: "stack", RebootClass: "operator-advisory", RollbackClass: "automatic", BytesTotal: 1, Revision: 5, CreatedAt: now, UpdatedAt: now}
 	if err := dbsqlite.DB().Create(&operation).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := dbsqlite.DB().Model(&model.Setting{}).Where("key = ?", "version").Update("value", predecessorVersion).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -72,36 +78,81 @@ func TestRollbackExactDatabaseRollbackRestoresLogicalGenerationBeforeRebind(t *t
 	if err := dbsqlite.DB().Model(&model.Setting{}).Where("key = ?", markerKey).Update("value", "B").Error; err != nil {
 		t.Fatal(err)
 	}
+	if err := dbsqlite.DB().Model(&model.Setting{}).Where("key = ?", "version").Update("value", "2026.5.0").Error; err != nil {
+		t.Fatal(err)
+	}
+	operation.State, operation.Revision = string(StateRollingBack), 10
 
 	rollbackPath := filepath.Join(provider.Root, operation.OperationID, "database-rollback.db")
 	rollbackFile, err := os.Open(rollbackPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	restored, err := backupdb.RestoreContextDetailed(context.Background(), rollbackFile)
+	path := configstorage.GetDBPath()
+	candidate, err := backupdb.StageSignedRollback(t.Context(), path, rollbackFile, operation.BackupRef, func(db *gorm.DB) error {
+		repo := Repository{DB: func() *gorm.DB { return db }}
+		_, err := repo.rebindRestoredRollback(t.Context(), operation, "rollback_exact_database_rollback")
+		return err
+	})
 	_ = rollbackFile.Close()
-	if err != nil || !restored.Rehearsal.Possible || restored.Rehearsal.BackupDigest != operation.BackupRef {
-		t.Fatalf("restore result=%#v err=%v", restored, err)
+	if err != nil || !dbsqlite.IsOpen() {
+		t.Fatalf("candidate=%#v err=%v", candidate, err)
 	}
-	provider.restorePending = true
-	provider.restoredDatabase = restored
-	repository := Repository{DB: dbsqlite.DB}
-	operation, err = repository.rebindRestoredRollback(provider.DatabaseRollbackContext(context.Background()), operation, "rollback_exact_database_rollback")
+	defer candidate.Close()
+	if _, err := os.Stat(restorestate.MarkerPath(path)); !os.IsNotExist(err) {
+		t.Fatalf("unapproved projection created a restore marker: %v", err)
+	}
+	handoff := contract.RollbackHandoffV1{OperationID: operation.OperationID, ManifestDigest: operation.ManifestDigest,
+		ArtifactDigest: operation.ArtifactSetDigest, Database: contract.RollbackDatabaseV1{BackupDigest: operation.BackupRef, DatabaseDigest: candidate.DatabaseDigest},
+		SourceGeneration: "00000000000000000002-2222222222222222", TargetGeneration: "installer-1111111111111111", TargetExecutable: rollbackDigest("prior")}
+	canceled, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := candidate.Commit(canceled, handoff); !errors.Is(err, context.Canceled) || !dbsqlite.IsOpen() {
+		t.Fatalf("canceled handoff retired the live database: %v", err)
+	}
+	if _, err := os.Stat(restorestate.MarkerPath(path)); !os.IsNotExist(err) {
+		t.Fatalf("canceled handoff created a restore marker: %v", err)
+	}
+	if err := candidate.Commit(t.Context(), handoff); !errors.Is(err, backupdb.ErrSignedRollbackRestart) {
+		t.Fatalf("expected a closed, committed database and replacement signal: %v", err)
+	}
+	select {
+	case <-backupdb.SignedRollbackRestart():
+	default:
+		t.Fatal("process replacement was not requested")
+	}
+	if dbsqlite.IsOpen() {
+		t.Fatal("retiring binary could still open the restored database")
+	}
+	raw, err := os.ReadFile(restorestate.MarkerPath(path))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if State(operation.State) != StateRolledBack || operation.RestoredUntrusted || operation.RollbackAvailable || operation.BackupRef != "" {
-		t.Fatalf("rollback rebind=%#v", operation)
+	marker, err := contract.DecodeRollbackMarker(raw)
+	if err != nil || marker.State != restorestate.StateCommitted || marker.CandidateDigest != candidate.DatabaseDigest {
+		t.Fatalf("rollback journal not committed: %#v, %v", marker, err)
 	}
-	if err := provider.CompleteDatabaseRollback(context.Background()); err != nil {
+	if err := restorestate.Recover(path); err != nil {
 		t.Fatal(err)
 	}
-	var setting model.Setting
-	if err := dbsqlite.DB().Where("key = ?", markerKey).First(&setting).Error; err != nil || setting.Value != "A" {
-		t.Fatalf("logical database generation=%#v err=%v", setting, err)
+	read, err := dbsqlite.OpenReadOnly(t.Context(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool, err := read.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	for key, expected := range map[string]string{markerKey: "A", "version": predecessorVersion} {
+		var setting model.Setting
+		if err := read.Where("key = ?", key).First(&setting).Error; err != nil || setting.Value != expected {
+			t.Fatalf("logical database %s=%#v err=%v", key, setting, err)
+		}
 	}
 	var stored model.UpdateOperation
-	if err := dbsqlite.DB().Where("operation_id = ?", operation.OperationID).First(&stored).Error; err != nil || State(stored.State) != StateRolledBack || stored.RestoredUntrusted {
+	if err := read.Where("operation_id = ?", operation.OperationID).First(&stored).Error; err != nil ||
+		State(stored.State) != StateRolledBack || stored.RestoredUntrusted || stored.Revision != 11 || !stored.CleanupPending {
 		t.Fatalf("stored rollback=%#v err=%v", stored, err)
 	}
 }

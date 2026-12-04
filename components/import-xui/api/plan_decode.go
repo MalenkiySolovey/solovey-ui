@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	dbimport "github.com/MalenkiySolovey/solovey-ui/components/import-xui/database"
+	dbimport "github.com/AviaryDevs/solovey-ui/components/import-xui/database"
 )
 
 func decodeApplyPlan(upload *Upload) (dbimport.MigrationPlan, error) {

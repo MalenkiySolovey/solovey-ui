@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
 )
 
 func TestInstalledRecoveryActionsRemainBackendSpecific(t *testing.T) {

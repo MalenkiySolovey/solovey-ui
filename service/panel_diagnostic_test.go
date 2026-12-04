@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
 )
 
 func TestLocalPanelDiagnosticDoesNotFollowCoreReplacement(t *testing.T) {

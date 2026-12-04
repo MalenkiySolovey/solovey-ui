@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-host/subscriptions/canonical"
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-host/subscriptions/canonical"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
 )
 
 // UnsupportedProjection is a delivery limitation, not permission to reject a

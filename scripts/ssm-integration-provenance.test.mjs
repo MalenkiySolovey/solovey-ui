@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const inputs = ['go.mod', 'go.sum', 'scripts/ssm-integration-provenance.mjs', 'deploy/dependencies/sing-box-ssm-integration.json', 'scripts/core-source-provenance.mjs', 'deploy/dependencies/sing-quic-integration.json']
+const inputs = ['go.mod', 'go.sum', 'scripts/ssm-integration-provenance.mjs', 'deploy/dependencies/sing-box-ssm-integration.json',
+  'scripts/core-source-provenance.mjs', 'deploy/dependencies/sing-quic-integration.json',
+  'scripts/source-references.mjs', '.github/solovey-sources.json']
 function fixture(t) {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'solovey-ssm-proof-test-'))
   for (const file of inputs) {
@@ -56,7 +58,8 @@ for (const scenario of ['Git series', 'module pin', 'checksum']) {
     }
     if (scenario === 'module pin') {
       const mod = path.join(source, 'go.mod')
-      fs.writeFileSync(mod, fs.readFileSync(mod, 'utf8').replace('github.com/MalenkiySolovey/sing-box', 'github.com/other/sing-box'))
+      const manifest = JSON.parse(fs.readFileSync(path.join(source, inputs[3]), 'utf8'))
+      fs.writeFileSync(mod, fs.readFileSync(mod, 'utf8').replace(manifest.replacement.module, 'github.com/other/sing-box'))
     }
     if (scenario === 'checksum') fs.writeFileSync(path.join(source, 'go.sum'), '')
     const result = run(source)

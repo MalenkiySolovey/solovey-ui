@@ -15,9 +15,9 @@ import { historicalPanelUpdateID } from './component-frontend-manifest.mjs'
 import { openwrtBuildTargets, linuxPanelArtifacts, windowsPanelArtifacts, targets } from './release-providers.mjs'
 import { validatePin as validateHostPin } from './verify-host-pin.mjs'
 import { validatePin as validateContractPin } from './verify-contract-pin.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
 export const compositionSchema = 'solovey.product-composition/v1'
-const repository = 'github.com/MalenkiySolovey/solovey-ui'
 const sha1 = /^[a-f0-9]{40}$/
 const h1 = /^h1:[A-Za-z0-9+/]{43}=$/
 const versioned = /^v\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/
@@ -58,7 +58,7 @@ function productIdentity(root, commit) {
   assert.equal(git('status', '--porcelain=v1', '--untracked-files=all', '--', '.', ':(exclude)web/html'), '', 'composition requires clean Product source')
   const tree = git('rev-parse', `${commit}^{tree}`)
   const fingerprint = run(process.execPath, ['scripts/release-source.mjs', root], { cwd: root })
-  return { repository, commit, tree, fingerprint, version: text(path.join(root, 'config/identity/version')).trim() }
+  return { repository: readSourceProjection(root).modules.product, commit, tree, fingerprint, version: text(path.join(root, 'config/identity/version')).trim() }
 }
 
 function lockedSums(bytes) {
@@ -109,7 +109,7 @@ export function verifyFrontendProjection(pin, input, components) {
   assert.deepEqual(pin.profiles.core.componentIDs, [], 'Core Frontend must omit optional components')
 }
 
-export function readComponentCatalog(root, lock) {
+export function readComponentCatalog(root, lock, repository = readSourceProjection().modules.product) {
   const components = [], owners = new Set()
   const directory = path.join(root, 'components')
   for (const entry of fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) {
@@ -145,7 +145,7 @@ export async function deriveProductComposition(commit, root = process.cwd()) {
   const project = name => path.join(root, name)
   const pin = readFrontendPin(root), lock = readSourceLock(root)
   assert.ok(fs.lstatSync(project('components/sources.lock.json')).isFile(), 'expected a regular Product Component source lock')
-  const components = readComponentCatalog(root, lock)
+  const components = readComponentCatalog(root, lock, product.repository)
   const backend = prepareBackendSource(root)
   const input = prepareFrontendBuildInputs(root)
   verifyFrontendProjection(pin, input, components)
@@ -173,7 +173,7 @@ export async function deriveProductComposition(commit, root = process.cwd()) {
     const plan = resolveBuildPlan({ provider, repoRoot: root })
     const mod = JSON.parse(go('mod', 'edit', '-json', plan.modFile))
     const sumName = plan.modFile.replace(/\.mod$/, '.sum'), sumBytes = text(project(sumName)), sums = lockedSums(sumBytes)
-    assert.equal(mod.Module.Path, repository, 'wrong Product module')
+    assert.equal(mod.Module.Path, product.repository, 'wrong Product module')
     assert.equal(mod.Go, goVersion, 'Product Go toolchain differs from provider module directive')
     for (const { New: actual } of mod.Replace ?? []) {
       assert.ok(actual.Path.includes('/') && !/^[./]|[\\\s]/.test(actual.Path) && versioned.test(actual.Version ?? ''), 'local or unversioned module replacement')

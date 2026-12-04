@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	remote "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/domain"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	remote "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/domain"
 )
 
 func TestUnusableProviderResponsesKeepAcceptedSnapshotAndWorkingBindings(t *testing.T) {

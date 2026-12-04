@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/durable"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/durable"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/operations"
 	sqlite3 "github.com/mattn/go-sqlite3"
 )
 

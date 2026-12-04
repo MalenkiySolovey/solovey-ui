@@ -6,12 +6,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	hostoutbounds "github.com/MalenkiySolovey/solovey-host/outbounds"
+	hostoutbounds "github.com/AviaryDevs/solovey-host/outbounds"
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
 )
 
 func IsGroup(kind string) bool { return kind == "bond" || kind == "core-failover" }

@@ -13,12 +13,13 @@ import (
 	"os"
 	"os/user"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	protectionruntime "github.com/MalenkiySolovey/solovey-ui/components/server-protection/runtimecontract"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	protectionruntime "github.com/AviaryDevs/solovey-ui/components/server-protection/runtimecontract"
 )
 
 const (
@@ -36,11 +37,17 @@ const (
 	maxExecutableFile = int64(512 << 20)
 )
 
+var rollbackTargetGeneration = regexp.MustCompile(`^(?:(?:[0-9]{20}|installer)-[a-f0-9]{16}|[0-9]{20}-[a-f0-9]{16}-[a-f0-9]{64})$`)
+
 func main() {
-	if len(os.Args) != 1 || os.Geteuid() != 0 {
-		fatal(errors.New("owner manifest writer requires root and accepts no arguments"))
+	if os.Geteuid() != 0 {
+		fatal(errors.New("owner manifest writer requires root"))
 	}
-	contract, err := installedContract()
+	selectedRelease, err := ownerManifestRelease(os.Args[1:])
+	if err != nil {
+		fatal(err)
+	}
+	contract, err := installedContract(selectedRelease)
 	if err != nil {
 		fatal(err)
 	}
@@ -68,7 +75,17 @@ func main() {
 	}
 }
 
-func installedContract() (deploymentidentity.ApplicationOwnerContractV1, error) {
+func ownerManifestRelease(args []string) (string, error) {
+	if len(args) == 0 {
+		return currentRelease, nil
+	}
+	if len(args) != 2 || args[0] != "--rollback-target" || !rollbackTargetGeneration.MatchString(args[1]) {
+		return "", errors.New("owner manifest rollback target is invalid")
+	}
+	return filepath.Join(releaseRoot, args[1]), nil
+}
+
+func installedContract(selectedRelease string) (deploymentidentity.ApplicationOwnerContractV1, error) {
 	profile, err := installedProfile()
 	if err != nil {
 		return deploymentidentity.ApplicationOwnerContractV1{}, err
@@ -82,9 +99,10 @@ func installedContract() (deploymentidentity.ApplicationOwnerContractV1, error) 
 	if err != nil {
 		return deploymentidentity.ApplicationOwnerContractV1{}, fmt.Errorf("service profile: %w", err)
 	}
-	resolvedRelease, err := filepath.EvalSymlinks(currentRelease)
-	if err != nil || filepath.Dir(resolvedRelease) != releaseRoot || filepath.Base(resolvedRelease) == "current" {
-		return deploymentidentity.ApplicationOwnerContractV1{}, errors.New("active release link is unsafe")
+	resolvedRelease, err := filepath.EvalSymlinks(selectedRelease)
+	if err != nil || filepath.Dir(resolvedRelease) != releaseRoot || resolvedRelease == currentRelease ||
+		(selectedRelease != currentRelease && resolvedRelease != selectedRelease) {
+		return deploymentidentity.ApplicationOwnerContractV1{}, errors.New("owner manifest release directory is unsafe")
 	}
 	executable := filepath.Join(resolvedRelease, "solovey-ui")
 	executableSHA, err := regularRootDigest(executable, maxExecutableFile)

@@ -13,14 +13,14 @@ func TestProtectionPolicyCannotAcquireConcreteBackendOrNetworkExecution(t *testi
 	root := moduleRoot(t)
 	feature := protectionSourceModule + "/"
 	allowed := map[string]bool{
-		"github.com/MalenkiySolovey/solovey-host/hostref":                          true,
-		"github.com/MalenkiySolovey/solovey-host/componenthost/resources":          true,
-		"github.com/MalenkiySolovey/solovey-host/componenthost/hostsurface":        true,
-		"github.com/MalenkiySolovey/solovey-host/componenthost/health":             true,
-		"github.com/MalenkiySolovey/solovey-host/componenthost/fallbacktargets":    true,
-		"github.com/MalenkiySolovey/solovey-host/componenthost/deploymentidentity": true,
-		"github.com/MalenkiySolovey/solovey-host/network/intent":                   true,
-		"github.com/MalenkiySolovey/solovey-host/network/nftcontract":              true,
+		"github.com/AviaryDevs/solovey-host/hostref":                          true,
+		"github.com/AviaryDevs/solovey-host/componenthost/resources":          true,
+		"github.com/AviaryDevs/solovey-host/componenthost/hostsurface":        true,
+		"github.com/AviaryDevs/solovey-host/componenthost/health":             true,
+		"github.com/AviaryDevs/solovey-host/componenthost/fallbacktargets":    true,
+		"github.com/AviaryDevs/solovey-host/componenthost/deploymentidentity": true,
+		"github.com/AviaryDevs/solovey-host/network/intent":                   true,
+		"github.com/AviaryDevs/solovey-host/network/nftcontract":              true,
 		feature + "domain":            true,
 		feature + "service/scoring":   true,
 		feature + "service/policy":    true,
@@ -49,7 +49,7 @@ func TestProtectionPolicyCannotAcquireConcreteBackendOrNetworkExecution(t *testi
 				if strings.HasPrefix(imported, modulePath+"/componenthost/") || imported == modulePath+"/network/intent" {
 					t.Errorf("portable policy retained a Product-private contract: %s imports %s", path, imported)
 				}
-				if (strings.HasPrefix(imported, modulePath+"/") || strings.HasPrefix(imported, "github.com/MalenkiySolovey/solovey-host/") || strings.HasPrefix(imported, feature)) && !allowed[imported] ||
+				if (strings.HasPrefix(imported, modulePath+"/") || strings.HasPrefix(imported, "github.com/AviaryDevs/solovey-host/") || strings.HasPrefix(imported, feature)) && !allowed[imported] ||
 					imported == "os" || imported == "os/exec" || imported == "database/sql" ||
 					strings.HasPrefix(imported, "gorm.io/") || strings.HasPrefix(imported, "github.com/gin-gonic/") {
 					t.Errorf("portable policy acquired concrete authority: %s imports %s", path, imported)

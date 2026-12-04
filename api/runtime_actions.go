@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	hostcore "github.com/MalenkiySolovey/solovey-host/coreruntime"
-	apiconfig "github.com/MalenkiySolovey/solovey-ui/api/config"
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	hostcore "github.com/AviaryDevs/solovey-host/coreruntime"
+	apiconfig "github.com/AviaryDevs/solovey-ui/api/config"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 	"github.com/gofrs/uuid/v5"
 )

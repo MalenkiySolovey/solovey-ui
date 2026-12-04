@@ -5,7 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { allocateShards, parseInput, runTests } from './go-test.mjs'
 
-const module = 'github.com/MalenkiySolovey/solovey-ui'
+const module = 'github.com/AviaryDevs/solovey-ui'
 const flags = ['-count=1', '-p', '1', '-timeout', '30m']
 const input = (index, total = 4, extra = []) => ['--shard-index', String(index), '--shard-total', String(total), ...flags, ...extra, '--', './...']
 const capabilities = JSON.parse(fs.readFileSync(new URL('./go-test-capabilities.json', import.meta.url))).linuxRootPackages

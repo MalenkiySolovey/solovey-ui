@@ -3,7 +3,7 @@
 package intent
 
 import (
-	canonical "github.com/MalenkiySolovey/solovey-host/network/intent"
+	canonical "github.com/AviaryDevs/solovey-host/network/intent"
 )
 
 const ProtectionAllocation = canonical.ProtectionAllocation

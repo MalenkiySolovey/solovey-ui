@@ -1,7 +1,7 @@
 package sqlite
 
 import (
-	"github.com/MalenkiySolovey/solovey-ui/config/versionpolicy"
+	"github.com/AviaryDevs/solovey-ui/config/versionpolicy"
 	"gorm.io/gorm"
 )
 

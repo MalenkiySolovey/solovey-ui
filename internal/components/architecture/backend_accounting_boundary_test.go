@@ -17,7 +17,7 @@ func TestAccountingAndIPPolicyExcludeProductRuntimeAndProviderOwners(t *testing.
 	}
 	for _, target := range []string{
 		"gorm.io/gorm", "gorm.io/driver/sqlite", "github.com/mattn/go-sqlite3",
-		"golang.org/x/sync/singleflight", "github.com/MalenkiySolovey/solovey-host/redact",
+		"golang.org/x/sync/singleflight", "github.com/AviaryDevs/solovey-host/redact",
 	} {
 		for name := range goListDependencies(t, root, target) {
 			allowed[name] = true

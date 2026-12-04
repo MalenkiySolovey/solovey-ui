@@ -45,7 +45,7 @@ func TestProductNeutralContractsHaveOneEditablePublicDefinition(t *testing.T) {
 				}
 				imports[name] = value
 			}
-			owner := "github.com/MalenkiySolovey/solovey-host/" + entry.owner
+			owner := "github.com/AviaryDevs/solovey-host/" + entry.owner
 			count := 0
 			for _, declaration := range file.Decls {
 				switch value := declaration.(type) {

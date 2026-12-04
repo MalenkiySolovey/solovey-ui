@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/network/nftables"
+	"github.com/AviaryDevs/solovey-ui/network/nftables"
 	"github.com/sagernet/sing-box/common/listener"
 	"github.com/sagernet/sing/common/control"
 	"golang.org/x/sys/unix"

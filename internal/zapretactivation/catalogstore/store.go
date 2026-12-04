@@ -10,8 +10,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

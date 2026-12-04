@@ -2,7 +2,7 @@ package config
 
 import (
 	"errors"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/diagnostics"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/diagnostics"
 
 	"github.com/gin-gonic/gin"
 )

@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	protectionhelper "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/helper"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	protectionhelper "github.com/AviaryDevs/solovey-ui/components/server-protection/service/helper"
 )
 
 func TestHelperOwnerObserverProjectsProcdExpectation(t *testing.T) {

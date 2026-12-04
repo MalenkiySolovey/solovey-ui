@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	confighttp "github.com/MalenkiySolovey/solovey-ui/api/config"
+	confighttp "github.com/AviaryDevs/solovey-ui/api/config"
 )
 
 func TestValidateOutboundCheckTargetRejectsNonHTTPSAndPrivateIP(t *testing.T) {

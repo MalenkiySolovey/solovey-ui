@@ -13,10 +13,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-host/network/intent"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
-	packetfilter "github.com/MalenkiySolovey/solovey-ui/network/nftables"
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
+	"github.com/AviaryDevs/solovey-host/network/intent"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
+	packetfilter "github.com/AviaryDevs/solovey-ui/network/nftables"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
 	"github.com/google/nftables"
 )
 

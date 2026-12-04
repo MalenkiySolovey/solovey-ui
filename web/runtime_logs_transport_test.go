@@ -5,7 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	coreruntime "github.com/MalenkiySolovey/solovey-ui/core/runtime"
+	coreruntime "github.com/AviaryDevs/solovey-ui/core/runtime"
 )
 
 // Use the real router, including gzip, authorization and request budgets. The

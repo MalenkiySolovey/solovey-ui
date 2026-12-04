@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 )
 
 // OrdinaryUpdateV1 is evidence on the existing Root update checkpoint. It

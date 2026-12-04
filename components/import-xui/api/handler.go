@@ -6,7 +6,7 @@ package importxui
 import (
 	"net/http"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 	"github.com/gin-gonic/gin"
 )
 

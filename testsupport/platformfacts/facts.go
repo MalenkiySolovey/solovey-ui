@@ -2,7 +2,7 @@
 // fixtures. It provides no platform observation or execution capability.
 package platformfacts
 
-import owner "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+import owner "github.com/AviaryDevs/solovey-ui/internal/deployment"
 
 type PlatformFact = owner.PlatformFact
 

@@ -11,12 +11,12 @@ func TestFoundationSemanticOutboundOwnerCalls(t *testing.T) {
 		name, source string
 		rawWrites    int
 	}{
-		{"owner", `package example; import owner "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"; import "gorm.io/gorm"; func write(tx *gorm.DB) { _, _ = owner.Save(tx, "new", nil) }`, 0},
-		{"alias", `package example; import canonical "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"; import "gorm.io/gorm"; func write(tx *gorm.DB) { _, _ = canonical.Save(tx, "edit", nil) }`, 0},
+		{"owner", `package example; import owner "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"; import "gorm.io/gorm"; func write(tx *gorm.DB) { _, _ = owner.Save(tx, "new", nil) }`, 0},
+		{"alias", `package example; import canonical "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"; import "gorm.io/gorm"; func write(tx *gorm.DB) { _, _ = canonical.Save(tx, "edit", nil) }`, 0},
 		{"raw", `package example; import "gorm.io/gorm"; func write(tx *gorm.DB) { tx.Save(nil) }`, 1},
-		{"shadow", `package example; import owner "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"; import "gorm.io/gorm"; func write(owner *gorm.DB) { owner.Save(nil) }`, 1},
+		{"shadow", `package example; import owner "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"; import "gorm.io/gorm"; func write(owner *gorm.DB) { owner.Save(nil) }`, 1},
 		{"unrelated", `package example; import owner "example.org/unrelated"; import "gorm.io/gorm"; func write(tx *gorm.DB) { owner.Save(tx, nil) }`, 1},
-		{"mixed", `package example; import owner "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"; import "gorm.io/gorm"; func write(tx *gorm.DB) { _, _ = owner.Save(tx, "new", nil); tx.Save(nil) }`, 1},
+		{"mixed", `package example; import owner "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"; import "gorm.io/gorm"; func write(tx *gorm.DB) { _, _ = owner.Save(tx, "new", nil); tx.Save(nil) }`, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			file, err := parser.ParseFile(token.NewFileSet(), "owner.go", tc.source, 0)

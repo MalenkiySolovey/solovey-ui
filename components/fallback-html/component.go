@@ -5,15 +5,15 @@ package fallbackhtml
 import (
 	"context"
 
-	canonical "github.com/MalenkiySolovey/solovey-component-fallback-html"
+	canonical "github.com/AviaryDevs/solovey-component-fallback-html"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/durableowner"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/registry"
-	fallbackapi "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/api"
-	fallbacklifecycle "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/lifecycle"
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-backend/storage/durableowner"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
+	"github.com/AviaryDevs/solovey-ui/componenthost/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/componenthost/registry"
+	fallbackapi "github.com/AviaryDevs/solovey-ui/components/fallback-html/api"
+	fallbacklifecycle "github.com/AviaryDevs/solovey-ui/components/fallback-html/lifecycle"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 )
 
 var componentJSON = canonical.ManifestJSON()

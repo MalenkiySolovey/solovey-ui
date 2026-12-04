@@ -7,7 +7,7 @@ import (
 	"io"
 	"mime/multipart"
 
-	canonical "github.com/MalenkiySolovey/solovey-component-telegram/service"
+	canonical "github.com/AviaryDevs/solovey-component-telegram/service"
 )
 
 // Delivery methods bind the existing Panel operation/client owners to the one

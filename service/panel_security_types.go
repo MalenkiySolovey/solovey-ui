@@ -1,7 +1,7 @@
 package service
 
 import (
-	panelsecurity "github.com/MalenkiySolovey/solovey-backend/security"
+	panelsecurity "github.com/AviaryDevs/solovey-backend/security"
 )
 
 // Compatibility names forward to the canonical Panel security owner.

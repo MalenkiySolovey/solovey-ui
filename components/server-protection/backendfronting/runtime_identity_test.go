@@ -3,7 +3,7 @@ package backendfronting
 import (
 	"context"
 	"errors"
-	fronting "github.com/MalenkiySolovey/solovey-component-server-protection/service/fronting"
+	fronting "github.com/AviaryDevs/solovey-component-server-protection/service/fronting"
 	"os"
 	"path/filepath"
 	"slices"

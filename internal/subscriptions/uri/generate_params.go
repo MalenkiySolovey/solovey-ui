@@ -1,7 +1,7 @@
 package uri
 
 import (
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri/codec"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri/codec"
 	"net/url"
 	"strings"
 )

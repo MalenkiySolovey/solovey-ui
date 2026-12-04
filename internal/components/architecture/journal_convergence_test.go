@@ -10,7 +10,7 @@ import (
 func TestCommonJournalCannotAcquireOwnerStorageOrUnboundedPayloads(t *testing.T) {
 	path := backendSourcePath(t, "operations/coordination/journal.go")
 	allowed := map[string]bool{"context": true, "errors": true, "strconv": true,
-		"github.com/MalenkiySolovey/solovey-host/operationref": true}
+		"github.com/AviaryDevs/solovey-host/operationref": true}
 	for _, imported := range fileImports(t, path) {
 		if !allowed[imported] {
 			t.Errorf("journal imports storage/owner execution dependency %s", imported)

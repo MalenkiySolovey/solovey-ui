@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	ipmonitor "github.com/MalenkiySolovey/solovey-backend/accounting/ipmonitor"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	ipmonitor "github.com/AviaryDevs/solovey-backend/accounting/ipmonitor"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 )
 
 // TB is the subset of testing.T used by scheduled-job integration tests.

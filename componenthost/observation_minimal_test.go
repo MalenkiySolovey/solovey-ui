@@ -3,7 +3,7 @@
 package componenthost
 
 import (
-	"github.com/MalenkiySolovey/solovey-ui/internal/components/manifest"
+	"github.com/AviaryDevs/solovey-ui/internal/components/manifest"
 	"testing"
 )
 

@@ -5,8 +5,8 @@ package blockcheck
 import (
 	"context"
 
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
-	"github.com/MalenkiySolovey/solovey-host/hostref"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
+	"github.com/AviaryDevs/solovey-host/hostref"
 )
 
 func hostBaselineAvailable(context.Context) bool { return false }

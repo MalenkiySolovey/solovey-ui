@@ -8,12 +8,12 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/backupcodec"
-	telegramsettings "github.com/MalenkiySolovey/solovey-ui/components/telegram/internal/settings"
-	"github.com/MalenkiySolovey/solovey-ui/database/backup"
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
-	"github.com/MalenkiySolovey/solovey-ui/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/componenthost/backupcodec"
+	telegramsettings "github.com/AviaryDevs/solovey-ui/components/telegram/internal/settings"
+	"github.com/AviaryDevs/solovey-ui/database/backup"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
+	"github.com/AviaryDevs/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 
 	"github.com/gin-gonic/gin"
 )

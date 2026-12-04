@@ -2,11 +2,11 @@ package formats
 
 import (
 	"encoding/json"
-	entityprotocol "github.com/MalenkiySolovey/solovey-ui/internal/entities/protocol"
+	entityprotocol "github.com/AviaryDevs/solovey-ui/internal/entities/protocol"
 	"reflect"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/parser"
+	"github.com/AviaryDevs/solovey-ui/internal/subscriptions/parser"
 	"github.com/sagernet/sing-box/option"
 	"gopkg.in/yaml.v3"
 )

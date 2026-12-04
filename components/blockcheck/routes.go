@@ -11,9 +11,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	feature "github.com/MalenkiySolovey/solovey-component-blockcheck"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	feature "github.com/AviaryDevs/solovey-component-blockcheck"
+	"github.com/AviaryDevs/solovey-ui/componenthost"
 	"github.com/gin-gonic/gin"
 )
 

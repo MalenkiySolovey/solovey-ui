@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const inputs = ['go.mod', 'go.sum', 'scripts/quic-integration-provenance.mjs', 'deploy/dependencies/sing-quic-integration.json', 'scripts/core-source-provenance.mjs']
+const inputs = ['go.mod', 'go.sum', 'scripts/quic-integration-provenance.mjs', 'deploy/dependencies/sing-quic-integration.json',
+  'scripts/core-source-provenance.mjs', 'scripts/source-references.mjs', '.github/solovey-sources.json']
 function fixture(t) {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'solovey-quic-proof-test-'))
   for (const file of inputs) {
@@ -51,7 +52,8 @@ for (const scenario of ['Git series', 'module pin', 'checksum']) {
     }
     if (scenario === 'module pin') {
       const mod = path.join(source, 'go.mod')
-      fs.writeFileSync(mod, fs.readFileSync(mod, 'utf8').replace('github.com/MalenkiySolovey/sing-quic', 'github.com/other/sing-quic'))
+      const manifest = JSON.parse(fs.readFileSync(path.join(source, inputs[3]), 'utf8'))
+      fs.writeFileSync(mod, fs.readFileSync(mod, 'utf8').replace(manifest.replacement.module, 'github.com/other/sing-quic'))
     }
     if (scenario === 'checksum') fs.writeFileSync(path.join(source, 'go.sum'), '')
     const result = run(source)

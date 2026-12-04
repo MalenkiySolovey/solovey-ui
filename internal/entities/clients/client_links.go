@@ -6,10 +6,10 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	clientfacts "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds/clientfacts"
-	suburi "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/uri"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	clientfacts "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds/clientfacts"
+	suburi "github.com/AviaryDevs/solovey-ui/internal/subscriptions/uri"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 )
 

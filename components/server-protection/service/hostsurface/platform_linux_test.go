@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-ui/componenthost/hostsurface"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
-	processevidence "github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	hostfacts "github.com/AviaryDevs/solovey-ui/componenthost/hostsurface"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
+	processevidence "github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 )
 
 func TestParseProcNetExcludesConnectedUDPClientPorts(t *testing.T) {

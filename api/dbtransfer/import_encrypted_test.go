@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	backupenvelope "github.com/MalenkiySolovey/solovey-ui/internal/backup/envelope"
+	backupenvelope "github.com/AviaryDevs/solovey-ui/internal/backup/envelope"
 
 	"github.com/gin-gonic/gin"
 )

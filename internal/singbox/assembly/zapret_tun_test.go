@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
 	"github.com/sagernet/sing-tun"
 )
 

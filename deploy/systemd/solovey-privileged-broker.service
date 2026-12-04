@@ -1,6 +1,6 @@
 [Unit]
 Description=Solovey UI typed privileged broker
-Documentation=https://github.com/MalenkiySolovey/S-UI
+Documentation=https://github.com/AviaryDevs/solovey-ui
 Requires=solovey-privileged-broker.socket solovey-privileged-proof.socket
 After=solovey-privileged-broker.socket solovey-privileged-proof.socket
 Before=solovey-ui.service

@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
-	corelogging "github.com/MalenkiySolovey/solovey-ui/core/logging"
-	"github.com/MalenkiySolovey/solovey-ui/core/tracker"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
+	corelogging "github.com/AviaryDevs/solovey-ui/core/logging"
+	"github.com/AviaryDevs/solovey-ui/core/tracker"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 
 	"github.com/sagernet/sing-box/adapter"
 	boxCertificate "github.com/sagernet/sing-box/adapter/certificate"

@@ -5,7 +5,7 @@ import (
 	"encoding/hex"
 	"strconv"
 
-	processevidence "github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	processevidence "github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 )
 
 // productionProcessFixture mirrors the complete projection emitted by

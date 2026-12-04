@@ -3,11 +3,11 @@ package runtime
 import (
 	"errors"
 
-	corebox "github.com/MalenkiySolovey/solovey-ui/core/box"
-	"github.com/MalenkiySolovey/solovey-ui/core/inboundidentity"
-	"github.com/MalenkiySolovey/solovey-ui/internal/zapretactivation"
+	corebox "github.com/AviaryDevs/solovey-ui/core/box"
+	"github.com/AviaryDevs/solovey-ui/core/inboundidentity"
+	"github.com/AviaryDevs/solovey-ui/internal/zapretactivation"
 
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/option"

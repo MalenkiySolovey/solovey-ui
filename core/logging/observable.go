@@ -5,7 +5,7 @@ import (
 	"os"
 	"time"
 
-	suiLog "github.com/MalenkiySolovey/solovey-ui/logger"
+	suiLog "github.com/AviaryDevs/solovey-ui/logger"
 
 	"github.com/sagernet/sing-box/log"
 	F "github.com/sagernet/sing/common/format"

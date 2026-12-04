@@ -9,6 +9,7 @@ import { stageManifestSchema } from './openwrt-stage-manifest.mjs'
 import { packageHostToolProofSchema } from './openwrt-package-host-tools.mjs'
 import { assertUnixLF } from './openwrt-unix-text-assets.mjs'
 import { apkPackageVersion } from './openwrt-package-version.mjs'
+import { readSourceProjection } from './source-references.mjs'
 
 export const apkMetadataProofSchema = 'solovey-ui/openwrt-apk-metadata-proof/v1'
 
@@ -17,7 +18,7 @@ const expectedMetadata = Object.freeze({
   license: 'GPL-3.0-only',
   origin: 'feeds/base/solovey-ui',
   maintainer: 'MalenkiySolovey',
-  url: 'https://github.com/MalenkiySolovey/solovey-ui',
+  url: readSourceProjection().product.web,
   description: 'Solovey UI management panel packaged for the OpenWrt 25.12 apk backend. The package owns its fixed procd topology and exact logical sysupgrade preservation integration. Runtime self-replacement remains package-managed.',
   dependencies: ['dropbear', 'libc', 'logd', 'nftables', 'procd', 'ubus', 'uci'],
   provides: ['solovey-ui-any'],

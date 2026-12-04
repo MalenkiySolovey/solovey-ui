@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
 )
 
 func CredentialValid(field, value string) bool {

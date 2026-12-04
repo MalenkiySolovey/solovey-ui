@@ -112,9 +112,23 @@ export function verifyRecoveryBinding(receipt, actual, sourceRunID) {
   assert.deepEqual(actual.assets, receipt.assets, 'recovery must retain every original candidate byte')
 }
 
-async function verifyRegistryStillBound(receipt) {
-  const image = receipt.repository.toLowerCase()
-  assert.match(image, /^[\w.-]+\/[\w.-]+$/)
+export async function readCandidateOCIProduct(checkout = process.cwd()) {
+  const projection = fs.lstatSync(path.join(checkout, '.github/solovey-sources.json'), { throwIfNoEntry: false })
+  if (!projection) {
+    // Releases that predate the projection were published under this namespace.
+    // Repository transfers do not move these exact OCI digests to a new package.
+    const legacy = 'MalenkiySolovey/solovey-ui'
+    return { web: `https://github.com/${legacy}`, image: `ghcr.io/${legacy.toLowerCase()}` }
+  }
+  assert.ok(projection.isFile(), 'OCI source projection must be a regular file')
+  const { readSourceProjection } = await import(pathToFileURL(path.resolve(checkout, 'scripts/source-references.mjs')))
+  const { web, image } = readSourceProjection(checkout).product
+  return { web, image }
+}
+
+async function verifyRegistryStillBound(receipt, registryImage) {
+  if (receipt.registryImage !== undefined) assert.equal(receipt.registryImage, registryImage, 'recovery registry image differs from exact source')
+  const image = registryImage.slice('ghcr.io/'.length)
   const tokenResponse = await fetch(`https://ghcr.io/token?scope=repository:${image}:pull`, { signal: AbortSignal.timeout(30000) })
   assert.ok(tokenResponse.ok); const { token } = await tokenResponse.json()
   const bindings = receipt.registryBindings ?? [{ suffix: '', digest: receipt.registryDigest }]
@@ -178,7 +192,8 @@ export async function verifyCandidate(directory, { commit, tag, fingerprint, tru
     const recovery = json(receipt)
     assert.equal(recovery.repository.toLowerCase(), process.env.GITHUB_REPOSITORY.toLowerCase())
     verifyRecoveryBinding(recovery, actual, process.env.RESUME_RUN_ID)
-    await verifyRegistryStillBound(recovery)
+    const { image } = await readCandidateOCIProduct()
+    await verifyRegistryStillBound(recovery, image)
   } else assert.ok(!receiptRequired, 'recovery requires its original-byte receipt')
   assert.equal(run('git', ['status', '--porcelain']).trim(), '')
   assert.equal(run(process.execPath, ['scripts/release-source.mjs', process.cwd()]).trim(), fingerprint, 'verification must not change product source identity')

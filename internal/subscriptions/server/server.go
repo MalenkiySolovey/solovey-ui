@@ -2,11 +2,11 @@
 package server
 
 import (
-	owner "github.com/MalenkiySolovey/solovey-backend/subscriptions/server"
-	configlogging "github.com/MalenkiySolovey/solovey-ui/config/logging"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/network/autohttps"
-	"github.com/MalenkiySolovey/solovey-ui/network/bind"
+	owner "github.com/AviaryDevs/solovey-backend/subscriptions/server"
+	configlogging "github.com/AviaryDevs/solovey-ui/config/logging"
+	"github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/network/autohttps"
+	"github.com/AviaryDevs/solovey-ui/network/bind"
 	"github.com/gin-gonic/gin"
 	"net"
 	"time"

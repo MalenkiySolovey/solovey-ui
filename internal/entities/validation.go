@@ -3,13 +3,13 @@
 package entities
 
 import (
-	entityclients "github.com/MalenkiySolovey/solovey-ui/internal/entities/clients"
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
-	entityidentity "github.com/MalenkiySolovey/solovey-ui/internal/entities/identity"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entityoutbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/outbounds"
-	entityservices "github.com/MalenkiySolovey/solovey-ui/internal/entities/services"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	entityclients "github.com/AviaryDevs/solovey-ui/internal/entities/clients"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
+	entityidentity "github.com/AviaryDevs/solovey-ui/internal/entities/identity"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entityoutbounds "github.com/AviaryDevs/solovey-ui/internal/entities/outbounds"
+	entityservices "github.com/AviaryDevs/solovey-ui/internal/entities/services"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 	"gorm.io/gorm"
 )
 

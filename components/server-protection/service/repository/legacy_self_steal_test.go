@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
 )
 
 func TestLegacySelfStealProfileBecomesDisabledUnmanagedCandidate(t *testing.T) {

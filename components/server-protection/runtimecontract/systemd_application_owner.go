@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
 )
 
 // SystemdApplicationOwnerInput binds the production runtime contract to the

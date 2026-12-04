@@ -3,8 +3,8 @@ package server
 import (
 	"strconv"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/diagnostics"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/diagnostics"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
 )
 
 func (s *ServerService) GetLogs(count string, level string) []string {

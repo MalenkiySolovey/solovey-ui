@@ -3,10 +3,10 @@ package service
 import (
 	"os"
 
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	settingsschema "github.com/MalenkiySolovey/solovey-backend/settings/schema"
-	settingsvalidation "github.com/MalenkiySolovey/solovey-backend/settings/validation"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/enabledstate"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	settingsschema "github.com/AviaryDevs/solovey-backend/settings/schema"
+	settingsvalidation "github.com/AviaryDevs/solovey-backend/settings/validation"
+	"github.com/AviaryDevs/solovey-ui/componenthost/enabledstate"
 )
 
 func (s *SettingService) validateAll(settings map[string]string) error {

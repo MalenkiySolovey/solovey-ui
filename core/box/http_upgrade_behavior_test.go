@@ -11,8 +11,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	singboxconfig "github.com/MalenkiySolovey/solovey-ui/internal/singbox/config"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	singboxconfig "github.com/AviaryDevs/solovey-ui/internal/singbox/config"
 	"github.com/sagernet/sing-box/adapter"
 	boxoutbound "github.com/sagernet/sing-box/adapter/outbound"
 	"github.com/sagernet/sing-box/log"

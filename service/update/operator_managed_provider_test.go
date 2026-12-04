@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
-	deploymentservice "github.com/MalenkiySolovey/solovey-ui/service/deployment"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
+	deploymentservice "github.com/AviaryDevs/solovey-ui/service/deployment"
 )
 
 func TestOperatorManagedCapabilitiesAreDeploymentNeutral(t *testing.T) {

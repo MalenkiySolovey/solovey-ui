@@ -1,15 +1,9 @@
-module github.com/MalenkiySolovey/solovey-ui
+module github.com/AviaryDevs/solovey-ui
 
 go 1.26.11
 
 require (
 	github.com/AliRizaAynaci/gorl/v2 v2.2.0 // indirect
-	github.com/MalenkiySolovey/solovey-backend v0.1.5
-	github.com/MalenkiySolovey/solovey-component-fallback-html v0.1.0
-	github.com/MalenkiySolovey/solovey-component-observability-extra v0.1.1
-	github.com/MalenkiySolovey/solovey-component-telegram v0.1.0
-	github.com/MalenkiySolovey/solovey-contracts v1.0.1
-	github.com/MalenkiySolovey/solovey-host v0.12.9
 	github.com/ameshkov/dnscrypt/v2 v2.4.0
 	github.com/ameshkov/dnsstamps v1.0.3
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
@@ -102,10 +96,6 @@ require (
 
 require (
 	filippo.io/edwards25519 v1.2.0
-	github.com/MalenkiySolovey/solovey-component-import-xui v0.1.5
-	github.com/MalenkiySolovey/solovey-component-remote-outbound-subscriptions v0.1.0
-	github.com/MalenkiySolovey/solovey-component-server-protection v0.1.0
-	github.com/MalenkiySolovey/solovey-component-zapret v0.1.39
 	github.com/OneOfOne/xxhash v1.2.8 // indirect
 	github.com/ajg/form v1.5.1 // indirect
 	github.com/akutz/memconn v0.1.0 // indirect
@@ -271,13 +261,19 @@ require (
 )
 
 require (
-	github.com/MalenkiySolovey/solovey-component-blockcheck v0.1.23
-	github.com/MalenkiySolovey/solovey-component-paid-subscriptions v0.1.4
+	github.com/AviaryDevs/solovey-backend v0.1.6
+	github.com/AviaryDevs/solovey-component-blockcheck v0.1.24
+	github.com/AviaryDevs/solovey-component-fallback-html v0.1.1
+	github.com/AviaryDevs/solovey-component-import-xui v0.1.6
+	github.com/AviaryDevs/solovey-component-observability-extra v0.1.2
+	github.com/AviaryDevs/solovey-component-paid-subscriptions v0.1.5
+	github.com/AviaryDevs/solovey-component-remote-outbound-subscriptions v0.1.1
+	github.com/AviaryDevs/solovey-component-server-protection v0.1.1
+	github.com/AviaryDevs/solovey-component-telegram v0.1.1
+	github.com/AviaryDevs/solovey-component-zapret v0.1.40
+	github.com/AviaryDevs/solovey-contracts v1.0.2
+	github.com/AviaryDevs/solovey-host v0.12.10
 )
-
-replace github.com/sagernet/sing-box => github.com/MalenkiySolovey/sing-box-extended v0.0.0-20261201132938-93a6b5253918
-
-replace github.com/anytls/sing-anytls => github.com/MalenkiySolovey/sing-anytls v0.0.12-0.20261011014237-8f440972b353
 
 replace github.com/sagernet/wireguard-go => github.com/shtorm-7/wireguard-go v0.0.8-extended-1.6.2
 
@@ -293,8 +289,12 @@ replace github.com/Diniboy1123/connect-ip-go => github.com/shtorm-7/connect-ip-g
 
 replace github.com/shtorm-7/go-cache/v2 => github.com/shtorm-7/go-cache/v2 v2.1.0-extended-1.2.0
 
-replace github.com/sagernet/sing => github.com/MalenkiySolovey/sing v0.9.7-extended-1.2.1.0.20261105013128-954ed9e938c7
-
 replace github.com/sagernet/sing-mux => github.com/shtorm-7/sing-mux v0.3.10-extended-1.1.0
 
-replace github.com/sagernet/sing-quic => github.com/MalenkiySolovey/sing-quic v0.7.2-0.20261025183737-9034c2c10c63
+replace github.com/sagernet/sing-box => github.com/AviaryDevs/sing-box-extended v0.0.0-20261201132938-93a6b5253918
+
+replace github.com/anytls/sing-anytls => github.com/AviaryDevs/sing-anytls v0.0.12-0.20261011014237-8f440972b353
+
+replace github.com/sagernet/sing => github.com/AviaryDevs/sing v0.9.7-extended-1.2.1.0.20261105013128-954ed9e938c7
+
+replace github.com/sagernet/sing-quic => github.com/AviaryDevs/sing-quic v0.7.2-0.20261025183737-9034c2c10c63

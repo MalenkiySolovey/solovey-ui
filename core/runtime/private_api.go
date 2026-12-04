@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	corelogging "github.com/MalenkiySolovey/solovey-ui/core/logging"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
-	"github.com/MalenkiySolovey/solovey-ui/util/redact"
+	corelogging "github.com/AviaryDevs/solovey-ui/core/logging"
+	"github.com/AviaryDevs/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-ui/util/redact"
 	"github.com/sagernet/sing-box/adapter"
 	boxservice "github.com/sagernet/sing-box/adapter/service"
 	"github.com/sagernet/sing-box/daemon"

@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-const modulePath = "github.com/MalenkiySolovey/solovey-ui"
+const modulePath = "github.com/AviaryDevs/solovey-ui"
 
 func TestComponentImportsStayBehindCompositionPackages(t *testing.T) {
 	root := moduleRoot(t)
@@ -168,7 +168,7 @@ func TestRetiredServerProtectionMutationSurfacesStayAbsent(t *testing.T) {
 }
 
 func componentSourceImport(imported string) string {
-	const external = "github.com/MalenkiySolovey/solovey-component-"
+	external := strings.TrimSuffix(modulePath, "solovey-ui") + "solovey-component-"
 	if strings.HasPrefix(imported, external) {
 		return modulePath + "/components/" + strings.TrimPrefix(imported, external)
 	}
@@ -176,16 +176,16 @@ func componentSourceImport(imported string) string {
 }
 
 func TestExternalComponentImportsPreserveSemanticOwnership(t *testing.T) {
-	const source = "github.com/MalenkiySolovey/solovey-component-telegram"
-	const observations = "github.com/MalenkiySolovey/solovey-component-observability-extra"
+	const source = "github.com/AviaryDevs/solovey-component-telegram"
+	const observations = "github.com/AviaryDevs/solovey-component-observability-extra"
 	for _, fixture := range []struct {
 		path, imported string
 		allowed        bool
 	}{
 		{"components/paid-subscriptions/telegram/bot.go", source, false},
-		{"components/fallback-html/service/backend_host.go", "github.com/MalenkiySolovey/solovey-component-fallback-html/service", true},
-		{"components/paid-subscriptions/service.go", "github.com/MalenkiySolovey/solovey-component-fallback-html/service", false},
-		{"componenthost/health/registry.go", "github.com/MalenkiySolovey/solovey-component-fallback-html/service", false},
+		{"components/fallback-html/service/backend_host.go", "github.com/AviaryDevs/solovey-component-fallback-html/service", true},
+		{"components/paid-subscriptions/service.go", "github.com/AviaryDevs/solovey-component-fallback-html/service", false},
+		{"componenthost/health/registry.go", "github.com/AviaryDevs/solovey-component-fallback-html/service", false},
 		{"components/paid-subscriptions/telegram/bot.go", source + "/service", false},
 		{"service/notifications.go", source + "/service", false},
 		{"componentkit/telegram/transport.go", source + "/service", false},

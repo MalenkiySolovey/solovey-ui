@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	validation "github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	validation "github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

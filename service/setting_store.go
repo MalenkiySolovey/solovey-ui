@@ -4,10 +4,10 @@ import (
 	"context"
 	"strconv"
 
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	subformats "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/formats"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	subformats "github.com/AviaryDevs/solovey-ui/internal/subscriptions/formats"
 	"gorm.io/gorm"
 )
 

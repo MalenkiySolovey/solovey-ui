@@ -6,12 +6,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"sync"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 const providerRestartReplyGrace = 2 * time.Second
@@ -30,6 +31,7 @@ type nativeMaintenanceRuntime struct {
 	host        *Host
 	mu          sync.Mutex
 	control     maintenanceServiceControl
+	restartBoth func(context.Context) error
 	openRunning func() (*executableobject.Object, error)
 	restartKey  string
 	restarted   bool
@@ -37,7 +39,8 @@ type nativeMaintenanceRuntime struct {
 }
 
 func newNativeMaintenanceRuntime(host *Host) *nativeMaintenanceRuntime {
-	runtime := &nativeMaintenanceRuntime{host: host, control: newReleaseServiceControl(),
+	control := newReleaseServiceControl()
+	runtime := &nativeMaintenanceRuntime{host: host, control: control, restartBoth: control.RestartBoth,
 		openRunning: func() (*executableobject.Object, error) {
 			policy := sharedBrokerPolicy()
 			policy.AllowSymlink = true // Kernel-selected object, never a Panel path.
@@ -70,6 +73,11 @@ func (runtime *nativeMaintenanceRuntime) handler(handler broker.Handler) broker.
 		defer runtime.mu.Unlock()
 		if ctx.Err() != nil {
 			return nil, broker.Failure(broker.CodeDeadline, "update owner admission expired")
+		}
+		if request.Verb != broker.VerbUpdateObserve && request.Verb != broker.VerbUpdateRollback {
+			if _, err := runtime.host.loadDatabaseRollback(); !errors.Is(err, os.ErrNotExist) {
+				return nil, broker.Failure(broker.CodeRecoveryRequired, "ordinary rollback handoff is pending")
+			}
 		}
 		return handler(ctx, request, peer)
 	}
@@ -127,6 +135,13 @@ func (runtime *nativeMaintenanceRuntime) reconcile(ctx context.Context) error {
 		return ctx.Err()
 	}
 	defer runtime.mu.Unlock()
+	intent, intentErr := runtime.host.loadDatabaseRollback()
+	if intentErr == nil {
+		return runtime.finishDatabaseRollback(ctx, intent)
+	}
+	if !errors.Is(intentErr, os.ErrNotExist) {
+		return errMaintenanceRecovery
+	}
 	state, err := runtime.host.loadState()
 	if err != nil {
 		return errMaintenanceRecovery

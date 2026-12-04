@@ -3,9 +3,9 @@ package app
 import (
 	"testing"
 
-	configstorage "github.com/MalenkiySolovey/solovey-ui/config/storage"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	configstorage "github.com/AviaryDevs/solovey-ui/config/storage"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 func TestCoreResourcesRequireInitializedConfigService(t *testing.T) {

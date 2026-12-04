@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 func TestStagingRejectedChunkDoesNotChangeAcceptedBytesAndExactFinalReplays(t *testing.T) {

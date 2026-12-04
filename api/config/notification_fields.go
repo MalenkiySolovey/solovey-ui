@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/util/redact"
+	"github.com/AviaryDevs/solovey-ui/util/redact"
 	"github.com/gin-gonic/gin"
 )
 

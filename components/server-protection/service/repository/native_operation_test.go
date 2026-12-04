@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
 )
 
 func TestNativeOperationAndReservationMirrorMigrationBackupOwnership(t *testing.T) {

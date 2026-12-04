@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	integrationtelegram "github.com/MalenkiySolovey/solovey-ui/componentkit/telegram"
+	integrationtelegram "github.com/AviaryDevs/solovey-ui/componentkit/telegram"
 )
 
 var (

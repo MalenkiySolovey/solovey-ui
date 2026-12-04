@@ -1,10 +1,10 @@
 package api
 
 import (
-	realtimehttp "github.com/MalenkiySolovey/solovey-backend/http/realtime"
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	dbhooks "github.com/MalenkiySolovey/solovey-backend/storage/hooks"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	realtimehttp "github.com/AviaryDevs/solovey-backend/http/realtime"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	dbhooks "github.com/AviaryDevs/solovey-backend/storage/hooks"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"github.com/gin-gonic/gin"
 )
 

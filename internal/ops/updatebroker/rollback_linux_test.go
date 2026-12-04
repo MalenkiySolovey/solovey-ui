@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
 )
 
 type rollbackBrokerFixture struct {
@@ -34,7 +34,7 @@ func TestRollbackPreparedRollbackPreservesLiveAuthorityAcrossFailureAndRollback(
 		fixture.stageAndPrepare(t, operationID, fixture.next)
 		assertRollbackPreparedAndLiveAuthority(t, fixture.host, operationID, fixture.next, fixture.applied, fixture.predecessor)
 
-		fixture.host.OwnerManifest = func(_ context.Context, releaseRoot, _ string) error {
+		fixture.host.OwnerManifest = func(_ context.Context, releaseRoot, _, _ string) error {
 			if filepath.Base(releaseRoot) == releaseDirectoryName(fixture.next) {
 				return errors.New("forced owner publication failure")
 			}
@@ -45,9 +45,7 @@ func TestRollbackPreparedRollbackPreservesLiveAuthorityAcrossFailureAndRollback(
 		}
 		assertRollbackPreparedAndLiveAuthority(t, fixture.host, operationID, fixture.next, fixture.applied, fixture.predecessor)
 
-		if _, err := fixture.rollback(operationID, fixture.next); err != nil {
-			t.Fatal(err)
-		}
+		verifyDatabaseRollback(t, fixture.host, operationID, fixture.next)
 		state := fixture.load(t)
 		if state.ActiveSequence != fixture.applied.Sequence || state.ActiveDigest != fixture.applied.ManifestDigest ||
 			state.hasPreparedRollbackBinding() || !state.rollbackMatches("update-operation:rollback-applied-a", fixture.applied.ManifestDigest,
@@ -64,9 +62,7 @@ func TestRollbackPreparedRollbackPreservesLiveAuthorityAcrossFailureAndRollback(
 		if _, err := fixture.activate(operationID, fixture.next); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := fixture.rollback(operationID, fixture.next); err != nil {
-			t.Fatal(err)
-		}
+		verifyDatabaseRollback(t, fixture.host, operationID, fixture.next)
 		state := fixture.load(t)
 		if state.ActiveSequence != fixture.applied.Sequence || state.MaxActivatedSequence != fixture.next.Sequence ||
 			state.MaxActivatedDigest != fixture.next.ManifestDigest || !state.hasBoundRollback() || state.hasPreparedRollbackBinding() {
@@ -75,7 +71,7 @@ func TestRollbackPreparedRollbackPreservesLiveAuthorityAcrossFailureAndRollback(
 
 		restarted := NewHost()
 		restarted.InboxRoot, restarted.ReleaseRoot, restarted.StatePath, restarted.Manifest = fixture.host.InboxRoot, fixture.host.ReleaseRoot, fixture.host.StatePath, fixture.host.Manifest
-		restarted.OwnerManifest = func(context.Context, string, string) error { return nil }
+		restarted.OwnerManifest = func(context.Context, string, string, string) error { return nil }
 		fixture.host = restarted
 		if reopened := fixture.load(t); reopened.MaxActivatedSequence != fixture.next.Sequence || reopened.ActiveSequence != fixture.applied.Sequence {
 			t.Fatalf("restart lost rollback/high-water separation: %#v", reopened)
@@ -154,7 +150,7 @@ func newRollbackBrokerFixture(t *testing.T) *rollbackBrokerFixture {
 	host := NewHost()
 	host.InboxRoot, host.ReleaseRoot = filepath.Join(root, "inbox"), filepath.Join(root, "releases")
 	host.StatePath, host.Manifest = filepath.Join(root, "state", "update-state.json"), filepath.Join(root, "authority", "broker-clients.json")
-	host.OwnerManifest = func(context.Context, string, string) error { return nil }
+	host.OwnerManifest = func(context.Context, string, string, string) error { return nil }
 	host.Restart = nil
 	for _, directory := range []string{filepath.Dir(host.StatePath), filepath.Dir(host.Manifest), filepath.Join(root, "archives")} {
 		if err := os.MkdirAll(directory, 0o755); err != nil {
@@ -238,15 +234,6 @@ func (fixture *rollbackBrokerFixture) activate(operationID string, identity Rele
 		return nil, err
 	}
 	return fixture.host.activate(context.Background(), broker.Request{OperationID: operationID, Payload: payload, PayloadDigest: digest}, broker.PeerIdentity{PID: 42})
-}
-
-func (fixture *rollbackBrokerFixture) rollback(operationID string, identity ReleaseIdentityV1) (any, error) {
-	payload, digest, err := broker.MarshalPayload(RollbackRequestV1{Release: identity,
-		RollbackRef: SemanticReference("rollback", operationID, identity.ManifestDigest), ReasonCode: "rollback-test"})
-	if err != nil {
-		return nil, err
-	}
-	return fixture.host.rollback(context.Background(), broker.Request{OperationID: operationID, Payload: payload, PayloadDigest: digest}, broker.PeerIdentity{PID: 42})
 }
 
 func (fixture *rollbackBrokerFixture) load(t *testing.T) diskState {

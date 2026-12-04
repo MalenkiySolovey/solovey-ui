@@ -4,13 +4,13 @@
 package main
 
 import (
-	_ "github.com/MalenkiySolovey/solovey-ui/components/blockcheck"
-	_ "github.com/MalenkiySolovey/solovey-ui/components/fallback-html"
-	_ "github.com/MalenkiySolovey/solovey-ui/components/import-xui"
-	_ "github.com/MalenkiySolovey/solovey-ui/components/observability-extra"
-	_ "github.com/MalenkiySolovey/solovey-ui/components/paid-subscriptions"
-	_ "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions"
-	_ "github.com/MalenkiySolovey/solovey-ui/components/server-protection"
-	_ "github.com/MalenkiySolovey/solovey-ui/components/telegram"
-	_ "github.com/MalenkiySolovey/solovey-ui/components/zapret"
+	_ "github.com/AviaryDevs/solovey-ui/components/blockcheck"
+	_ "github.com/AviaryDevs/solovey-ui/components/fallback-html"
+	_ "github.com/AviaryDevs/solovey-ui/components/import-xui"
+	_ "github.com/AviaryDevs/solovey-ui/components/observability-extra"
+	_ "github.com/AviaryDevs/solovey-ui/components/paid-subscriptions"
+	_ "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions"
+	_ "github.com/AviaryDevs/solovey-ui/components/server-protection"
+	_ "github.com/AviaryDevs/solovey-ui/components/telegram"
+	_ "github.com/AviaryDevs/solovey-ui/components/zapret"
 )

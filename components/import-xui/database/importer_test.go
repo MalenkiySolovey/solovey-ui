@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-component-import-xui/source"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-component-import-xui/source"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 
 	gormsqlite "gorm.io/driver/sqlite"
 	"gorm.io/gorm"

@@ -4,9 +4,9 @@ package credentials
 import (
 	"context"
 	"encoding/json"
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	owner "github.com/MalenkiySolovey/solovey-backend/users/credentials"
-	"github.com/MalenkiySolovey/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	owner "github.com/AviaryDevs/solovey-backend/users/credentials"
+	"github.com/AviaryDevs/solovey-ui/logger"
 	"gorm.io/gorm"
 )
 

@@ -6,7 +6,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
 
 	"github.com/sagernet/sing-box/option"
 )

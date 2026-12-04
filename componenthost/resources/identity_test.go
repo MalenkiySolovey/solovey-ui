@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostref"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostref"
 )
 
 func configuredIdentityFixture() ProtectableResource {

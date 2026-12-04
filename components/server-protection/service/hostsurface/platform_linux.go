@@ -14,8 +14,8 @@ import (
 	"strconv"
 	"strings"
 
-	hostfacts "github.com/MalenkiySolovey/solovey-host/componenthost/hostsurface"
-	processevidence "github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	hostfacts "github.com/AviaryDevs/solovey-host/componenthost/hostsurface"
+	processevidence "github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 )
 
 func observePlatform(ctx context.Context, limits hostfacts.Limits) (PlatformSnapshot, error) {

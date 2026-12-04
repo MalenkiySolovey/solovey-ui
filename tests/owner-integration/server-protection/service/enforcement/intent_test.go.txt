@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	"github.com/MalenkiySolovey/solovey-component-server-protection/service/enforcement"
-	hostresources "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-host/hostref"
-	networkintent "github.com/MalenkiySolovey/solovey-host/network/intent"
-	"github.com/MalenkiySolovey/solovey-ui/network/planner"
-	platform "github.com/MalenkiySolovey/solovey-ui/testsupport/platformfacts"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	"github.com/AviaryDevs/solovey-component-server-protection/service/enforcement"
+	hostresources "github.com/AviaryDevs/solovey-host/componenthost/resources"
+	"github.com/AviaryDevs/solovey-host/hostref"
+	networkintent "github.com/AviaryDevs/solovey-host/network/intent"
+	"github.com/AviaryDevs/solovey-ui/network/planner"
+	platform "github.com/AviaryDevs/solovey-ui/testsupport/platformfacts"
 )
 
 func intentFixture(t *testing.T) (enforcement.IntentInput, networkintent.ProtectionEnforcementIntent, planner.Facts) {

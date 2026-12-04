@@ -4,10 +4,10 @@ import (
 	"errors"
 	"strings"
 
-	deploymentbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/deploymentbroker"
-	broker "github.com/MalenkiySolovey/solovey-ui/internal/ops/privilegedbroker"
-	sshbroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/sshbroker"
-	updatebroker "github.com/MalenkiySolovey/solovey-ui/internal/ops/updatebroker"
+	deploymentbroker "github.com/AviaryDevs/solovey-ui/internal/ops/deploymentbroker"
+	broker "github.com/AviaryDevs/solovey-ui/internal/ops/privilegedbroker"
+	sshbroker "github.com/AviaryDevs/solovey-ui/internal/ops/sshbroker"
+	updatebroker "github.com/AviaryDevs/solovey-ui/internal/ops/updatebroker"
 )
 
 // runtimeComposition records independent owner-local selections injected by

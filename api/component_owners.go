@@ -1,6 +1,6 @@
 package api
 
-import "github.com/MalenkiySolovey/solovey-backend/componentroutes"
+import "github.com/AviaryDevs/solovey-backend/componentroutes"
 
 func (a *ApiService) componentOwners() ([]componentroutes.OwnerAvailability, error) {
 	if a.Components == nil {

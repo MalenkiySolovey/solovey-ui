@@ -5,8 +5,8 @@ package sshposture
 import (
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-host/componenthost/resources"
-	owner "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	"github.com/AviaryDevs/solovey-host/componenthost/resources"
+	owner "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 )
 
 type (

@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/executableobject"
-	"github.com/MalenkiySolovey/solovey-ui/internal/ops/processevidence"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/executableobject"
+	"github.com/AviaryDevs/solovey-ui/internal/ops/processevidence"
 	"golang.org/x/sys/unix"
 )
 

@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	sublocal "github.com/MalenkiySolovey/solovey-ui/internal/subscriptions/local"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	sublocal "github.com/AviaryDevs/solovey-ui/internal/subscriptions/local"
+	"github.com/AviaryDevs/solovey-ui/service"
 	"gopkg.in/yaml.v3"
 )
 

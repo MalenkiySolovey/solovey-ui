@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	domain "github.com/MalenkiySolovey/solovey-ui/internal/sshmanagement"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	domain "github.com/AviaryDevs/solovey-ui/internal/sshmanagement"
 	"gorm.io/gorm"
 )
 

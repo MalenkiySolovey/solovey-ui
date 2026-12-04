@@ -4,13 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	componenthealth "github.com/MalenkiySolovey/solovey-ui/componenthost/health"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/database/schema"
-	deploymentdomain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	serviceupdate "github.com/MalenkiySolovey/solovey-ui/service/update"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	componenthealth "github.com/AviaryDevs/solovey-ui/componenthost/health"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/database/schema"
+	deploymentdomain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	serviceupdate "github.com/AviaryDevs/solovey-ui/service/update"
 )
 
 func (a *APP) updateHealth(ctx context.Context, operation model.UpdateOperation) serviceupdate.HealthResult {

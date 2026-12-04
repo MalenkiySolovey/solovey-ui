@@ -3,8 +3,8 @@ package telemetry
 import (
 	"strconv"
 
-	ipmonitor "github.com/MalenkiySolovey/solovey-backend/accounting/ipmonitor"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	ipmonitor "github.com/AviaryDevs/solovey-backend/accounting/ipmonitor"
+	"github.com/AviaryDevs/solovey-ui/service"
 
 	"github.com/gin-gonic/gin"
 )

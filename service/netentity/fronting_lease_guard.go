@@ -3,9 +3,9 @@ package netentity
 import (
 	"encoding/json"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	entityinbounds "github.com/MalenkiySolovey/solovey-ui/internal/entities/inbounds"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	entityinbounds "github.com/AviaryDevs/solovey-ui/internal/entities/inbounds"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 
 	"gorm.io/gorm"
 )

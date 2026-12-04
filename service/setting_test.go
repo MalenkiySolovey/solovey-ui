@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
 	"gorm.io/gorm"
 )
 

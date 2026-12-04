@@ -4,8 +4,8 @@
 package settings
 
 import (
-	subconversion "github.com/MalenkiySolovey/solovey-host/subscriptions/conversion"
-	"github.com/MalenkiySolovey/solovey-ui/service"
+	subconversion "github.com/AviaryDevs/solovey-host/subscriptions/conversion"
+	"github.com/AviaryDevs/solovey-ui/service"
 )
 
 const (

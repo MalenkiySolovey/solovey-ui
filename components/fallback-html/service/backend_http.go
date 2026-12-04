@@ -21,8 +21,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	fallbackdomain "github.com/MalenkiySolovey/solovey-ui/components/fallback-html/domain"
-	coreservice "github.com/MalenkiySolovey/solovey-ui/service"
+	fallbackdomain "github.com/AviaryDevs/solovey-ui/components/fallback-html/domain"
+	coreservice "github.com/AviaryDevs/solovey-ui/service"
 	"gorm.io/gorm"
 )
 

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostref"
-	hostresources "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostref"
+	hostresources "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 )
 
 func TestConfiguredListenerIdentityUsesExistingCoreOwnerAndRevisions(t *testing.T) {

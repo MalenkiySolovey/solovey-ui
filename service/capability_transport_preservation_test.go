@@ -7,12 +7,12 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	dbsqlite "github.com/MalenkiySolovey/solovey-backend/storage/sqlite"
-	"github.com/MalenkiySolovey/solovey-ui/core/registry"
-	entityendpoints "github.com/MalenkiySolovey/solovey-ui/internal/entities/endpoints"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/runtimeprojection"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/saveeligibility"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	dbsqlite "github.com/AviaryDevs/solovey-backend/storage/sqlite"
+	"github.com/AviaryDevs/solovey-ui/core/registry"
+	entityendpoints "github.com/AviaryDevs/solovey-ui/internal/entities/endpoints"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/runtimeprojection"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/saveeligibility"
 )
 
 func TestCapabilityWireGuardHistoryFollowsCurrentProvider(t *testing.T) {

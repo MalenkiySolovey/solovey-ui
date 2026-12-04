@@ -1,6 +1,6 @@
 package runtimecontract
 
-import "github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
+import "github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
 
 // OpenWrtApplicationOwnerInput holds the fixed, root-owned deployment inputs
 // that later procd integration must materialize. It has no supervisor control

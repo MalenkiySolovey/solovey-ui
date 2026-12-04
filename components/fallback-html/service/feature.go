@@ -2,7 +2,7 @@
 
 package service
 
-import feature "github.com/MalenkiySolovey/solovey-component-fallback-html/service"
+import feature "github.com/AviaryDevs/solovey-component-fallback-html/service"
 
 // Compatibility names delegate to the immutable component source.
 type AssetView = feature.AssetView

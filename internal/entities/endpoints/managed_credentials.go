@@ -6,12 +6,12 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/secretref"
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/jsonvalue"
-	entityorder "github.com/MalenkiySolovey/solovey-ui/internal/entities/order"
-	"github.com/MalenkiySolovey/solovey-ui/internal/secrets/ownerdb"
-	"github.com/MalenkiySolovey/solovey-ui/util/secretbox"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/secretref"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/jsonvalue"
+	entityorder "github.com/AviaryDevs/solovey-ui/internal/entities/order"
+	"github.com/AviaryDevs/solovey-ui/internal/secrets/ownerdb"
+	"github.com/AviaryDevs/solovey-ui/util/secretbox"
 	"gorm.io/gorm"
 )
 

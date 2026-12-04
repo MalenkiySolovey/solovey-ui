@@ -4,13 +4,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/realtime"
-	panelsecurity "github.com/MalenkiySolovey/solovey-backend/security"
-	settingcatalog "github.com/MalenkiySolovey/solovey-backend/settings/catalog"
-	configsecurity "github.com/MalenkiySolovey/solovey-ui/config/security"
-	settingsstore "github.com/MalenkiySolovey/solovey-ui/internal/settings/store"
-	logger "github.com/MalenkiySolovey/solovey-ui/logger"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	"github.com/AviaryDevs/solovey-backend/realtime"
+	panelsecurity "github.com/AviaryDevs/solovey-backend/security"
+	settingcatalog "github.com/AviaryDevs/solovey-backend/settings/catalog"
+	configsecurity "github.com/AviaryDevs/solovey-ui/config/security"
+	settingsstore "github.com/AviaryDevs/solovey-ui/internal/settings/store"
+	logger "github.com/AviaryDevs/solovey-ui/logger"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 )
 
 func (s *SettingService) GetSecret() ([]byte, error) {

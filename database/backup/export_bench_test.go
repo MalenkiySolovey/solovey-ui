@@ -2,7 +2,7 @@ package backup
 
 import (
 	"fmt"
-	canonical "github.com/MalenkiySolovey/solovey-backend/storage/backup"
+	canonical "github.com/AviaryDevs/solovey-backend/storage/backup"
 	"io"
 	"os"
 	"path/filepath"
@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	dbsqlite "github.com/MalenkiySolovey/solovey-ui/database/sqlite"
-	entitytls "github.com/MalenkiySolovey/solovey-ui/internal/entities/tls"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	dbsqlite "github.com/AviaryDevs/solovey-ui/database/sqlite"
+	entitytls "github.com/AviaryDevs/solovey-ui/internal/entities/tls"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	gormlogger "gorm.io/gorm/logger"

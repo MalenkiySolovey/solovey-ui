@@ -5,9 +5,10 @@ import path from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 import {digest, regularSourceTree, validateBuildEnvironment, validateModuleRequirement, validateModuleResolution} from './component-source-inputs.mjs'
+import {readSourceProjection} from './source-references.mjs'
 
 const productRoot = fileURLToPath(new URL('../', import.meta.url))
-export const backendModule = 'github.com/MalenkiySolovey/solovey-backend'
+export const backendModule = readSourceProjection().modules.backend
 export const backendLockPath = 'deploy/dependencies/solovey-backend-source.json'
 const fields = ['schema','module','version','sourceCommit','sourceTree','moduleChecksum','goModChecksum','provenanceSHA256']
 

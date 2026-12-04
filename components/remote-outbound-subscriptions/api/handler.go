@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	remotesubdomain "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/domain"
-	remotesubcomponent "github.com/MalenkiySolovey/solovey-ui/components/remote-outbound-subscriptions/service"
-	"github.com/MalenkiySolovey/solovey-ui/util/common"
+	remotesubdomain "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/domain"
+	remotesubcomponent "github.com/AviaryDevs/solovey-ui/components/remote-outbound-subscriptions/service"
+	"github.com/AviaryDevs/solovey-ui/util/common"
 
 	"github.com/gin-gonic/gin"
 )

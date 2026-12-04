@@ -5,7 +5,7 @@ package blockcheck
 import (
 	"testing"
 
-	pressure "github.com/MalenkiySolovey/solovey-ui/internal/ops/resourcepressure"
+	pressure "github.com/AviaryDevs/solovey-ui/internal/ops/resourcepressure"
 )
 
 func TestLocalBlockCheckProbeParallelism(t *testing.T) {

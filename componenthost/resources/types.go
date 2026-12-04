@@ -2,8 +2,8 @@ package resources
 
 import (
 	"context"
-	canonical "github.com/MalenkiySolovey/solovey-host/componenthost/resources"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/deploymentidentity"
+	canonical "github.com/AviaryDevs/solovey-host/componenthost/resources"
+	"github.com/AviaryDevs/solovey-ui/componenthost/deploymentidentity"
 )
 
 type ExpectedApplicationOwnerV1 = canonical.ExpectedApplicationOwnerV1

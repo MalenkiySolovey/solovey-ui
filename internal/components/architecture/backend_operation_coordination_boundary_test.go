@@ -12,7 +12,7 @@ func TestBackendOperationCoordinationPreservesNarrowDurableOwners(t *testing.T) 
 		backendModulePath + "/operations/coordination": true,
 	}
 	for _, target := range []string{
-		"github.com/MalenkiySolovey/solovey-host/operationref",
+		"github.com/AviaryDevs/solovey-host/operationref",
 		backendModulePath + "/storage/model",
 		backendModulePath + "/storage/sqlite",
 		"gorm.io/gorm",

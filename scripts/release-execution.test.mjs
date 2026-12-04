@@ -157,6 +157,21 @@ test('publication gates and metadata use product identity while preflight cannot
     "${{ github.event_name == 'workflow_dispatch' && inputs.preflight_only }}")
 })
 
+test('channel publication resolves the route from exact source before the first Release write', () => {
+  const { steps } = release.jobs['publish-linux']
+  const resolve = steps.find(step => step.id === 'notes')
+  const stage = steps.find(step => step.uses?.startsWith('softprops/action-gh-release@'))
+  const publish = steps.find(step => step.name === 'Publish signed channel release set')
+  assert.ok(steps.indexOf(resolve) > steps.findIndex(step => step.with?.ref === productRef))
+  assert.ok(steps.indexOf(stage) > steps.indexOf(resolve))
+  assert.match(resolve.run, /args=\("\$channel" "\$PWD"\)/)
+  assert.match(resolve.run, /\[\[ -z "\$RESUME_RUN_ID" \]\] \|\| args\+=\(--historical-recovery\)/)
+  assert.match(resolve.run, /channel_tag="\$\(node "\$RUNNER_TEMP\/release-channel-route\.mjs"/)
+  assert.equal(publish.env.CHANNEL_TAG, '${{ steps.notes.outputs.channel_tag }}')
+  assert.equal(publish.env.CHANNEL, '${{ steps.notes.outputs.channel }}')
+  assert.ok(!publish.run.includes('CHANNEL_TAG='))
+})
+
 test('non-publishing preflight uses an isolated test signer and cannot feed recovery', () => {
   const publication = "github.event_name == 'push' || inputs.preflight_only == false"
   const prepare = release.jobs['release-preflight'].steps

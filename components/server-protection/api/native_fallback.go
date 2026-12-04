@@ -2,7 +2,7 @@
 
 package api
 
-import hostinventory "github.com/MalenkiySolovey/solovey-ui/componenthost/resources"
+import hostinventory "github.com/AviaryDevs/solovey-ui/componenthost/resources"
 
 import (
 	"crypto/subtle"
@@ -15,13 +15,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-component-server-protection/domain"
-	protectionnativefallback "github.com/MalenkiySolovey/solovey-component-server-protection/service/nativefallback"
-	protectionoperations "github.com/MalenkiySolovey/solovey-component-server-protection/service/operations"
-	protectionresources "github.com/MalenkiySolovey/solovey-component-server-protection/service/resources"
-	neutralfallback "github.com/MalenkiySolovey/solovey-ui/componenthost/fallbacktargets"
-	protectionrepository "github.com/MalenkiySolovey/solovey-ui/components/server-protection/service/repository"
-	"github.com/MalenkiySolovey/solovey-ui/service/coreinboundcontrol"
+	"github.com/AviaryDevs/solovey-component-server-protection/domain"
+	protectionnativefallback "github.com/AviaryDevs/solovey-component-server-protection/service/nativefallback"
+	protectionoperations "github.com/AviaryDevs/solovey-component-server-protection/service/operations"
+	protectionresources "github.com/AviaryDevs/solovey-component-server-protection/service/resources"
+	neutralfallback "github.com/AviaryDevs/solovey-ui/componenthost/fallbacktargets"
+	protectionrepository "github.com/AviaryDevs/solovey-ui/components/server-protection/service/repository"
+	"github.com/AviaryDevs/solovey-ui/service/coreinboundcontrol"
 	"github.com/gin-gonic/gin"
 )
 

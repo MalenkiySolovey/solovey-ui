@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-backend/componentroutes"
-	"github.com/MalenkiySolovey/solovey-backend/componentview"
-	"github.com/MalenkiySolovey/solovey-backend/hostcontext"
+	"github.com/AviaryDevs/solovey-backend/componentroutes"
+	"github.com/AviaryDevs/solovey-backend/componentview"
+	"github.com/AviaryDevs/solovey-backend/hostcontext"
 	"github.com/gin-gonic/gin"
 )
 

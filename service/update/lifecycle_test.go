@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MalenkiySolovey/solovey-backend/storage/model"
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/installstate"
-	configidentity "github.com/MalenkiySolovey/solovey-ui/config/identity"
-	"github.com/MalenkiySolovey/solovey-ui/database/schema"
-	deploymentdomain "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
-	"github.com/MalenkiySolovey/solovey-ui/internal/release"
+	"github.com/AviaryDevs/solovey-backend/storage/model"
+	"github.com/AviaryDevs/solovey-ui/componenthost/installstate"
+	configidentity "github.com/AviaryDevs/solovey-ui/config/identity"
+	"github.com/AviaryDevs/solovey-ui/database/schema"
+	deploymentdomain "github.com/AviaryDevs/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/internal/release"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -33,6 +33,7 @@ func (client lifecycleReleaseClient) Fetch(context.Context, release.Source) ([]b
 type lifecycleProvider struct {
 	stageCalls         int
 	activateCalls      int
+	verifyCalls        int
 	rollbackCalls      int
 	downloadErr        error
 	preflightAvailable bool
@@ -88,6 +89,7 @@ func (provider *lifecycleProvider) Activate(context.Context, model.UpdateOperati
 	return provider.activateErr
 }
 func (provider *lifecycleProvider) VerifyActive(context.Context, model.UpdateOperation) (bool, error) {
+	provider.verifyCalls++
 	return provider.verifyActive, provider.verifyErr
 }
 func (provider *lifecycleProvider) Rollback(context.Context, model.UpdateOperation) (bool, error) {
@@ -619,6 +621,87 @@ func TestLifecycleFailuresRollbackAndRecoveryAreDurable(t *testing.T) {
 			t.Fatalf("ambiguous rollback=%#v err=%v", operation, err)
 		}
 	})
+}
+
+func TestActivationRestartDefersVerificationToStartup(t *testing.T) {
+	fixture := newLifecycleFixture(t)
+	fixture.provider.activateErr = ErrRestartPending
+	fixture.provider.verifyErr = ErrRevisionMismatch // The old process is no longer admitted.
+	prepared, err := fixture.manager.Prepare(t.Context(), fixture.prepareRequest("activation-restart"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pending, err := fixture.manager.Activate(t.Context(), RevisionRequest{OperationID: prepared.OperationID, ExpectedRevision: prepared.Revision})
+	if err != nil || State(pending.State) != StateVerifyingActive || fixture.provider.verifyCalls != 0 || fixture.provider.rollbackCalls != 0 {
+		t.Fatalf("pending=%#v err=%v verify=%d rollback=%d", pending, err, fixture.provider.verifyCalls, fixture.provider.rollbackCalls)
+	}
+	stored, err := fixture.manager.Operation(t.Context(), pending.OperationID)
+	if err != nil || State(stored.State) != StateVerifyingActive || stored.Revision != pending.Revision {
+		t.Fatalf("durable phase=%#v err=%v", stored, err)
+	}
+	fixture.provider.reconcileState = StateVerifyingActive
+	fixture.provider.verifyErr = nil
+	if err := fixture.manager.ReconcileStartup(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	stored, err = fixture.manager.Operation(t.Context(), pending.OperationID)
+	if err != nil || State(stored.State) != StateApplied || fixture.provider.verifyCalls != 1 || fixture.provider.rollbackCalls != 0 {
+		t.Fatalf("applied=%#v err=%v verify=%d rollback=%d", stored, err, fixture.provider.verifyCalls, fixture.provider.rollbackCalls)
+	}
+}
+
+func TestUnconfirmedActivationReconcilesWithoutResending(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		observed State
+		want     State
+		rollback int
+	}{
+		{name: "exact activation", observed: StateVerifyingActive, want: StateApplied},
+		{name: "exact unswitched checkpoint", observed: StateRollbackPending, want: StateRolledBack, rollback: 1},
+		{name: "unavailable until deadline", want: StateRecoveryRequired},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fixture := newLifecycleFixture(t)
+			ctx := t.Context()
+			fixture.provider.activateErr = errActivationOutcomePending
+			prepared, err := fixture.manager.Prepare(ctx, fixture.prepareRequest("activation-unknown"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			pending, err := fixture.manager.Activate(ctx, RevisionRequest{prepared.OperationID, prepared.Revision})
+			if err != nil || State(pending.State) != StateActivating || !fixture.manager.retryActivation ||
+				fixture.provider.activateCalls != 1 || fixture.provider.verifyCalls != 0 || fixture.provider.rollbackCalls != 0 {
+				t.Fatalf("unconfirmed result %s (rev %d), err=%v", pending.State, pending.Revision, err)
+			}
+			fixture.manager.retryActivation = false // Startup must recover from the database without the old process flag.
+			fixture.provider.reconcileErr = errActivationOutcomePending
+			if err := fixture.manager.ReconcileStartup(ctx); err != nil || !fixture.manager.retryActivation {
+				t.Fatalf("temporarily unavailable at startup: %v", err)
+			}
+			stored, err := fixture.manager.Operation(ctx, pending.OperationID)
+			if err != nil || State(stored.State) != StateActivating || stored.Revision != pending.Revision || fixture.provider.rollbackCalls != 0 {
+				t.Fatalf("unobserved operation changed: %#v, err=%v", stored, err)
+			}
+			if tc.observed != "" {
+				fixture.provider.reconcileErr, fixture.provider.reconcileState = nil, tc.observed
+			} else {
+				deadline := fixture.manager.now().Add(activationHealthDeadline + time.Second)
+				fixture.manager.now = func() time.Time { return deadline }
+			}
+			if err := fixture.manager.ReconcileStartup(ctx); (tc.want == StateRecoveryRequired && !errors.Is(err, ErrRecoveryRequired)) ||
+				(tc.want != StateRecoveryRequired && err != nil) {
+				t.Fatalf("reconciled result err=%v, want state=%s", err, tc.want)
+			}
+			stored, err = fixture.manager.Operation(ctx, pending.OperationID)
+			if err != nil || State(stored.State) != tc.want || fixture.provider.activateCalls != 1 || fixture.provider.rollbackCalls != tc.rollback {
+				t.Fatalf("reconciled state=%s err=%v activations=%d rollbacks=%d", stored.State, err, fixture.provider.activateCalls, fixture.provider.rollbackCalls)
+			}
+			if tc.want == StateApplied && fixture.provider.verifyCalls != 1 {
+				t.Fatal("reconciled activation was not verified by the current process")
+			}
+		})
+	}
 }
 
 func TestRestartPendingReconcilesOrTimesOutToRollback(t *testing.T) {

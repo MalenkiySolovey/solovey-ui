@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MalenkiySolovey/solovey-ui/internal/entities/runtimeprojection"
+	"github.com/AviaryDevs/solovey-ui/internal/entities/runtimeprojection"
 	"gorm.io/gorm"
 )
 

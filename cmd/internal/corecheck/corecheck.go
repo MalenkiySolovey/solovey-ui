@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	coreprovider "github.com/MalenkiySolovey/solovey-ui/core/provider"
-	"github.com/MalenkiySolovey/solovey-ui/internal/singbox/validation"
+	coreprovider "github.com/AviaryDevs/solovey-ui/core/provider"
+	"github.com/AviaryDevs/solovey-ui/internal/singbox/validation"
 )
 
 func Run(command string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MalenkiySolovey/solovey-ui/componenthost/hostref"
-	platform "github.com/MalenkiySolovey/solovey-ui/internal/deployment"
+	"github.com/AviaryDevs/solovey-ui/componenthost/hostref"
+	platform "github.com/AviaryDevs/solovey-ui/internal/deployment"
 )
 
 func fixture() (Intent, Facts) {
