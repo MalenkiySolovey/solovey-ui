@@ -38,6 +38,7 @@ func TestSignedRollbackResumesEachClosedDatabaseSwap(t *testing.T) {
 			if _, pending, err := pendingSignedRollback(path); pending || err != nil {
 				t.Fatalf("staged-only candidate must still use normal restore cleanup: %v", err)
 			}
+			check(syncRollbackFile(path))
 			check(advanceRollbackSwap(path, restorestate.StateStaged, restorestate.StateLiveMovePending))
 			if point != "before live move" {
 				check(os.Rename(path, fallback))

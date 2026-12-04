@@ -326,8 +326,16 @@ func syncRollbackParent(path string) error {
 	return canonical.SyncRecoveryDirectory(filepath.Dir(path))
 }
 
+func openRollbackFile(path string, flush bool) (*os.File, error) {
+	// Windows FlushFileBuffers requires a handle with write access.
+	if flush && runtime.GOOS == "windows" {
+		return os.OpenFile(path, os.O_RDWR, 0)
+	}
+	return os.Open(path)
+}
+
 func syncRollbackFile(path string) error {
-	f, err := os.Open(path)
+	f, err := openRollbackFile(path, true)
 	if err != nil {
 		return err
 	}
@@ -349,7 +357,7 @@ func rollbackFileDigest(path string, flush bool) (string, error) {
 	if err := requireRollbackFile(path); err != nil {
 		return "", err
 	}
-	f, err := os.Open(path)
+	f, err := openRollbackFile(path, flush)
 	if err != nil {
 		return "", err
 	}
