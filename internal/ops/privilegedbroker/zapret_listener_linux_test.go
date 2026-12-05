@@ -30,7 +30,7 @@ func TestZapretOpenWrtRuntimeSockets(t *testing.T) {
 	}{
 		{"pinned OpenWrt aliases", "/var/run", "tmp", os.ModeSticky | 0o777, 0o755, false, true},
 		{"unexpected run alias", "/tmp/run", "tmp", os.ModeSticky | 0o777, 0o755, false, false},
-		{"unexpected var alias", "/tmp", os.ModeSticky | 0o777, 0o755, false, false},
+		{"unexpected var alias", "/var/run", "/tmp", os.ModeSticky | 0o777, 0o755, false, false},
 		{"nonsticky tmp", "/var/run", "tmp", 0o777, 0o755, false, false},
 		{"writable run", "/var/run", "tmp", os.ModeSticky | 0o777, 0o777, false, false},
 		{"unowned run", "/var/run", "tmp", os.ModeSticky | 0o777, 0o755, true, false},
