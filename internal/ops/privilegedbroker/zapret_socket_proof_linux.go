@@ -55,7 +55,7 @@ func (s *Server) ServeZapretSockets(ctx context.Context, scope planner.ZapretSoc
 	if err != nil {
 		return err
 	}
-	endpoint, err := bindZapretSocket(ctx, zapretSocketRoot, gid, grant.Generation)
+	endpoint, err := bindZapretSocket(ctx, zapretSocketRoot, gid, grant.Generation, false)
 	if err != nil {
 		return err
 	}

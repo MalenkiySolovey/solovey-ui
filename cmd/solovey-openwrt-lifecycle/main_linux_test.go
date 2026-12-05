@@ -8,9 +8,23 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"syscall"
 	"testing"
 )
+
+func TestPackageExecEnvironmentLocksComponentInventory(t *testing.T) {
+	t.Setenv("SUI_COMPONENTS_MANAGEMENT", "runtime")
+	var policies []string
+	for _, entry := range packageExecEnvironment() {
+		if value, ok := strings.CutPrefix(entry, "SUI_COMPONENTS_MANAGEMENT="); ok {
+			policies = append(policies, value)
+		}
+	}
+	if !slices.Equal(policies, []string{"installer"}) {
+		t.Fatalf("package component management policies = %q, want exactly installer", policies)
+	}
+}
 
 func TestCompletePreRemoveCleansFirewallBeforeRuntimeAndFailsVisible(t *testing.T) {
 	var events []string
