@@ -26,7 +26,7 @@ func zapretSocketPath(root, generation string) string {
 func bindZapretSocketBatch(ctx context.Context, root string, gid uint32, grants []ZapretSocketGrant) ([]*standaloneSocket, error) {
 	endpoints := make([]*standaloneSocket, 0, len(grants))
 	for i, grant := range grants {
-		endpoint, err := bindZapretEndpoint(ctx, root, gid, "z-", grant.Generation, grant.procd)
+		endpoint, err := bindZapretSocket(ctx, root, gid, grant.Generation, grant.procd)
 		if err != nil {
 			err = fmt.Errorf("cannot publish Zapret socket %d: %w", i+1, err)
 			for _, bound := range endpoints {
@@ -41,8 +41,8 @@ func bindZapretSocketBatch(ctx context.Context, root string, gid uint32, grants 
 
 // bindZapretSocket only creates a fresh endpoint. A previous Direct config
 // may still refer to an existing path, including a path with no live owner.
-func bindZapretSocket(ctx context.Context, root string, gid uint32, generation string) (*standaloneSocket, error) {
-	return bindZapretEndpoint(ctx, root, gid, "z-", generation, false)
+func bindZapretSocket(ctx context.Context, root string, gid uint32, generation string, procd bool) (*standaloneSocket, error) {
+	return bindZapretEndpoint(ctx, root, gid, "z-", generation, procd)
 }
 
 func bindZapretEndpoint(ctx context.Context, root string, gid uint32, prefix, generation string, procd bool) (*standaloneSocket, error) {

@@ -120,7 +120,7 @@ func TestSystemdZapretSocketBroker(t *testing.T) {
 	events := make(chan AuditEvent, 8)
 	srv.Audit = func(event AuditEvent) { events <- event }
 	proveZapretSocketBeforeAccept(t, ctx, root)
-	endpoint, err := bindZapretSocket(ctx, root, 65534, grant.Generation)
+	endpoint, err := bindZapretSocket(ctx, root, 65534, grant.Generation, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +168,7 @@ func TestSystemdZapretSocketBroker(t *testing.T) {
 func proveZapretSocketBeforeAccept(t *testing.T, ctx context.Context, root string) {
 	t.Helper()
 	generation := strings.Repeat("3", 64)
-	endpoint, err := bindZapretSocket(ctx, root, 65534, generation)
+	endpoint, err := bindZapretSocket(ctx, root, 65534, generation, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,7 +198,7 @@ func proveZapretSocketBeforeAccept(t *testing.T, ctx context.Context, root strin
 	if err := endpoint.listener.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if other, err := bindZapretSocket(ctx, root, 65534, generation); err == nil {
+	if other, err := bindZapretSocket(ctx, root, 65534, generation, false); err == nil {
 		_ = other.close()
 		t.Fatal("rebound a previous generation's stale endpoint")
 	}
