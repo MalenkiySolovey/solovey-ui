@@ -590,7 +590,7 @@ func (z *installedZapret) prepare(ctx context.Context, batch zapretactivation.Ba
 	if err != nil {
 		return nil, err
 	}
-	if err := makeZapretSocketRoot(gid); err != nil {
+	if err := makeZapretSocketRoot(gid, z.layout.procd()); err != nil {
 		return nil, err
 	}
 	var endpoints []*standaloneSocket
@@ -619,7 +619,7 @@ func (z *installedZapret) prepare(ctx context.Context, batch zapretactivation.Ba
 		return nil, err
 	}
 	if tun != nil {
-		tunEndpoint, err = bindZapretEndpoint(ctx, zapretSocketRoot, gid, "t-", batch.BatchID)
+		tunEndpoint, err = bindZapretEndpoint(ctx, zapretSocketRoot, gid, "t-", batch.BatchID, z.layout.procd())
 		if err != nil {
 			return nil, err
 		}
@@ -762,7 +762,10 @@ func (z *installedZapret) openDeny(ctx context.Context, namespace uint64, peer P
 	return owner, nil
 }
 
-func makeZapretSocketRoot(gid uint32) error {
+func makeZapretSocketRoot(gid uint32, procd bool) error {
+	if err := verifyZapretSocketAncestry(zapretSocketRoot, procd); err != nil {
+		return err
+	}
 	if err := os.Mkdir(zapretSocketRoot, 0o750); err == nil {
 		if err := os.Chown(zapretSocketRoot, 0, int(gid)); err != nil {
 			return err
