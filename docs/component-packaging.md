@@ -72,8 +72,12 @@ selection to change the installed generation. Atomic metadata publication sets
 ownership/mode before rename, and transaction rollback restores the saved generation.
 The service cannot replace metadata or pack assets. The secretbox creation
 umask is scoped to its function's subshell. Portable runtime inventory retains
-its existing process-owned `0600` atomic-write contract; native permissions
-are not imposed on Docker, Windows or OpenWrt package production.
+its existing process-owned `0600` atomic-write contract; native systemd
+permissions are not imposed on Docker, Windows or OpenWrt package production.
+
+The OpenWrt and FriendlyWrt APK launcher also selects installer management.
+APK owns the inventory and packs; the Panel can still enable and disable
+installed components without changing the packaged inventory.
 
 Source authority: `install.sh` (`resolve_binary_profile`, component pack
 installation), `scripts/generate-component-imports.mjs`,

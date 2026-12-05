@@ -121,6 +121,7 @@ func packageExecEnvironment() []string {
 		"SUI_DB_FOLDER=" + os.Getenv("SUI_DB_FOLDER"),
 		"SUI_DEPLOYMENT_KIND=openwrt-package-managed",
 		"SUI_COMPONENTS_INSTALLED_FILE=" + openwrt.DefaultInstallRoot + "/components/installed.json",
+		"SUI_COMPONENTS_MANAGEMENT=installer",
 	}
 	if value := os.Getenv("SUI_LOGICAL_FILE_BACKUP"); value != "" {
 		environment = append(environment, "SUI_LOGICAL_FILE_BACKUP="+value)
